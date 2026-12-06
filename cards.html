@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kick and Contest Cards</title>
+<title>Flip Footy Cards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -178,7 +178,7 @@ function card(d,big){const sy=d.ty==='rel'?reloadSym:shape(d.s,d.c);const sym2=s
  <div class="top"><small>${d.tl}</small><b>${d.n}</b></div>
  <div class="art">${art}</div>
  <div class="secs">${S}</div>${hb}
- <div class="btm"><span>Kick and Contest</span><i>${typeof d.q==='number'?(d.q?d.q+' in base deck':'Team decks only'):d.q}</i></div></div>
+ <div class="btm"><span>Flip Footy</span><i>${typeof d.q==='number'?(d.q?d.q+' in base deck':'Team decks only'):d.q}</i></div></div>
  <span class="idx">${sy}</span><span class="idx br">${sy}</span></article>`}
 document.getElementById('herobox').innerHTML=card(cards[0],true)+
  [['1','-6px','-6px'],['2','60%','4%'],['3','94%','22%'],['4','-8px','50%'],['5','94%','67%'],['6','-8px','82%'],['7','70%','93%']].map(([n,x,y])=>`<span class="tag" style="left:${x};top:${y}">${n}</span>`).join('');

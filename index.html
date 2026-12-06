@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kick and Contest</title>
+<title>Flip Footy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -162,6 +162,10 @@ summary{cursor:pointer;font:600 18px Oswald,sans-serif;min-height:44px;display:f
 /* END OF MATCH */
 .endov{position:fixed;inset:0;z-index:20;background:#040a07cc;backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;overflow:auto}
 .endov[hidden]{display:none}
+.tourbox{width:min(720px,100%)}.th2{font-size:30px;margin:0 0 6px}.th{font-size:22px;margin:4px 0}.tres{margin:4px 0 12px;padding-left:18px;font-size:14px;color:var(--mute)}.tres b{color:var(--ink)}
+.lad td,.lad th{padding:5px 6px;text-align:right}.lad td:nth-child(2),.lad th:nth-child(2){text-align:left}.lad small{color:var(--mute);font-size:12px}.lad tr.me td{color:var(--gold);font-weight:700}.lad tr.cut td{border-bottom:2px solid var(--gold)}
+.tup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}.tupo{display:flex;flex-direction:column;gap:6px;cursor:pointer}.tupo .card{width:100%;height:auto;min-height:220px;flex:none}.tul{font-size:13px;color:var(--gold);font-weight:700;min-height:2.4em}
+@media(max-width:600px){.tup{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tupo .card{min-height:170px}.tul{font-size:11px}}
 .passov{background:#06100b;backdrop-filter:none}.passbox{text-align:center}.passbox h2{font-size:28px}.mpcode{font:700 40px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;text-align:center;color:var(--gold);margin:8px 0}.mpf{display:grid;gap:10px;margin:12px 0}.mpf label{display:grid;gap:4px;font-size:14px;color:var(--mute)}.mpf input{font:inherit;font-size:17px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:#0c1812;color:var(--ink)}.mpb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}.mpw{font-weight:700;color:var(--gold);margin-bottom:4px}body.mpwait .handwrap{opacity:.55;pointer-events:none}
 #logtx{width:100%;height:min(50vh,420px);background:#0c1812;color:#d7e7dc;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}.rsm{border-color:var(--gold)}.muline{margin:0;font-size:13px;grid-column:1/-1;flex-basis:100%}.erec{margin:4px 0 12px;font-size:15px;color:var(--mute)}.erec b{color:var(--ink)}.rect{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px}.rect th,.rect td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}.rect th{color:var(--mute);font-weight:600;font-size:12px}.endbox{width:min(560px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:0 20px 60px #000a}
 .ek{margin:0;color:var(--mute);font-size:14px}.endbox h2{margin:2px 0 12px;font:700 clamp(30px,6vw,42px)/1.05 Oswald,sans-serif;color:var(--gold)}
@@ -333,7 +337,7 @@ body.fit .card.pr{min-height:196px}body.fit .card.pr .ptx{-webkit-line-clamp:4;f
 <body class="fit">
 <div class="wrap">
 <header>
-  <h1>Kick and Contest<small>AFL card game prototype. You kick to the right. <a href="cards.html">Card list</a></small></h1>
+  <h1>Flip Footy<small>AFL card game prototype. You kick to the right. <a href="cards.html">Card list</a></small></h1>
   <span class="hbtns"><button class="btn infob" id="infobtn" aria-expanded="false" aria-controls="info">Stats &amp; log</button><button class="btn menub" id="menubtn" aria-expanded="false" aria-controls="ctl">Menu</button></span>
   <div class="ctl" id="ctl">
     <label for="ql" class="mute">Quarters</label>
@@ -349,6 +353,7 @@ body.fit .card.pr{min-height:196px}body.fit .card.pr .ptx{-webkit-line-clamp:4;f
     <button class="btn" id="recbtn">Your record<small>Wins by deck</small></button>
     <button class="btn" id="logbtn">Match log<small>Copy for Claude</small></button>
     <button class="btn" id="newbtn">New match</button>
+    <button class="btn hot" id="tourbtn">Tournament<small>Roguelite: 8 teams, finals</small></button>
     <button class="btn" id="pnpbtn">Pass and play<small>Two players, one device</small></button>
     <button class="btn" id="onlbtn">Play a friend online<small>Share a code</small></button>
     <button class="btn hot" id="learnbtn">Learn to play<small>Guided first match</small></button>
@@ -395,7 +400,7 @@ body.fit .card.pr{min-height:196px}body.fit .card.pr .ptx{-webkit-line-clamp:4;f
   <div class="cols"><span>Deep D50</span><span>Outer D50</span><span>Back centre</span><span>Fwd centre</span><span>Outer F50</span><span>Deep F50</span></div>
 </div>
 </div>
-<div class="endov" id="endov" hidden></div><div class="endov" id="recov" hidden style="z-index:30"></div><div class="endov" id="logov" hidden style="z-index:30"></div><div class="endov passov" id="passov" hidden style="z-index:40"></div><div class="endov" id="mpov" hidden style="z-index:35"></div>
+<div class="endov" id="endov" hidden></div><div class="endov" id="recov" hidden style="z-index:30"></div><div class="endov" id="logov" hidden style="z-index:30"></div><div class="endov passov" id="passov" hidden style="z-index:40"></div><div class="endov" id="mpov" hidden style="z-index:35"></div><div class="endov" id="tourov" hidden style="z-index:25"></div>
 
 <div class="bar" id="prompt" aria-live="polite"></div>
 
@@ -568,8 +573,8 @@ let EXID=0;function ex(e){e.id=++EXID;S.ex.push(e)}
 const cname=c=>c==='R'?'Reload':c.tw?TW[c.tw].n:K[c.k].n;
 
 const DIFF=t=>window.__DF?.[t]??(t===1?S.diff||'normal':'normal');
-function newGame(ql,learn){clearTimeout(timer);if(MP&&MP.mode==='guest')return S;if(learn)mpEnd(1);const TD0=learn?['balanced','balanced']:MP?.td||window.__TDK||[pickTD($('#td')?.value),pickTD($('#tdc')?.value)];S={ql,q:1,clock:ql,score:[[0,0],[0,0]],ball:{c:2,r:1},centre:true,poss:null,lastPoss:null,set:false,mom:0,phase:'place',hands:[[],[]],td:TD0,decks:[mkDeck(TD0[0]),mkDeck(TD0[1])],disc:[[],[]],stars:[],log:[],sel:null,cpuPlay:null,mk:null,gb:null,exPoss:null,ex:[],st:[blank(),blank()],useHit:false,rb:0,zt:Array(18).fill(0),brk:null,fp:[0,0],setup:['man','man'],thr:false,hints:!(window.innerWidth<600),diff:learn?'easy':$('#diff')?.value||'normal',learn:!!learn,seen:[],tend:[{},{}],dt:[{},{}],prole:'gk'};
- drawTo(0,HMAX);drawTo(1,HMAX);log(`Team decks: you ${TDK[TD0[0]].n}, CPU ${TDK[TD0[1]].n}.`,null);if(MP)mpInit();else{log('Teams named. Place your stars, CPU first.',null);cpuPlace()}
+function newGame(ql,learn){clearTimeout(timer);if(MP&&MP.mode==='guest')return S;if(learn)mpEnd(1);const TD0=learn?['balanced','balanced']:TOURM?TOURM.td:MP?.td||window.__TDK||[pickTD($('#td')?.value),pickTD($('#tdc')?.value)];S={ql,q:1,clock:ql,score:[[0,0],[0,0]],ball:{c:2,r:1},centre:true,poss:null,lastPoss:null,set:false,mom:0,phase:'place',hands:[[],[]],td:TD0,decks:[mkDeck(TD0[0]),mkDeck(TD0[1])],disc:[[],[]],stars:[],log:[],sel:null,cpuPlay:null,mk:null,gb:null,exPoss:null,ex:[],st:[blank(),blank()],useHit:false,rb:0,zt:Array(18).fill(0),brk:null,fp:[0,0],setup:['man','man'],thr:false,hints:!(window.innerWidth<600),diff:learn?'easy':$('#diff')?.value||'normal',learn:!!learn,seen:[],tend:[{},{}],dt:[{},{}],prole:'gk'};
+ if(TOURM){S.decks=TOURM.decks.map(d=>shuffle(d.map(c=>({...c}))));S.diff=TOURM.diff;S.tour=TOURM.tour}drawTo(0,HMAX);drawTo(1,HMAX);log(`Team decks: you ${TDK[TD0[0]].n}, CPU ${TDK[TD0[1]].n}.`,null);if(MP)mpInit();else{log('Teams named. Place your stars, CPU first.',null);cpuPlace()}
  if(learn){S.ql=ql=240;S.clock=240;S.hints=false;for(let i=0;i<5;i++){cpuPlace(0);cpuPlace(1)}log('Guided match: your stars are placed for you.',null);centre()}return S}
 
 /* rules */
@@ -759,7 +764,7 @@ function worm(w,h,big){const W=S.worm||[[0,0]],tot=4*S.ql,now=S.phase==='over'?t
  return`<svg class="worm" viewBox="0 0 ${w} ${h}" role="img" aria-label="Score worm: margin over the match, ${last>0?'you lead by '+last:last<0?'CPU leads by '+(-last):'scores level'}"><defs><clipPath id="wa${k}"><rect width="${w}" height="${Y(0)}"/></clipPath><clipPath id="wb${k}"><rect y="${Y(0)}" width="${w}" height="${ph}"/></clipPath></defs><rect width="${w}" height="${ph}" fill="#0c1812"/>${ql}<path d="${area}" fill="#ff8a1f55" clip-path="url(#wa${k})"/><path d="${area}" fill="#d64bff55" clip-path="url(#wb${k})"/><line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="#ffffff66"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${Math.min(w-3,+X(now))}" cy="${Y(last)}" r="3.5" fill="${last>0?'#ff8a1f':last<0?'#d64bff':'#fff'}" stroke="#fff" stroke-width="1.5"/>${lb}${T2(4,12,'start','#ffb066','You ahead')}${T2(4,ph-4,'start','#e9a6ff','CPU ahead')}${T2(w-4,12,'end','#a3bcab','±'+Math.round(mx)+' pts')}</svg>`}
 function cnm(c){return c==='R'?'Reload':c.tw?TW[c.tw].n:(K[c.k]?.n||c.k)+(c.w?' (wild)':'')}
 function matchLog(){const L=[],nm=t=>t?'CPU':'You',p=t=>`${S.score[t][0]}.${S.score[t][1]} (${pts(t)})`,st=S.st;
- L.push('Kick and Contest match log',`Exported ${new Date().toISOString().slice(0,16).replace('T',' ')}`,'');
+ L.push('Flip Footy match log',`Exported ${new Date().toISOString().slice(0,16).replace('T',' ')}`,'');
  L.push(`Decks: You ${TDK[S.td[0]].n}, CPU ${TDK[S.td[1]].n}`,`CPU difficulty: ${S.diff}${S.learn?' (guided match)':''}`,`Quarter length: ${Math.round(S.ql/60)} min`,`Status: ${S.phase==='over'?'full time':'Q'+S.q+' '+clockStr()}`,`Score: You ${p(0)}, CPU ${p(1)}`);
  if(S.qs?.length)L.push('Running score at each break (You-CPU points): '+S.qs.map((q,i)=>`Q${i+1} ${q[0]}-${q[1]}`).join(', '));
  L.push('','Stats (You / CPU)');[['Disposals','d'],['Marks','m'],['Tackles','t'],['Inside 50s','i5'],['Intercepts','i'],['Goals','g'],['Behinds','b'],['Frees','f']].forEach(([l,k])=>L.push(`  ${l}: ${st[0][k]||0} / ${st[1][k]||0}`));
@@ -780,7 +785,7 @@ function endNotes(){const n=[],m=pts(0)-pts(1),w=m>0?0:m<0?1:null,st=S.st,nm=t=>
  if(E&&E.r>1.25)n.push(`${E.a>E.b?'You':'The CPU'} won the ${E.l} ${Math.max(E.a,E.b)}–${Math.min(E.a,E.b)}.`);
  if(S.qs?.length){let bq=-1,bv=-1e9;S.qs.forEach((q,i)=>{const p0=i?S.qs[i-1]:[0,0],v=(q[0]-p0[0])-(q[1]-p0[1]);if(v>bv){bv=v;bq=i}});if(bv>0)n.push(`Your best quarter: the ${QN[bq]}, ${bv>0?'+':''}${bv}.`)}
  n.splice(4);if(S.learn)n.push('That\'s the guided match done. Next: try a Normal CPU, pick a team deck, and place your own stars.');return n}
-function rEnd(){const o=$('#endov');if(S.phase!=='over'){endCounted=false;newUnl=[]}else if(!endCounted){endCounted=true;const bf=unlocked();if(!MP&&SV.ready&&!SV.offer&&!S.recd){S.recd=true;recResult()}countPlay(bf)}if(S.phase!=='over'||S.endShut){o.hidden=true;return}if(!MP&&SV.ready&&!SV.offer&&!S.recd){S.recd=true;recResult()}o.hidden=false;const m=pts(0)-pts(1),st=S.st,sc=t=>`${S.score[t][0]}.${S.score[t][1]} <span>(${pts(t)})</span>`;
+function rEnd(){const o=$('#endov');if(S.phase!=='over'){endCounted=false;newUnl=[]}else if(!endCounted){endCounted=true;if(S.tour)tourResult();const bf=unlocked();if(!MP&&SV.ready&&!SV.offer&&!S.recd){S.recd=true;recResult()}countPlay(bf)}if(S.phase!=='over'||S.endShut){o.hidden=true;return}if(!MP&&SV.ready&&!SV.offer&&!S.recd){S.recd=true;recResult()}o.hidden=false;const m=pts(0)-pts(1),st=S.st,sc=t=>`${S.score[t][0]}.${S.score[t][1]} <span>(${pts(t)})</span>`;
  const acc=t=>{const g=st[t].g,b=st[t].b;return g+b?Math.round(100*g/(g+b))+'%':'–'};
  const rows=[['Disposals','d'],['Marks','m'],['Tackles','t'],['Inside 50s','i5'],['Intercepts','i'],['Shots at goal','sh']].map(([l,k])=>{const a=st[0][k]||0,b=st[1][k]||0,f=a+b?a/(a+b):.5;return`<div class="er"><b>${a}</b><span>${l}<i class="eb"><i style="width:${(f*100).toFixed(0)}%"></i></i></span><b>${b}</b></div>`}).join('')+`<div class="er"><b>${acc(0)}</b><span>Goal accuracy</span><b>${acc(1)}</b></div>`;
  const qs=(S.qs||[]).map((q,i)=>`<td>${q[2][0]}.${q[2][1]} <small>${q[0]}</small></td>`).join(''),qc=(S.qs||[]).map((q,i)=>`<td>${q[3][0]}.${q[3][1]} <small>${q[1]}</small></td>`).join('');
@@ -788,9 +793,9 @@ function rEnd(){const o=$('#endov');if(S.phase!=='over'){endCounted=false;newUnl
  o.innerHTML=`<div class="endbox" role="dialog" aria-modal="true" aria-labelledby="endh"><p class="ek">Full time · ${TDK[S.td[0]].n} v ${TDK[S.td[1]].n}</p><h2 id="endh">${m>0?'You win by '+m:m<0?'CPU wins by '+(-m):'A draw'}</h2>
  <div class="esc"><div class="t0"><em>You</em>${sc(0)}</div><div class="t1"><em>CPU</em>${sc(1)}</div></div>
  ${qs?`<table class="eq"><thead><tr><th></th>${(S.qs||[]).map((q,i)=>`<th>Q${i+1}</th>`).join('')}</tr></thead><tbody><tr><th>You</th>${qs}</tr><tr><th>CPU</th>${qc}</tr></tbody></table>`:''}
- <div class="ewm">${worm(500,130,true)}</div><div class="es">${rows}</div>${notes.length?`<ul class="en">${notes.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<div id="erec">${recLine()}${newUnl.length?`<p class="erec unl"><b>New deck unlocked: ${newUnl.map(k=>TDK[k].n).join(', ')}.</b> Pick it from the menu, for you or the CPU.</p>`:''}</div>
- <div class="btns"><button class="btn hot" data-end="again">Rematch<small>Same settings</small></button><button class="btn" data-end="menu">Change settings</button><button class="btn ghost" data-end="close">See the board</button><button class="btn ghost" data-end="log">Copy match log</button></div></div>`;
- o.querySelector('[data-end="again"]').focus({preventScroll:true})}
+ <div class="ewm">${worm(500,130,true)}</div><div class="es">${rows}</div>${notes.length?`<ul class="en">${notes.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<div id="erec">${recLine()}${newUnl.length?`<p class="erec unl"><b>New deck unlocked: ${newUnl.map(k=>TDK[k].n).join(', ')}.</b> Pick it from the menu for your team or your opponents.</p>`:''}</div>
+ <div class="btns">${S.tour?`<button class="btn hot" data-end="tour">Continue tournament</button>`:`<button class="btn hot" data-end="again">Rematch<small>Same settings</small></button>`}<button class="btn" data-end="menu">Change settings</button><button class="btn ghost" data-end="close">See the board</button><button class="btn ghost" data-end="log">Copy match log</button></div></div>`;
+ o.querySelector('[data-end="again"],[data-end="tour"]').focus({preventScroll:true})}
 /* ---- animations ---- */
 let FXQ=[],fxT=null,fxSeen=0,lastBall=null,lastPts=null,dealt=new WeakSet();
 const animOn=()=>!document.body.classList.contains('noanim')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -971,7 +976,7 @@ function rPrompt(){let h='',b='';const P=S.phase,sel=S.sel;const rof=SV.offer&&P
 /* GUIDED FIRST MATCH: one lesson the first time each situation comes up */
 const mine=()=>S.phase==='play'&&S.poss===0,idle=()=>mine()&&!S.sel;
 const LESSONS=[
- {id:'hello',w:()=>S.phase==='ruck'&&S.centre,h:'Welcome to Kick and Contest',t:'You\'re orange and kick to the right; the CPU kicks left. Your five stars are placed for you this time. Every contest comes down to matching card symbols: the same colour, the same shape, or both. First, the centre bounce: pick a ruck tactic. It\'s rock-paper-scissors.'},
+ {id:'hello',w:()=>S.phase==='ruck'&&S.centre,h:'Welcome to Flip Footy',t:'You\'re orange and kick to the right; the CPU kicks left. Your five stars are placed for you this time. Every contest comes down to matching card symbols: the same colour, the same shape, or both. First, the centre bounce: pick a ruck tactic. It\'s rock-paper-scissors.'},
  {id:'mk',w:()=>idle()&&S.set,h:'You took a mark',t:'Now you choose. Kick or shoot and you go back: safe from tackles, and a shot is a set shot with better odds. Handball or carry and you play on: +1 in your next contest, but a Tackle can catch you. Right after a mark is also the safe moment to Reload a poor hand.'},
  {id:'shoot',w:()=>idle()&&S.hands[0].some(c=>KICKS.includes(c.k)&&shotSpec(0,S.ball,S.set,0,c.k)),h:'You can shoot',t:'The percentages on the oval are goal odds from each zone. Cards tagged "Can shoot" are kick cards: tap one, then choose the shot. Cards are turned from your deck, and one that matches your kick card is a goal.'},
  {id:'ball',w:()=>idle(),h:'You have the ball',t:'Each turn you play one card face down while the CPU picks a defence. Kick cards move the ball 2 or more zones, then there\'s a mark contest. Any card can be a handball instead: 1 zone, hard to stop. Tap a card to see what it can do.'},
@@ -1038,7 +1043,7 @@ function rEx(){if(!S.ex.length){$('#ex').innerHTML='<p class="mute" style="margi
 function rStats(){const L=[['Goals','g'],['Behinds','b'],['Shots at goal','sh'],['Out on the full','so'],['Expected goals','xg'],['Disposals','d'],['Marks','m'],['Intercepts','i'],['Tackles','t'],['Smothers','sm'],['Rushed behinds','rb'],['Free kicks','f'],['Inside 50s','i5'],['Hitouts won','h']];
  $('#stats').innerHTML=L.map(([n,k])=>`<tr><td>${n}</td><td>${k==='xg'?(S.st[0].xg||0).toFixed(1):S.st[0][k]??0}</td><td>${k==='xg'?(S.st[1].xg||0).toFixed(1):S.st[1][k]??0}</td></tr>`).join('')}
 function rLog(){$('#log').innerHTML=S.log.map(l=>`<li><span class="lt">Q${l.q} ${l.tm}</span><span>${l.t==null?'':`<span class="chip c${l.t}">${T[l.t].s}</span> `}${l.x}</span></li>`).join('')}
-function rScore(){const hb=t=>S.poss===t&&S.phase!=='over',tm=t=>`<div class="tm t${t}${hb(t)?' has':''}"><span class="nm">${T[t].n}<i>${hb(t)?'has the ball':'&nbsp;'}</i><span class="mtr"><span class="pp" title="Forward pressure: kicks inside 50 fill the pips (Long Bomb and Torpedo fill both). Full: +1 in contests in your forward half until the ball goes back into your defensive half."><b class="${(S.fp?.[t]||0)>=1?'on':''}"></b><b class="${(S.fp?.[t]||0)>=2?'on':''}"></b><em>${(S.fp?.[t]||0)>=2?'Pressure +1':'Pressure'}</em></span><span class="mo${S.mom&&S.poss===t?' on':''}" title="Momentum: +1 in your next mark contest or ground ball. From Run &amp; Bounce, Give &amp; Go, breaking a Tackle, a palm-down ruck win or playing on. Lost when possession changes.">Momentum${S.mom&&S.poss===t?' +1':''}</span></span></span><span class="sc">${S.score[t][0]}.${S.score[t][1]} <span>(${pts(t)})</span></span></div>`;
+function rScore(){const hb=t=>S.poss===t&&S.phase!=='over',tm=t=>`<div class="tm t${t}${hb(t)?' has':''}"><span class="nm">${S.tour?esc(t?S.tour.on:S.tour.yn):T[t].n}<i>${hb(t)?'has the ball':'&nbsp;'}</i><span class="mtr"><span class="pp" title="Forward pressure: kicks inside 50 fill the pips (Long Bomb and Torpedo fill both). Full: +1 in contests in your forward half until the ball goes back into your defensive half."><b class="${(S.fp?.[t]||0)>=1?'on':''}"></b><b class="${(S.fp?.[t]||0)>=2?'on':''}"></b><em>${(S.fp?.[t]||0)>=2?'Pressure +1':'Pressure'}</em></span><span class="mo${S.mom&&S.poss===t?' on':''}" title="Momentum: +1 in your next mark contest or ground ball. From Run &amp; Bounce, Give &amp; Go, breaking a Tackle, a palm-down ruck win or playing on. Lost when possession changes.">Momentum${S.mom&&S.poss===t?' +1':''}</span></span></span><span class="sc">${S.score[t][0]}.${S.score[t][1]} <span>(${pts(t)})</span></span></div>`;
  $('#sb').innerHTML=tm(0)+`<div class="clk">${S.phase==='over'?'Full time':'Q'+S.q}<b>${clockStr()}</b></div>`+tm(1)}
 function render(){if(MP&&MP.busy)return;document.body.classList.toggle('nohand',S.phase==='brk'||S.phase==='over');rScore();rField();rPrompt();rHand();rEx();rStats();rWorm();rLog();rEnd();fxScan();dockScroll();svQueue();mpPost()}
 /* phone: when the choice changes, bring the prompt up under the pinned board */
@@ -1111,7 +1116,7 @@ function mpPass(){const n=T[1].n,o=$('#passov');o.innerHTML=`<div class="endbox 
  $('#passgo').onclick=()=>{mirrorS(S);swapT();MP.flip=!MP.flip;o.hidden=true;dockKey='';render();next()}}
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* every render in 2P: names for "CPU", a waiting cue, and (host) the guest's copy */
-function mpPost(){if(!MP)return;const b=T[1].n,a=T[0].n,walk=el=>{if(!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/CPU|You win/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\bYou win\b/g,a+' wins').replace(/\b[Tt]he CPU\b/g,b).replace(/\bCPU (picks|places|plays) its\b/g,b+' $1 their').replace(/\bCPU\b/g,b)};
+function mpPost(){if(!MP){if(S.tour){const b=S.tour.on,a=S.tour.yn;for(const el of[$('#endov'),$('#prompt'),$('#oppinfo')]){if(!el)continue;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/CPU|You win|^You$/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\bYou win\b/g,a+' win').replace(/^You$/,a).replace(/\b[Tt]he CPU\b/g,b).replace(/\bCPU\b/g,b)}}return}const b=T[1].n,a=T[0].n,walk=el=>{if(!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/CPU|You win/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\bYou win\b/g,a+' wins').replace(/\b[Tt]he CPU\b/g,b).replace(/\bCPU (picks|places|plays) its\b/g,b+' $1 their').replace(/\bCPU\b/g,b)};
  walk($('main.game'));walk($('#endov'));walk($('.sb'));{const w=document.createTreeWalker($('#endov'),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/\bYou\b/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\bYou\b/g,a)}
  const w=mpWho(),wait=MP.mode!=='pnp'&&S.phase!=='over'&&(w===1||MP.mode==='guest'&&MP.sent);document.body.classList.toggle('mpwait',!!wait);
  if(wait){const p=$('#prompt');p.insertAdjacentHTML('afterbegin',`<div class="mpw">Waiting for ${esc(b)}…</div>`)}
@@ -1177,7 +1182,7 @@ $('#prompt').addEventListener('click',e=>{const el=e.target.closest('[data-act]'
  else if(a==='summary'){S.endShut=false;render()}
  else if(a==='coach'){if(S.cl&&!S.seen.includes(S.cl))S.seen.push(S.cl);S.cl=null;render()}
  else if(a==='learn'){startLearn()}});
-$('#endov').addEventListener('click',e=>{const b=e.target.closest('[data-end]');if(!b)return;const a=b.dataset.end;if(a==='log'){showLog();return}if(a==='again'){newGame(+$('#ql').value);render();next()}else if(a==='close'){S.endShut=true;render()}else if(a==='menu'){S.endShut=true;render();$('header').classList.add('open');$('#menubtn').setAttribute('aria-expanded','true');scrollTo({top:0,behavior:'smooth'})}});
+$('#endov').addEventListener('click',e=>{const b=e.target.closest('[data-end]');if(!b)return;const a=b.dataset.end;if(a==='log'){showLog();return}if(a==='tour'){S.endShut=true;render();tourScreen();return}if(a==='again'){newGame(+$('#ql').value);render();next()}else if(a==='close'){S.endShut=true;render()}else if(a==='menu'){S.endShut=true;render();$('header').classList.add('open');$('#menubtn').setAttribute('aria-expanded','true');scrollTo({top:0,behavior:'smooth'})}});
 {const mq=matchMedia('(max-width:700px)'),hw=document.querySelector('.handwrap'),pad=()=>{document.body.style.paddingBottom=mq.matches&&!document.body.classList.contains('fit')?hw.offsetHeight+8+'px':''},set=()=>{document.body.classList.toggle('dock',mq.matches);pad()};mq.addEventListener?.('change',set);new ResizeObserver(pad).observe(hw);set()}
 document.querySelector('.cvt').addEventListener('click',e=>{const b=e.target.closest('[data-cv]');if(b)setCV(b.dataset.cv)});
 {const ib=$('#infobtn'),tog=on=>{document.body.classList.toggle('info',on);ib.setAttribute('aria-expanded',on)};ib.addEventListener('click',()=>{$('header').classList.remove('open');tog(!document.body.classList.contains('info'))});$('#infoclose').addEventListener('click',()=>tog(false));addEventListener('keydown',e=>{if(e.key==='Escape')tog(false)})}
@@ -1191,6 +1196,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.phase==='over'&&!
 $('#newbtn').addEventListener('click',()=>{mpEnd();newGame(+$('#ql').value);$('header').classList.remove('open');$('#menubtn').setAttribute('aria-expanded','false');render();next()});
 function startLearn(){newGame(240,true);$('header').classList.remove('open');$('#menubtn').setAttribute('aria-expanded','false');render();next()}
 $('#learnbtn').addEventListener('click',startLearn);
+$('#tourbtn').addEventListener('click',()=>{$('header').classList.remove('open');$('#menubtn').setAttribute('aria-expanded','false');mpEnd(1);tourScreen()});
+$('#tourov').addEventListener('click',e=>{const up=e.target.closest('[data-up]');if(up){tPick(+up.dataset.up);return}const b=e.target.closest('[data-tu]');if(!b)return;const a=b.dataset.tu;
+ if(a==='close')$('#tourov').hidden=true;else if(a==='skip')tPick(-1);else if(a==='play')tourPlay();else if(a==='new'){TOUR=null;tourSave();tourSetup()}
+ else if(a==='quit'){if(b.dataset.sure){TOUR=null;tourSave();$('#tourov').hidden=true}else{b.dataset.sure=1;b.textContent='Tap again to abandon'}}
+ else if(a==='start'){const n=($('#tnm').value||'').trim()||'Flip Footy FC';try{localStorage.setItem('kc_tname',n)}catch(_){}tourNew(n.slice(0,22),pickTD($('#ttd').value),+$('#tql').value||240)}});
 $('#pnpbtn').addEventListener('click',()=>mpMenu('pnp'));$('#onlbtn').addEventListener('click',()=>mpMenu('online'));
 $('#mpov').addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if(!b)return;const a=b.dataset.mp,v=id=>($('#'+id)?.value||'').trim(),keep=n=>{try{localStorage.setItem('kc_name',n)}catch(_){}};
  if(a==='close')$('#mpov').hidden=true;else if(a==='solo'){mpEnd();newGame(+$('#ql').value);render();next()}else if(a==='online')mpMenu('online');
@@ -1205,6 +1215,56 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sel&&S.phase==='p
 /* save/resume and record: kept in the viewer's own private db area, with local storage as a fallback */
 const SV={db:null,uid:null,ready:false,offer:null,last:'',chain:Promise.resolve(),rec:{}};
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+/* TOURNAMENT (roguelite): 8 teams, 7 rounds, top 4 play finals. After every match you take one upgrade; the CPU teams upgrade too */
+let TOUR=lsGet('kc_tour')?.s?(()=>{try{return JSON.parse(lsGet('kc_tour').s)}catch(_){return null}})():null,TOURM=null;
+const TNAMES=['Harbour Gulls','Red Hill Rams','Riverside Otters','Northgate Owls','Sandy Point Pelicans','Ironbark Wombats','Gumtree Kookaburras'];
+const DFB={easy:44,normal:50,hard:56};
+function tourSave(){svWrite('tour',TOUR?{v:1,s:JSON.stringify(TOUR)}:null)}
+const tCard=()=>{const ks=[...new Set(Object.values(TDK).flatMap(d=>Object.keys(d.c)))];if(Math.random()<.22){const tws=Object.keys(TW).filter(k=>unlocked().includes(TW[k].tm));const tw=tws[rand(tws.length)];return{k:TW[tw].k,c:rand(4),s:rand(4),w:TW[tw].w,tw,tm:TW[tw].tm}}return{k:ks[rand(ks.length)],c:rand(4),s:rand(4)}};
+const tCnm=c=>c.tw?TW[c.tw].n:K[c.k].n;
+function tourNew(name,td,ql){const u=unlocked(),ds=shuffle(['easy','easy','normal','normal','normal','hard','hard']);
+ const teams=[{n:name,td,deck:mkDeck(td),upg:0,you:1}].concat(shuffle(TNAMES.slice()).map((n,i)=>{const t=u[rand(u.length)];return{n,td:t,deck:mkDeck(t),upg:0,df:ds[i]}}));
+ const ids=[0,1,2,3,4,5,6,7],fix=[];for(let r=0;r<7;r++){const a=[ids[0],...ids.slice(1).map((_,i)=>ids[1+((i+r)%7)])],pr=[];for(let i=0;i<4;i++)pr.push(r%2?[a[7-i],a[i]]:[a[i],a[7-i]]);fix.push(pr)}/* circle method */
+ TOUR={v:1,id:Date.now().toString(36),ql,teams,fix,rd:0,res:[],stage:'season',fin:{},pend:null,done:[]};tourSave();tourScreen()}
+function ladder(){const L=TOUR.teams.map((t,i)=>({i,p:0,w:0,l:0,d:0,pf:0,pa:0}));TOUR.res.forEach(r=>r.forEach(g=>{const A=L[g.a],B=L[g.b];A.p++;B.p++;A.pf+=g.pa;A.pa+=g.pb;B.pf+=g.pb;B.pa+=g.pa;if(g.pa>g.pb){A.w++;B.l++}else if(g.pb>g.pa){B.w++;A.l++}else{A.d++;B.d++}}));
+ L.forEach(x=>{x.pts=4*x.w+2*x.d;x.pc=x.pa?100*x.pf/x.pa:x.pf?999:100});return L.sort((a,b)=>b.pts-a.pts||b.pc-a.pc)}
+const tDiff=i=>{const t=TOUR.teams[i];let d=t.df||'normal';if(TOUR.rd>=4&&d==='easy')d='normal';if(TOUR.stage==='semi'&&d==='easy')d='normal';if(TOUR.stage==='gf')d='hard';return d};
+function tSim(a,b){const r=i=>TOUR.teams[i].you?52+2.5*TOUR.teams[i].upg:DFB[tDiff(i)]+2.5*TOUR.teams[i].upg,m=13*TOUR.ql/240,gs=x=>{const g=m/7*(1+(x)/40);return Math.max(0,Math.round(g+(Math.random()*2-1)*Math.sqrt(g)*1.6))},bs=g=>Math.max(0,Math.round(g*.8+(Math.random()*2-1)*1.5));
+ const ga=gs(r(a)-r(b)),gb=gs(r(b)-r(a)),ba=bs(ga),bb=bs(gb);return{a,b,ga,ba,gb,bb,pa:ga*6+ba,pb:gb*6+bb}}
+function tNext(){if(TOUR.stage==='season'){const p=TOUR.fix[TOUR.rd].find(x=>x.includes(0));return{key:'r'+TOUR.rd,opp:p[0]===0?p[1]:p[0],lab:`Round ${TOUR.rd+1} of 7`}}
+ if(TOUR.stage==='semi'){const p=TOUR.fin.semi.find(x=>x.includes(0));return{key:'semi',opp:p[0]===0?p[1]:p[0],lab:'Semi final'}}
+ if(TOUR.stage==='gf')return{key:'gf',opp:TOUR.fin.gf.find(x=>x!==0),lab:'Grand final'};return null}
+function tourPlay(){const nx=tNext();if(!nx)return;const o=TOUR.teams[nx.opp],y=TOUR.teams[0];TOURM={td:[y.td,o.td],diff:tDiff(nx.opp),decks:[y.deck,o.deck],tour:{id:TOUR.id,key:nx.key,opp:nx.opp,on:o.n,yn:y.n,lab:nx.lab}};
+ $('#tourov').hidden=true;newGame(TOUR.ql);TOURM=null;log(`${nx.lab}: ${y.n} v ${o.n} (${TDK[o.td].n}, ${DFN[S.diff]}, ${o.upg} upgrade${o.upg===1?'':'s'}).`,null);render();next()}
+/* your match is over: record it, play the rest of the round, line up the upgrade */
+function tourResult(){const tr=S.tour;if(!TOUR||!tr||tr.id!==TOUR.id||TOUR.done.includes(tr.key))return;TOUR.done.push(tr.key);const me={a:0,b:tr.opp,ga:S.score[0][0],ba:S.score[0][1],gb:S.score[1][0],bb:S.score[1][1],pa:pts(0),pb:pts(1)};TOUR.last={me,others:[]};
+ const rank=()=>ladder().map(x=>x.i),won=me.pa>me.pb||me.pa===me.pb&&rank().indexOf(0)<rank().indexOf(tr.opp);
+ if(TOUR.stage==='season'){const others=TOUR.fix[TOUR.rd].filter(p=>!p.includes(0)).map(p=>tSim(p[0],p[1]));TOUR.res[TOUR.rd]=[me,...others];TOUR.last.others=others;TOUR.rd++;
+  if(TOUR.rd>=7){const L=ladder().map(x=>x.i);TOUR.final=L;if(L.indexOf(0)>3){TOUR.stage='done';TOUR.out=`Finished ${ord(L.indexOf(0)+1)} on the ladder: missed the finals.`}else{TOUR.stage='semi';TOUR.fin.semi=[[L[0],L[3]],[L[1],L[2]]]}}}
+ else if(TOUR.stage==='semi'){const L=TOUR.final,op=TOUR.fin.semi.find(p=>!p.includes(0)),g=tSim(op[0],op[1]);TOUR.last.others=[g];const ow=g.pa>g.pb||g.pa===g.pb&&L.indexOf(g.a)<L.indexOf(g.b)?g.a:g.b;TOUR.fin.res=[me,g];
+  const iw=me.pa>me.pb||me.pa===me.pb&&L.indexOf(0)<L.indexOf(tr.opp);if(iw){TOUR.stage='gf';TOUR.fin.gf=[0,ow]}else{TOUR.stage='done';TOUR.out=`Knocked out in the semi final by ${TOUR.teams[tr.opp].n}.`}}
+ else if(TOUR.stage==='gf'){const L=TOUR.final,iw=me.pa>me.pb||me.pa===me.pb&&L.indexOf(0)<L.indexOf(tr.opp);TOUR.stage='done';TOUR.champ=iw;TOUR.out=iw?`Premiers! ${TOUR.teams[0].n} win the grand final.`:`Runners-up: ${TOUR.teams[tr.opp].n} win the grand final.`}
+ if(TOUR.stage!=='done'){TOUR.pend=tOffers();TOUR.teams.forEach(t=>{if(t.you)return;t.upg++;t.deck.push(tCard());if(Math.random()<.35){const r=t.deck.filter(c=>!c.w);if(r.length)r[rand(r.length)].w='c'}})}
+ tourSave()}
+const ord=n=>n+(['th','st','nd','rd'][n%10>3||Math.floor(n/10)===1?0:n%10]);
+function tOffers(){const d=TOUR.teams[0].deck,o=[{t:'add',c:tCard()},{t:'add',c:tCard()}],reg=d.filter(c=>!c.w);
+ if(Math.random()<.5&&reg.length){const c=reg[rand(reg.length)];o.push({t:'holo',i:d.indexOf(c),c:{...c,w:'c'}})}else{const c=reg[rand(reg.length)]||d[0];o.push({t:'cut',i:d.indexOf(c),c})}return o}
+function tPick(i){const p=TOUR.pend&&TOUR.pend[i],d=TOUR.teams[0].deck;if(p){if(p.t==='add')d.push(p.c);else if(p.t==='holo'&&d[p.i])d[p.i].w='c';else if(p.t==='cut'&&d.length>30)d.splice(p.i,1);TOUR.teams[0].upg++}TOUR.pend=null;tourSave();tourScreen()}
+const tGame=(g,bold)=>{const T_=TOUR.teams,n=i=>T_[i].you?`<b>${esc(T_[i].n)}</b>`:esc(T_[i].n);return`<li>${n(g.a)} ${g.ga}.${g.ba} (${g.pa}) v ${n(g.b)} ${g.gb}.${g.bb} (${g.pb})</li>`};
+function tDeckList(){const m={};TOUR.teams[0].deck.forEach(c=>{const k=tCnm(c)+(c.w&&!c.tw&&!['torp','tag','c2c','scream','capt'].includes(c.k)?' (holo)':'');m[k]=(m[k]||0)+1});return Object.keys(m).sort().map(k=>`${esc(k)}${m[k]>1?' ×'+m[k]:''}`).join(' · ')}
+function tourScreen(){const o=$('#tourov');if(!TOUR){tourSetup();return}const y=TOUR.teams[0];let h='';
+ if(TOUR.last){const L=TOUR.last;h+=`<p class="ek">Last result</p><ul class="tres">${tGame(L.me)}${L.others.map(g=>tGame(g)).join('')}</ul>`}
+ if(TOUR.pend){h+=`<h3 class="th">Pick an upgrade</h3><p class="mute">One card for your deck (${y.deck.length} cards). The other teams strengthen too.</p><div class="tup">${TOUR.pend.map((p,i)=>`<div class="tupo" data-up="${i}"><span class="tul">${p.t==='add'?'Sign':p.t==='holo'?'Holo upgrade: becomes a wild colour':'Cut from your deck'}</span>${printHTML(p.c,i,'ok','')}</div>`).join('')}</div><div class="btns"><button class="btn ghost" data-tu="skip">Skip</button></div>`;o.innerHTML=`<div class="endbox tourbox">${h}</div>`;o.hidden=false;return}
+ const L=ladder(),nx=tNext(),top=TOUR.stage==='season'||!TOUR.final?L.map(x=>x.i):TOUR.final;
+ h+=`<h2 class="th2">${TOUR.stage==='done'?(TOUR.champ?'Premiers!':'Tournament over'):nx.lab}</h2>`;
+ if(TOUR.stage==='done')h+=`<p class="erec"><b>${esc(TOUR.out)}</b> ${y.upg} upgrades, ${y.deck.length}-card deck.</p>`;
+ else{const op=TOUR.teams[nx.opp];h+=`<p class="erec">Next: <b>${esc(y.n)}</b> v <b>${esc(op.n)}</b> · ${TDK[op.td].n} deck · ${DFN[tDiff(nx.opp)]} · ${op.upg} upgrade${op.upg===1?'':'s'}</p>`}
+ h+=`<table class="rect lad"><thead><tr><th></th><th>Team</th><th>W</th><th>L</th><th>D</th><th>Pts</th><th>%</th></tr></thead><tbody>${L.map((x,k)=>`<tr class="${TOUR.teams[x.i].you?'me':''}${k===3?' cut':''}"><td>${k+1}</td><td>${esc(TOUR.teams[x.i].n)} <small>${TDK[TOUR.teams[x.i].td].s||TDK[TOUR.teams[x.i].td].n}</small></td><td>${x.w}</td><td>${x.l}</td><td>${x.d}</td><td>${x.pts}</td><td>${x.p?x.pc.toFixed(0):'–'}</td></tr>`).join('')}</tbody></table><p class="mute" style="font-size:13px;margin:6px 0">Top 4 make the finals: 1st v 4th and 2nd v 3rd, winners meet in the grand final. A drawn final goes to the higher-ranked team.</p>`;
+ h+=`<details class="tdd"><summary>Your deck: ${y.deck.length} cards, ${y.upg} upgrade${y.upg===1?'':'s'}</summary><p class="mute" style="font-size:14px">${tDeckList()}</p></details>`;
+ h+=`<div class="btns">${TOUR.stage==='done'?`<button class="btn hot" data-tu="new">New tournament</button>`:`<button class="btn hot" data-tu="play">Play ${nx.lab.toLowerCase().replace(/ of 7/,'')}</button>`}<button class="btn ghost" data-tu="close">Close</button>${TOUR.stage!=='done'?'<button class="btn ghost" data-tu="quit">Abandon</button>':''}</div>`;
+ o.innerHTML=`<div class="endbox tourbox">${h}</div>`;o.hidden=false}
+function tourSetup(){const o=$('#tourov'),u=unlocked(),nm=(()=>{try{return localStorage.getItem('kc_tname')||''}catch(_){return''}})();
+ o.innerHTML=`<div class="endbox tourbox"><h2 class="th2">Tournament</h2><p>Eight teams, seven rounds, then finals for the top four. After every match you add a card, make one holographic or cut one; the CPU teams get stronger each round too. Lose in the finals and the run is over.</p><div class="mpf"><label>Team name <input id="tnm" maxlength="22" value="${esc(nm||'Flip Footy FC')}"></label><label>Starting deck <select id="ttd">${u.map(k=>`<option value="${k}">${TDK[k].n}</option>`).join('')}</select></label><label>Quarters <select id="tql"><option value="240" selected>4 min</option><option value="480">8 min</option></select></label></div><div class="btns"><button class="btn ghost" data-tu="close">Cancel</button><button class="btn hot" data-tu="start">Start</button></div></div>`;o.hidden=false}
 function svWrite(name,val){lsSet('kc_'+name,val);if(!SV.db||!SV.uid)return;SV.chain=SV.chain.then(async()=>{const d=SV.db.collection('data/users/'+SV.uid).doc(name);try{val==null?await d.delete():await d.set(val)}catch(e){if(e?.code==='unavailable'){await new Promise(r=>setTimeout(r,400+Math.random()*600));try{val==null?await d.delete():await d.set(val)}catch(_){}}}})}
 let svT=null;
 function svQueue(){if(MP||!SV.ready||SV.offer||!S)return;
@@ -1224,7 +1284,7 @@ function resumeHTML(){const o=SV.offer,d=o.d,p=t=>`${d.score[t][0]}.${d.score[t]
 function resumeMatch(){const d=SV.offer?.d;SV.offer=null;SV.ready=true;if(!d)return render();clearTimeout(timer);S=d;S.sel=null;S.endShut=false;$('#ql').value=String(S.ql);$('#diff').value=S.diff||'normal';if(S.cpuPlay)S.cpuPlay.card=relink(S.hands[1],S.cpuPlay.card);dockKey='';SV.last='';log('Match resumed.',null);render();next()}
 async function svInit(){const ls=lsGet('kc_save'),lr=lsGet('kc_record');let sv=ls,rc=lr;
  try{const use=window.claude?.use;if(use){const [db,user]=await Promise.all([use('db'),use('user')]);const uid=db&&user?await user.id():null;if(db&&uid){SV.db=db;SV.uid=uid;const c=db.collection('data/users/'+uid),to=new Promise(r=>setTimeout(()=>r(null),10000)),got=await Promise.race([Promise.all([c.doc('save').get(),c.doc('record').get()]),to]);if(got){const[a,b]=got;if(a.exists)sv=a.data();else if(ls)sv=ls;if(b.exists)rc=b.data()}}}}catch(_){}
- if(rc?.r)SV.rec={...rc.r};if(rc?.p)SV.pl=rc.p;deckMenu();
+ try{if(SV.db&&SV.uid){const td=await SV.db.collection('data/users/'+SV.uid).doc('tour').get();if(td.exists&&td.data()?.s)TOUR=JSON.parse(td.data().s)}}catch(_){}if(rc?.r)SV.rec={...rc.r};if(rc?.p)SV.pl=rc.p;deckMenu();
  let d=null;try{if(sv?.s)d=JSON.parse(sv.s)}catch(_){}
  const fresh=S.phase==='place'&&!S.stars.some(x=>x.t===0);
  if(d&&d.score&&d.decks&&d.phase!=='over'&&fresh){SV.offer={d,t:sv.t||Date.now()};render()}else SV.ready=true}
