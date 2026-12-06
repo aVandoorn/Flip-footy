@@ -1,4 +1,4 @@
-# Kick and Contest
+# Flip Footy
 
 A two-player AFL card game prototype: you against the CPU, played on a 6 × 3 oval with face-down card contests.
 
