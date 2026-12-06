@@ -695,7 +695,7 @@ function hmQ(){if(!S.hm)S.hm=[];const q=S.q-1;return S.hm[q]||(S.hm[q]={p:[Array
 function hmAdd(k,t,z){if(!z||S.phase==='place')return;hmQ()[k][t][z.c*3+z.r]++}
 function give(t,z,mk){if(S.poss!==t&&!S.ki)hmAdd('w',t,z);S.ki=0;S.crb=false;S.bm=null;if(S.fp)for(const q of[0,1])if(fw(q,z.c)<=2)S.fp[q]=0;if(S.poss!==t)S.hc=0;S.poss=t;S.lastPoss=t;S.ball={...z};S.set=mk;S.centre=false;S.mom=0;gain(t,z)}
 function gain(t,z){if(roleAt(t,z,'run')&&draw(t,1))log(`${T[t].n} Runner in ${zname(z)}: draw a card.`,t)}
-function throwIn(z){ballUp(z);S.thr=true;S.st[0].thr=(S.st[0].thr||0)+1;log('Out of bounds: boundary throw-in.',null)}
+function throwIn(z,why){ballUp(z);S.thr=true;S.st[0].thr=(S.st[0].thr||0)+1;log(why||'Out of bounds: boundary throw-in.',null)}
 function ballUp(z){S.thr=false;S.ball={...z};S.poss=null;S.centre=false;S.phase='ruck';S.set=false;S.mom=0;S.rb=0;log('Ball-up at '+zname(z)+'.',null)}
 function centre(){if(S.fp)S.fp=[0,0];S.thr=false;S.ball={c:2,r:1};S.poss=null;S.centre=true;S.phase='ruck';S.set=false;S.mom=0;S.rb=0;S.exPoss=null}
 function i50(t,a,b,n=0){if(fw(t,a.c)<4&&fw(t,b.c)>=4){S.st[t].i5++;const was=S.fp[t]||0;S.fp[t]=Math.min(2,was+n);if(was<2&&S.fp[t]===2)log(`${T[t].n} lock${T[t].v} it in: forward pressure, +1 in contests in the forward half.`,t)}}
@@ -801,12 +801,12 @@ function startGround(z,k,why,edge){const neutral=S.centre/* a spill at a centre 
  const skp=[];for(let g=0;g<40;g++){c=lbFlip();
   if(c==='soc'&&(mid||!k)){skp.push(LB[c].n);continue}
   if(neutral&&['keep','hold','fwd'].includes(c)){skp.push(LB[c].n);continue}
-  break}if(skp.length)log(`Loose ball: ${skp.length===1?skp[0]+' doesn\'t':skp.join(', ')+' don\'t'} apply here, so ${skp.length===1?'it is':'they are'} skipped.`,null);let zz={...z};S.lbc=(S.lbc||{});S.lbc[c]=(S.lbc[c]||0)+1;
+  break}if(skp.length){const u=[...new Set(skp)].map(n=>{const q=skp.filter(x=>x===n).length;return q>1?n+' ×'+q:n});log(`Loose ball: ${u.join(', ')} ${skp.length===1?'doesn\'t':'don\'t'} apply here, so ${skp.length===1?'it is':'they are'} skipped.`,null)}let zz={...z};S.lbc=(S.lbc||{});S.lbc[c]=(S.lbc[c]||0)+1;
  ex({l:'Loose ball · '+zname(z),lb:c,res:LB[c].n});log(`Loose ball: ${LB[c].n}.`,null);
  if(c==='soc'){S.gb=null;return lbShot(fw(0,z.c)>=4?0:1,z,k)}
  if(c==='hold'){S.gb=null;S.st[o].f++;log(`Holding the ball! Free kick to ${T[o].n}.`,o);give(o,z,true);return endEx(true)}
  if(c==='keep'){S.gb=null;log(`${T[t].n} gather${T[t].v} it.`,t);give(t,z,false);draw(0,1);draw(1,1);return endEx(false)}
- if(c==='held'){S.gb=null;draw(0,1);draw(1,1);return z.r!==1?throwIn(z):ballUp(z)}
+ if(c==='held'){S.gb=null;draw(0,1);draw(1,1);return z.r!==1?throwIn(z,'Held in on the boundary: throw-in.'):ballUp(z)}
  if(c==='fwd')zz=fwd(z,t);
  S.ball={...zz};S.gb={z:{...zz},k,why,edge:edge||null};S.phase='ground'}
 function gbRank(side,c){const su=S.setup?.[side];return(rk(c,S.gb.k)+(c!=='R'&&c?.gold?1:0))+(c!=='R'&&c.tw==='rover'?2:0)+(midNear(side,S.gb.z)?1:0)+(S.gb.edge?.t===side?(S.gb.edge.n||1):0)+(S.mom&&S.poss===side?1:0)+(onFP(side,S.gb.z)?1:0)+(su==='press'?1:su==='zone'?-1:0)}
@@ -1357,7 +1357,7 @@ function tNext(){if(TOUR.stage==='season'){const p=TOUR.fix[TOUR.rd].find(x=>x.i
  if(TOUR.stage==='semi'){const p=TOUR.fin.semi.find(x=>x.includes(0));return{key:'semi',opp:p[0]===0?p[1]:p[0],lab:'Semi final'}}
  if(TOUR.stage==='gf')return{key:'gf',opp:TOUR.fin.gf.find(x=>x!==0),lab:'Grand final'};return null}
 function tourPlay(){const nx=tNext();if(!nx)return;const o=TOUR.teams[nx.opp],y=TOUR.teams[0];TOURM={perk:TOUR.perk,ps:o.ps,td:[y.td,o.td],diff:tDiff(nx.opp),decks:[y.deck,o.deck],tour:{id:TOUR.id,key:nx.key,opp:nx.opp,on:o.n,yn:y.n,lab:nx.lab}};
- $('#tourov').hidden=true;newGame(TOUR.ql);TOURM=null;log(`${nx.lab}: ${y.n} v ${o.n} (${TDK[o.td].n}, ${DFN[S.diff]}, ${o.upg} upgrade${o.upg===1?'':'s'}${o.ps?', '+PERS[o.ps].n+': '+PERS[o.ps].d0.charAt(0).toLowerCase()+PERS[o.ps].d0.slice(1).replace(/\.$/,''):''}).`,null);render();next()}
+ $('#tourov').hidden=true;newGame(TOUR.ql);TOURM=null;log(`${nx.lab}: ${y.n} v ${o.n} (${TDK[o.td].n}, ${DFN[S.diff]}, ${o.upg} upgrade${o.upg===1?'':'s'}${o.ps?', '+PERS[o.ps].n+': '+PERS[o.ps].d0.charAt(0).toLowerCase()+PERS[o.ps].d0.slice(1).replace(/\.$/,''):''}).`,null);{const f=S.full,l=S.log;if(f.length>1)f.splice(1,0,f.pop());const r=l.shift(),di=l.findIndex(e=>/^Team decks/.test(String(e.x)));if(r)l.splice(di<0?l.length:di,0,r)}/* the round line goes up top, before the stars are placed */;render();next()}
 /* your match is over: record it, play the rest of the round, line up the upgrade */
 function tourResult(){const tr=S.tour;if(!TOUR||!tr||tr.id!==TOUR.id||TOUR.done.includes(tr.key))return;TOUR.done.push(tr.key);const me={a:0,b:tr.opp,ga:S.score[0][0],ba:S.score[0][1],gb:S.score[1][0],bb:S.score[1][1],pa:pts(0),pb:pts(1)};TOUR.last={me,others:[]};
  const rank=()=>ladder().map(x=>x.i),won=me.pa>me.pb||me.pa===me.pb&&rank().indexOf(0)<rank().indexOf(tr.opp);
