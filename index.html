@@ -216,13 +216,110 @@ summary{cursor:pointer;font:600 18px Oswald,sans-serif;min-height:44px;display:f
 }
 @media(max-width:600px){.fxb{gap:4px;padding:6px 10px;border-radius:12px;max-height:100%;overflow:hidden}.fxl{font-size:10px}.fxr{font-size:18px}.fxcs{gap:6px;flex-wrap:nowrap}.fxc{width:62px;padding:3px 3px 4px;gap:1px;border-top-width:4px}.fxc b{font-size:11px}.fxc small{font-size:9px}.fxc svg{width:22px;height:22px}.fxc .who{font-size:9px}.fxgoal{font-size:48px}}
 @media(prefers-reduced-motion:reduce){#ball,.card{transition:none}}
+
+/* ===== one screen: the whole game fits the window, no page scroll ===== */
+.cvt{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.cvt button{font:600 12px Barlow,sans-serif;color:var(--mute);background:none;border:0;padding:3px 10px;cursor:pointer}
+.cvt button[aria-pressed="true"]{background:var(--paper);color:#10261a}
+/* ruck cards */
+.card.ruck .hd{background:#7a4f12;color:#fff}.card.ruck .sy{color:#7a4f12}
+.card .rbt{margin:auto 6px 6px;font:700 11.5px/1.2 Barlow,sans-serif;background:#f3e3c4;color:#5a3a0c;border-radius:5px;padding:4px 6px;text-align:center}
+/* printed view: the physical card */
+.card.pr{background:#f2ead6;border:5px solid #f6f1e3;box-shadow:inset 0 0 0 2px var(--atk);padding:0;align-items:stretch}
+.card.pr.def{box-shadow:inset 0 0 0 2px var(--def)}.card.pr.util{box-shadow:inset 0 0 0 2px var(--util)}.card.pr.rel{box-shadow:inset 0 0 0 2px #111}
+.card.pr.ok{box-shadow:inset 0 0 0 2px var(--atk),0 0 0 2px #ffffff90}.card.pr.sel{box-shadow:inset 0 0 0 2px var(--atk),0 0 0 4px var(--gold)}
+.pcs{position:absolute;top:3px;left:3px;z-index:2;width:28px;height:28px;border-radius:50%;background:#f6f1e3;display:grid;place-items:center;box-shadow:0 1px 3px #0005}
+.pcs.br{top:auto;left:auto;bottom:3px;right:3px;transform:rotate(180deg)}.pcs.rl{color:#111}
+.phd{display:block;background:var(--atk);color:#fff;padding:4px 6px 4px 34px;min-height:34px}
+.card.pr.def .phd{background:var(--def)}.card.pr.util .phd{background:var(--util)}.card.pr.rel .phd{background:#111;color:var(--gold)}
+.phd small{display:block;font:600 9.5px/1.1 Barlow,sans-serif;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.phd b{display:block;font:600 15px/1.05 Oswald,sans-serif}
+.part{display:grid;place-items:center;margin:5px 5px 3px;padding:6px 2px;background:#1f7a43;border-radius:5px;min-height:52px}
+.card.pr.def .part,.card.pr.util .part,.card.pr.rel .part{background:#e6dcc4}.card.pr.rel .part{color:#111}
+.part .mm{width:100%;height:auto;max-height:46px}
+.ptx{font-size:11px;line-height:1.25;padding:2px 7px 30px;color:#1d2a22;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.card.pr.tmc .phd{box-shadow:inset 0 -3px 0 var(--tc)}
+body.fit{overflow:hidden;height:100dvh}
+body.fit .wrap{height:100dvh;max-width:1500px;display:flex;flex-direction:column;padding:8px 12px calc(6px + env(safe-area-inset-bottom));box-sizing:border-box}
+body.fit header{flex:none;flex-wrap:nowrap;margin:0 0 6px;position:relative;gap:10px}
+body.fit h1{font-size:24px;white-space:nowrap;display:flex;align-items:baseline;gap:12px;min-width:0}
+body.fit h1 small{display:inline;font-size:13px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.fit .hbtns{display:flex;gap:6px;flex:none}
+body.fit .menub,body.fit .infob{display:inline-flex;min-height:36px;padding:5px 12px;align-items:center}
+body.fit header .ctl{display:none}
+body.fit header.open .ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;position:absolute;right:0;top:calc(100% + 4px);z-index:22;width:min(360px,calc(100vw - 24px));padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #000c}
+body.fit header.open .ctl select{width:100%}body.fit header.open .ctl .muline,body.fit header.open .ctl .anim,body.fit header.open .ctl .btn{grid-column:1/-1}
+body.fit .game{flex:1;min-height:0;display:grid;gap:8px;grid-template-columns:minmax(0,1fr) minmax(290px,370px);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"board side" "hand hand"}
+body.fit .stk{grid-area:board;display:flex;flex-direction:column;min-height:0;position:static;margin:0;padding:0;box-shadow:none;background:none}
+body.fit .sb{flex:none;margin:0 0 6px;position:static}
+body.fit .pitch{flex:1;min-height:0;display:flex;flex-direction:column;padding:2px 4px 0}
+body.fit #field{flex:1;min-height:0;width:100%;height:100%}
+body.fit .cols{flex:none;padding-bottom:4px}
+body.fit #prompt{grid-area:side;position:static;margin:0;overflow:auto;min-height:0;overscroll-behavior:contain}
+body.fit .handwrap{grid-area:hand;margin:0;position:static!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+body.fit .hhead{align-items:center;flex-wrap:nowrap}body.fit .hhead>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.fit .hand{flex-wrap:nowrap;overflow-x:auto;overflow-y:visible;padding:10px 2px 6px;scroll-snap-type:x proximity}
+body.fit .card{flex:0 0 132px;min-height:0;height:200px}
+body.fit .play{display:none}
+body.fit.info .play{display:grid;position:fixed;inset:0;z-index:24;overflow:auto;background:var(--bg);padding:12px max(12px,3vw) 24px;margin:0;align-content:start}
+.infohd{display:none}body.fit.info .infohd{display:flex;grid-column:1/-1;justify-content:space-between;align-items:center;gap:10px}.infohd h2{font:600 22px Oswald,sans-serif;margin:0}
+/* phone portrait: board, then prompt, then hand */
+@media (max-width:700px){
+ body.fit .wrap{padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+ body.fit header{margin-bottom:4px}body.fit h1{font-size:20px}body.fit h1 small{display:none}
+ body.fit .menub,body.fit .infob{min-height:32px;padding:3px 10px;font-size:14px}
+ body.fit .game{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"board" "side" "hand";gap:5px}
+ body.fit .sb{margin:0 0 4px;border-radius:12px;border-top:1px solid var(--line)}
+ body.fit .pitch{flex:none;padding:0}body.fit #field{height:auto}
+ body.fit #prompt{padding:8px 10px}body.fit #prompt .tip{display:none}
+ body.fit #prompt .btn{padding:6px 10px;font-size:14px}body.fit #prompt .btn small{font-size:11px}
+ body.fit .hhead{font-size:10.5px;gap:6px}body.fit .hhead b{font-size:13px}body.fit #oppinfo{display:none}
+ body.fit .hand{padding:6px 0 2px;gap:6px}
+ body.fit .card{flex:0 0 calc((100% - 12px)/3.2);height:150px}
+ body.fit .card.ruck .bd{-webkit-line-clamp:3}
+ body.fit .card .rbt{font-size:10px;padding:2px 4px;margin:auto 4px 4px}
+ .phd{padding:3px 4px 3px 28px;min-height:28px}.phd b{font-size:13px}.phd small{font-size:8.5px}
+ .pcs{width:22px;height:22px}.pcs svg{width:15px;height:15px}
+ .part{min-height:36px;margin:3px 3px 2px;padding:3px 1px}.part>svg:not(.mm){width:30px;height:30px}.part .mm{max-height:32px}
+ .ptx{font-size:9.5px;padding:1px 5px 22px;-webkit-line-clamp:3}
+}
+/* short screens (phones on their side): smaller hand */
+@media (max-height:560px) and (min-width:701px){
+ body.fit h1 small{display:none}body.fit header{margin-bottom:3px}body.fit h1{font-size:18px}
+ body.fit .card{height:128px;flex-basis:104px}body.fit .card .bd{font-size:10px;line-height:1.2;-webkit-line-clamp:3;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+ body.fit .card .sy svg{width:24px;height:24px}body.fit .card .cs,body.fit .card .chb{display:none}body.fit .sb{margin-bottom:3px}body.fit .cols{display:none}
+}
+
+.card.srole .hd{background:#3a2a0c;color:#ffd9b0}.card.srole .bd{font-size:11.5px}
+.tdd{margin:6px 0 2px;font-size:13px;color:var(--mute)}.tdd summary{cursor:pointer;color:var(--ink)}.tdd .tdl{display:block;margin-top:4px}
+#prompt .lnk{font-size:13px}
+@media (max-height:560px) and (min-width:701px){
+ body.fit .game{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"board side" "board hand";gap:6px}
+ body.fit .tm{padding:4px 8px;flex-direction:column;align-items:flex-start;gap:1px}body.fit .tm.t1{align-items:flex-end}body.fit .clk{padding:2px}
+ body.fit .dir{font-size:11px}body.fit #prompt{padding:8px 10px}body.fit #prompt .tip{display:none}body.fit #prompt p{font-size:14px}
+ body.fit .hhead{font-size:10.5px}body.fit #oppinfo{display:none}body.fit .hand{padding:5px 0 2px;gap:6px}
+ body.fit .card{flex:0 0 96px;height:122px}body.fit .card .hd{padding:3px 6px}body.fit .card .hd b{font-size:13px}body.fit .card .hd small{font-size:9.5px}
+ body.fit .card .bd{padding:0 6px 4px}body.fit .card .bg{font-size:10px;position:static;margin:0 4px 4px}
+}
+
+.tdd summary{font:600 13px Barlow,sans-serif;margin:0;min-height:0;display:list-item}
+.brkgo{float:right;margin:0 0 6px 10px}.brkgo .btn{min-height:0}
+@media (max-width:700px){body.fit .brkgo{float:none;display:block;margin:0 0 6px}body.fit .brkgo .btn{width:100%;justify-content:center}body.fit .hmkey{font-size:12.5px;margin-bottom:6px}body.fit .chips{margin-bottom:5px}}
+body.fit.nohand .handwrap{display:none}@media (max-width:700px){body.fit .hmx{display:none}}
+
+@media (max-height:560px) and (min-width:701px){
+ body.fit .tm{flex-direction:row;align-items:center;padding:3px 8px}body.fit .tm.t1{flex-direction:row-reverse}
+ body.fit .tm .nm i{display:none}body.fit .mtr{display:flex;flex-direction:column;gap:2px;font-size:10px}body.fit .sc{font-size:22px}
+ body.fit .clk b{font-size:22px}
+ body.fit .card.ruck .hd b,body.fit .card.srole .hd b{font-size:12px;line-height:1.05}body.fit .card.ruck .sy svg{width:22px;height:22px}body.fit .card .bd{font-size:10px}
+}
+@media (max-width:700px),(max-height:560px){body.fit #prompt [data-act="hints"]{display:none}}
 </style>
 </head>
-<body>
+<body class="fit">
 <div class="wrap">
 <header>
   <h1>Kick and Contest<small>AFL card game prototype. You kick to the right. <a href="cards.html">Card list</a></small></h1>
-  <button class="btn menub" id="menubtn" aria-expanded="false" aria-controls="ctl">Menu</button>
+  <span class="hbtns"><button class="btn infob" id="infobtn" aria-expanded="false" aria-controls="info">Stats &amp; log</button><button class="btn menub" id="menubtn" aria-expanded="false" aria-controls="ctl">Menu</button></span>
   <div class="ctl" id="ctl">
     <label for="ql" class="mute">Quarters</label>
     <select id="ql"><option value="240">4 min</option><option value="480">8 min</option><option value="960" selected>16 min</option><option value="1200">20 min</option></select>
@@ -241,6 +338,7 @@ summary{cursor:pointer;font:600 18px Oswald,sans-serif;min-height:44px;display:f
   </div>
 </header>
 
+<main class="game">
 <div class="stk"><div class="sb" id="sb"></div>
 
 <div class="pitch">
@@ -285,11 +383,12 @@ summary{cursor:pointer;font:600 18px Oswald,sans-serif;min-height:44px;display:f
 <div class="bar" id="prompt" aria-live="polite"></div>
 
 <div class="handwrap">
-  <div class="hhead"><span><b>Your hand</b> <span id="hcount"></span></span><span id="oppinfo"></span></div>
+  <div class="hhead"><span><b>Your hand</b> <span id="hcount"></span></span><span class="cvt" role="group" aria-label="Card view"><button type="button" data-cv="live">Live</button><button type="button" data-cv="print">Printed</button></span><span id="oppinfo"></span></div>
   <div class="hand" id="hand"></div>
 </div>
+</main>
 
-<div class="play">
+<div class="play" id="info"><div class="infohd"><h2>Stats, log and rules</h2><button class="btn" id="infoclose">Back to the game</button></div>
   <div>
     <div class="panel"><h2>The contest</h2><div id="ex"></div></div>
     <details class="panel">
@@ -777,7 +876,23 @@ function cpuGroundPick(t=1){const h0=S.hands[t];if(!h0.length)return'R';{const g
  return tp.r>=3||Math.random()<.5?tp.c:'R'}
 
 /* render */
-function cardHTML(c,i,cls,badge){if(c==='R'){const td=S?.td?.[0]||'balanced',rl=RLT[td],tm=true;return`<button class="card rel ${cls}${tm?' tmc':''}" data-i="R"${tm?` style="--tc:${TDC[td]}"`:''}><span class="hd"><small>${tm?'Reload':'Always in hand'}${tm?`<em class="tmb${(TDK[td].s||TDK[td].n).length>9?' lg':''}">${TDK[td].s||TDK[td].n}</em>`:''}</small><b>${rl.n}</b></span><span class="sy rsy">${RSYM(44)}</span><span class="bd"><i class="ul" style="color:#111">With the ball</i>${rl.d}${td==='balanced'?'':' A Tackle catches you, except after a mark.'}<i class="ul" style="color:#111;margin-top:4px">Without it</i>${rl.f||"A feint. Rank 1 in contests."}</span>${badge||''}</button>`}
+/* card view: 'live' shows what a card does right now (hints, ranks); 'print' shows the physical card */
+let CV=(()=>{try{return localStorage.getItem('kc_view')||'live'}catch(_){return'live'}})();
+function setCV(v){CV=v;try{localStorage.setItem('kc_view',v)}catch(_){}render()}
+function miniMap(k){const z=targets(k,0,{c:1,r:1});if(!z.length)return'';let r='';for(let c=0;c<6;c++)for(let w=0;w<3;w++){const on=z.some(q=>q.c===c&&q.r===w);r+=`<rect x="${4+c*12}" y="${3+w*9}" width="12" height="9" fill="${on?'#f2c94c':'#2f8a52'}" stroke="#e9f3e9" stroke-width=".8"/>`}
+ return`<svg viewBox="0 0 80 33" class="mm" aria-hidden="true"><clipPath id="mmc"><ellipse cx="40" cy="16.5" rx="36" ry="13.5"/></clipPath><rect width="80" height="33" rx="3" fill="#1f7a43"/><g clip-path="url(#mmc)">${r}</g><ellipse cx="40" cy="16.5" rx="36" ry="13.5" fill="none" stroke="#fff" stroke-width="1.2"/><ellipse cx="22" cy="16.5" rx="3" ry="2" fill="#b23a1e" stroke="#fff" stroke-width=".6"/></svg>`}
+function printHTML(c,i,cls,badge){const R=c==='R',td=S?.td?.[0]||'balanced';
+ const d=R?{t:'rel',n:RLT[td].n,d:RLT[td].d}:c.tw?{...K[c.k],...TW[c.tw]}:K[c.k],tm=R?null:c.tm&&TDK[c.tm];
+ const cs=R?`<span class="pcs rl">${RSYM(18)}</span>`:`<span class="pcs">${sym(c,20)}</span>`,art=R?RSYM(40):(d.t==='atk'&&miniMap(c.k))||sym(c,46);
+ const pick=/\bsel\b/.test(cls)?' sel':'',live=/\b(ok|sel)\b/.test(cls)?' ok':'';
+ return`<button class="card pr ${R?'rel':d.t}${live}${pick}${tm?' tmc':''}" data-i="${R?'R':i}"${tm?` style="--tc:${TDC[c.tm]}"`:''} aria-label="${d.n}">${cs}<span class="phd"><small>${R?'Reload':TY[d.t]}${tm?' · '+(tm.s||tm.n):''}</small><b>${d.n}</b></span><span class="part">${art}</span><span class="ptx">${d.d}</span>${cs.replace('pcs','pcs br')}</button>`}
+const RICON={tap:'<path d="M5 19L18 6M9 6h9v9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',palm:'<path d="M12 3v12M6.5 10l5.5 5.5L17.5 10M4 20.5h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',third:'<circle cx="5" cy="15" r="3"/><circle cx="12" cy="8.5" r="3"/><circle cx="19" cy="15" r="3"/><path d="M3 21h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'};
+function roleCards(){const cur=curRole();return rolesLeft(0).map(k=>{const r=ROLES[k],n=RMAX-S.stars.filter(s=>s.t===0&&s.k===k).length;
+ return`<button class="card srole ok${k===cur?' sel':''}" data-act="role" data-k="${k}" aria-pressed="${k===cur}"><span class="hd"><small>Star · ${n} left</small><b>${r.n}</b></span><span class="sy"><svg width="42" height="42" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8L14.6 8.6L21.8 9L16.2 13.6L18.1 20.8L12 16.8L5.9 20.8L7.8 13.6L2.2 9L9.4 8.6Z" fill="#ff8a1f" stroke="#5a2c00" stroke-width="1.2"/><text x="12" y="15.2" text-anchor="middle" font-size="6.5" font-weight="700" fill="#2a1400" font-family="Barlow,sans-serif">${r.a}</text></svg></span><span class="bd">${r.d}.</span></button>`}).join('')}
+const chipRow=(lab,act,o,cur)=>`<div class="chips"><span class="mute">${lab}</span>${Object.keys(o).map(k=>`<button class="hmc${k===cur?' hot':''}" data-act="${act}" data-k="${k}" aria-pressed="${k===cur}" title="${o[k].d}">${o[k].n}</button>`).join('')}</div><p class="hmkey hmx">${o[cur].n}: ${o[cur].d}.</p>`;
+function ruckCards(){return Object.keys(RT).map(k=>{const r=RT[k],win=(S.thr&&k==='tap'?'Knock it into the corridor.':r.d.replace(/^Win: /,'').replace(/ Beats .*$/,''));
+ return`<button class="card ruck ok" data-act="tac" data-k="${k}"><span class="hd"><small>Ruck</small><b>${r.n}</b></span><span class="sy"><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${RICON[k]}</svg></span><span class="bd"><i class="ul">If you win</i>${win}</span><span class="rbt">Beats ${RT[r.beats].n}</span></button>`}).join('')}
+function cardHTML(c,i,cls,badge){if(CV==='print')return printHTML(c,i,cls,badge);if(c==='R'){const td=S?.td?.[0]||'balanced',rl=RLT[td],tm=true;return`<button class="card rel ${cls}${tm?' tmc':''}" data-i="R"${tm?` style="--tc:${TDC[td]}"`:''}><span class="hd"><small>${tm?'Reload':'Always in hand'}${tm?`<em class="tmb${(TDK[td].s||TDK[td].n).length>9?' lg':''}">${TDK[td].s||TDK[td].n}</em>`:''}</small><b>${rl.n}</b></span><span class="sy rsy">${RSYM(44)}</span><span class="bd"><i class="ul" style="color:#111">With the ball</i>${rl.d}${td==='balanced'?'':' A Tackle catches you, except after a mark.'}<i class="ul" style="color:#111;margin-top:4px">Without it</i>${rl.f||"A feint. Rank 1 in contests."}</span>${badge||''}</button>`}
  const d=c.tw?{...K[c.k],...TW[c.tw],sh:TW[c.tw].sh||K[c.k].sh}:K[c.k],tm=c.tm&&TDK[c.tm];return`<button class="card ${d.t} ${cls}${tm?' tmc':''}" data-i="${i}"${tm?` style="--tc:${TDC[c.tm]}"`:''}><span class="hd"><small>${TY[d.t]}${tm?`<em class="tmb${(tm.s||tm.n).length>9?' lg':''}">${tm.s||tm.n}</em>`:''}</small><b>${d.n}</b></span><span class="sy">${sym(c,44)}</span><span class="bd"><i class="ul">${d.u?d.u:d.so?'Shot only':c.k==='hit'?'Ruck':c.k==='shep'||c.k==='scream'?'Mark contest':d.t==='def'?'Defending':'With the ball'}</i>${d.d}</span>${d.sh?`<span class="cs"><i class="ul">Shot</i>${d.sh}</span>`:''}${['quick','gng'].includes(c.k)?'':'<span class="chb">or handball 1 zone</span>'}${badge||''}</button>`}
 const rb=(r,c,k)=>{const raw=rk(c,k);return`<span class="bg l${raw>=4?2:raw===3?1:0}">${RKN[raw]} · ${r}</span>`};
 function rHand(){const h=S.hands[0],P=S.phase,sel=S.sel,mine=P==='play'&&S.poss===0;let out='';
@@ -787,6 +902,8 @@ function rHand(){const h=S.hands[0],P=S.phase,sel=S.sel,mine=P==='play'&&S.poss=
  else if(P==='def'){rc='ok';rbd='<span class="bg l0">Feint</span>'}
  else if(P==='mark'){rc='ok';rbd=rb(mkRank(0,'R'),'R',S.mk.k)}
  else if(P==='ground'){rc='ok';rbd=rb(gbRank(0,'R'),'R',S.gb.k)}
+ if(P==='ruck')out+=ruckCards();
+ if(P==='place'&&S.stars.length%2===1)out+=roleCards();
  out+=cardHTML('R',-1,rc,rbd);
  h.forEach((c,i)=>{let cls='',badge='';
   if(mine){if(!sel||sel.step==='action')cls=sel&&c===sel.card?'sel':'ok';else if(c===sel.card)cls='sel';if(!sel&&KICKS.includes(c.k)&&shotSpec(0,S.ball,S.set,0,c.k))badge=`<span class="bg w">Can shoot</span>`}
@@ -795,7 +912,7 @@ function rHand(){const h=S.hands[0],P=S.phase,sel=S.sel,mine=P==='play'&&S.poss=
   else if(P==='ground'){cls='ok';badge=rb(gbRank(0,c),c,S.gb.k)}
   else if(P==='ruck'){if(c.k==='hit')cls='ok'+(S.useHit?' sel':'')}
   out+=cardHTML(c,i,cls,badge)});
- $('#hand').innerHTML=out;$('#hcount').textContent=`${h.length} card${h.length===1?'':'s'} + Reload · ${TDK[S.td?.[0]||'balanced'].n} deck ${S.decks[0].length}`;
+ $('#hand').innerHTML=out;document.querySelectorAll('[data-cv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cv===CV));$('#hand').classList.toggle('prv',CV==='print');$('#hcount').textContent=`${h.length} card${h.length===1?'':'s'} + Reload · ${TDK[S.td?.[0]||'balanced'].n} deck ${S.decks[0].length}`;
  $('#oppinfo').innerHTML=`<span class="chip c1">CPU</span> ${P==='def'?`${S.hands[1].length} in hand, 1 face down`:`holds ${S.hands[1].length} + Reload`} · ${TDK[S.td?.[1]||'balanced'].n} deck ${S.decks[1].length}`}
 function btn(act,label,sub,cls,extra){return`<button class="btn ${cls||''}" data-act="${act}"${extra||''}>${label}${sub?`<small>${sub}</small>`:''}</button>`}
 /* matchup odds: share of CPU-v-CPU games the first deck wins against the second (2,400 games a pairing) */
@@ -804,10 +921,10 @@ const muPct=(a,b)=>a===b?50:MU[a]?.[b];
 function muText(a,b){if(!TDK[a]||!TDK[b])return'';const p=muPct(a,b);return`${TDK[a].n} v ${TDK[b].n}: ${p}%${p>=53?' (a good matchup)':p<=47?' (a tough matchup)':''}`}
 function muMenu(){const a=$('#td').value,b=$('#tdc').value,el=$('#muline');if(!el)return;el.textContent=a==='random'||b==='random'?'Matchup odds show when both decks are picked.':'Matchup: '+muText(a,b)+' in CPU-v-CPU tests.'}
 function rPrompt(){let h='',b='';const P=S.phase,sel=S.sel;const rof=SV.offer&&P==='place'?resumeHTML():'';
- if(P==='place'){const left=5-S.stars.filter(s=>s.t===0).length,tdy=TDK[S.td?.[0]||'balanced'],tdc=TDK[S.td?.[1]||'balanced'];h=`<span class="tdl"><b>New here?</b> Try a guided first match: <button class="lnk" data-act="learn">Learn to play</button></span><span class="tdl">Team decks: <b>you ${tdy.n}</b> (${tdy.d} Wilds: ${twn(S.td?.[0]||'balanced')}.) · <b>CPU ${tdc.n}</b> (${tdc.d} Wilds: ${twn(S.td?.[1]||'balanced')}.) Change them in the menu above, then start a new match.</span><span class="tdl">Matchup: <b>${muText(S.td?.[0]||'balanced',S.td?.[1]||'balanced')}</b> of CPU-v-CPU games.</span><b>Place your stars: ${left} to go.</b> Pick a player type, then tap a zone without one of your stars (up to 2 of each type; Goal Kickers and Crumbers only in your forward 50). Each type has its own bonus, which works only with the ball in its zone, wherever you put it. You can share a zone with a CPU star: both act. Defensive setup: <b>${SETUP[S.setup[0]].n}</b> (you can change it at each break).`;b=rolesLeft(0).map(k=>btn('role',ROLES[k].n,ROLES[k].d,(S.prole||'gk')===k?'hot':'',` data-k="${k}"`)).join('')+Object.keys(SETUP).map(k=>btn('setup',SETUP[k].n,SETUP[k].d,S.setup[0]===k?'hot':'',` data-k="${k}"`)).join('')}
- else if(P==='ruck'){h=`<b>${S.centre?'Centre bounce':S.thr?'Boundary throw-in at '+zname(S.ball):'Ball-up at '+zname(S.ball)}.</b> Pick your ruck tactic.${S.hands[0].some(c=>c.k==='hit')?(S.useHit?' Big Hitout added.':' Tap Big Hitout first to win a tie.'):''}`;b=Object.keys(RT).map(k=>btn('tac',RT[k].n,S.thr&&k==='tap'?'Win: knock it into the corridor. Beats palm down.':RT[k].d,'tac',` data-k="${k}"`)).join('')}
+ if(P==='place'){const left=5-S.stars.filter(s=>s.t===0).length,tdy=TDK[S.td?.[0]||'balanced'],tdc=TDK[S.td?.[1]||'balanced'];h=`<b>Place your stars: ${left} to go.</b> Pick a star card below, then tap a lit zone. A star's bonus works only with the ball in its zone. <button class="lnk" data-act="learn">New here? Learn to play</button><details class="tdd"><summary>Decks and matchup</summary><span class="tdl">Team decks: <b>you ${tdy.n}</b> (${tdy.d} Wilds: ${twn(S.td?.[0]||'balanced')}.) · <b>CPU ${tdc.n}</b> (${tdc.d} Wilds: ${twn(S.td?.[1]||'balanced')}.) Change them in the menu above, then start a new match.</span><span class="tdl">Matchup: <b>${muText(S.td?.[0]||'balanced',S.td?.[1]||'balanced')}</b> of CPU-v-CPU games.</span><span class="tdl">Up to 2 of each star; Goal Kickers and Crumbers go in your forward 50. You can share a zone with a CPU star: both act.</span></details>`+chipRow('Defence','setup',SETUP,S.setup[0])}
+ else if(P==='ruck'){h=`<b>${S.centre?'Centre bounce':S.thr?'Boundary throw-in at '+zname(S.ball):'Ball-up at '+zname(S.ball)}.</b> Play a ruck card. Each beats one other: tap beats palm down, palm down beats third man up, third man up beats tap.${S.hands[0].some(c=>c.k==='hit')?(S.useHit?' Big Hitout added.':' Tap Big Hitout first to win a tie.'):''}`}
  else if(P==='play'&&S.poss===0){const mk=S.set;
-  if(!sel){h=S.hands[0].length?`<b>Your ball</b> in ${zname(S.ball)}.${mk?' Marked. <b>Kick or shoot to go back:</b> protected, set-shot odds, but the CPU\'s defence draws a card. <b>Handball or carry to play on:</b> +1 in your next contest, but a Tackle or Bump can catch you. A Reload here is safe.':''}${S.mom?' Momentum: +1 in your next contest.':''}${onFP(0,S.ball)?' Forward pressure: +1 in contests in your forward half.':''} Pick a card to play face down, or Reload. The CPU picks its defence at the same time.`:`<b>Out of cards.</b> You must play Reload.`}
+  if(!sel){h=S.hands[0].length?`<b>Your ball</b>${mk?', marked,':''} in ${zname(S.ball)}.${mk?' <b>Kick or shoot:</b> go back, protected, set shot (their defence draws 1). <b>Handball or carry:</b> play on, +1, but you can be tackled. <b>Reload:</b> safe, but gives up the mark.':''}${S.mom?' Momentum: +1 in your next contest.':''}${onFP(0,S.ball)?' Forward pressure: +1 in your forward half.':''} ${mk?'Pick a card.':'Pick a card to play face down, or Reload. The CPU picks its defence at the same time.'}`:`<b>Out of cards.</b> You must play Reload.`}
   else if(sel.step==='action'){const c=sel.card,acts=[];if(K[c.k].t==='atk'&&targets(c.k,0,S.ball).length)acts.push(btn('act',K[c.k].n+(mk&&PLAYON.includes(c.k)?' (play on)':''),K[c.k].d,'hot',` data-k="${c.k}"`));
    if(c.k==='capt')acts.push(btn('act','Captain\'s call','refill to 5, nothing can counter it','hot',' data-k="capt"'));
    acts.push(btn('act',mk?'Handball (play on)':'Handball','any card, one zone any way (no diagonals)'+(mk?'. Playing on: +1 next contest, no protection':''),'',' data-k="hb"'));
@@ -822,7 +939,7 @@ function rPrompt(){let h='',b='';const P=S.phase,sel=S.sel;const rof=SV.offer&&P
  else if(P==='mark'){const M=S.mk,me=M.t===0,mm=mkMods(0),om=mkMods(1);
   h=`<b>Mark contest</b> in ${zname(M.to)}, matching the ${sym(M.k,22)} ${symName(M.k)}. You're ${me?'the kicker: ties are yours':'defending: beat the kicker outright to intercept'}. Play a card face down.${mm.why.length?` You: ${mm.why.join(', ')}.`:''}${om.why.length?` CPU: ${om.why.join(', ')}.`:''} ${me?'A CPU Spoil grounds it unless you play Shepherd.'+(fw(1,M.to.c)<=1?' This is the CPU\'s defensive 50: an Intercept Mark beats anything.':''):'A Spoil grounds it even against an exact match.'+(fw(0,M.to.c)<=1?' This is your defensive 50: an Intercept Mark wins it outright.':'')}`}
  else if(P==='ground'){const G=S.gb;h=`<b>${G.why}! Ground ball</b> in ${zname(G.z)}, against the ${sym(G.k,22)} ${symName(G.k)}. Play a card face down. Highest rank wins; a tie is a ball-up${midStar(G.z)?', unless a Midfielder breaks it':''}.${S.mom?` ${S.poss===0?'You have':'CPU has'} momentum: +1.`:''}`}
- else if(P==='brk'){const B=S.brk;h=`<b>${BRK[S.q-1]}.</b> You ${S.score[0][0]}.${S.score[0][1]} (${pts(0)}), CPU ${S.score[1][0]}.${S.score[1][1]} (${pts(1)}). ${B.pMoved?'Stars done.':S.sel&&S.sel.star?'Now tap a zone without one of your stars (you can share a zone with a CPU star).':`You may move ${B.pLeft>1?'two stars (comeback: you\'re 12+ down)':'one star'}: tap it, then a zone.`} Defensive setup for this quarter: <b>${SETUP[S.setup[0]].n}</b>. CPU: ${SETUP[S.setup[1]].n}.`+hmCtl();b=Object.keys(SETUP).map(k=>btn('setup',SETUP[k].n,SETUP[k].d,S.setup[0]===k?'hot':'',` data-k="${k}"`)).join('')+btn('nextq',`Start the ${QN[S.q]}`)}
+ else if(P==='brk'){const B=S.brk;h=`<span class="brkgo">${btn('nextq',`Start the ${QN[S.q]}`,'','hot')}</span><b>${BRK[S.q-1]}.</b> You ${S.score[0][0]}.${S.score[0][1]} (${pts(0)}), CPU ${S.score[1][0]}.${S.score[1][1]} (${pts(1)}). ${B.pMoved?'Stars done.':S.sel&&S.sel.star?'Now tap a zone without one of your stars (you can share a zone with a CPU star).':`You may move ${B.pLeft>1?'two stars (comeback: you\'re 12+ down)':'one star'}: tap it, then a zone.`} CPU defence: ${SETUP[S.setup[1]].n}.`+hmCtl()+chipRow('Your defence','setup',SETUP,S.setup[0])}
  else if(P==='over'){const m=pts(0)-pts(1);h=`<b>${m>0?'You win by '+m+'.':m<0?'CPU wins by '+(-m)+'.':'A draw!'}</b> You ${S.score[0][0]}.${S.score[0][1]} (${pts(0)}), CPU ${S.score[1][0]}.${S.score[1][1]} (${pts(1)}).`+hmCtl();b=btn('new','Play again')+btn('summary','Match summary')}
  if(S.hints&&P!=='over'){const key=P==='play'?(S.poss===0?(S.set?'set':'play'):''):P==='def'?'def':P;if(TIPS[key])h+=`<span class="tip">Tip: ${TIPS[key]}</span>`}
  if(!S.learn)b+=btn('hints',S.hints?'Hide tips':'Show tips','','ghost');
@@ -871,7 +988,7 @@ function rHeat(){const g=$('#heat');if(!g)return;if(!hmOn()||!S.hm){g.innerHTML=
 function hmText(){if(!S.hm||!S.hm.length)return'';const H=hmSum(hsc()),zn=i=>zname({c:Math.floor(i/3),r:i%3}).replace('your ',''),top=(arr,n=2)=>arr.map((x,i)=>[x,i]).filter(q=>q[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,n).map(q=>zn(q[1])),
   pl=H.p[0].map((x,i)=>x+H.p[1][i]),y=top(H.w[0].map((x,i)=>x-H.w[1][i])),c=top(H.w[1].map((x,i)=>x-H.w[0][i])),bits=[];
  if(top(pl,1).length)bits.push(`Busiest zone: <b>${top(pl,1)[0]}</b>.`);if(y.length)bits.push(`You win it most in <b>${y.join('</b> and <b>')}</b>.`);if(c.length)bits.push(`CPU wins it most in <b>${c.join('</b> and <b>')}</b>.`);return bits.join(' ')}
-function hmCtl(){const v=S.hv||'w',sc=S.hs||'all',ch=(a,k,l,on)=>`<button class="hmc${on?' hot':''}" data-act="${a}" data-k="${k}" aria-pressed="${on}">${l}</button>`;return`<div class="chips"><span class="mute">Heatmap</span>${['w','p','s','off'].map(k=>ch('hv',k,k==='off'?'Hide':HMV[k],v===k)).join('')}${S.q>1&&S.phase==='brk'&&v!=='off'?'<span class="sep"></span>'+['q','all'].map(k=>ch('hs',k,k==='q'?'This quarter':'Whole game',sc===k)).join(''):''}</div>${v!=='off'?`<p class="hmkey">${v==='w'?'Where each side won the ball (gathers, marks, frees, hitouts): you–CPU. Orange: you win more there. Purple: CPU does.':v==='p'?'Plays made in each zone, both sides. Brighter: busier.':'Scoring shots from each zone as goals.behinds: orange you, purple CPU.'} ${hmText()}</p>`:''}`}
+function hmCtl(){const v=S.hv||'w',sc=S.hs||'all',ch=(a,k,l,on)=>`<button class="hmc${on?' hot':''}" data-act="${a}" data-k="${k}" aria-pressed="${on}">${l}</button>`;return`<div class="chips"><span class="mute">Heatmap</span>${['w','p','s','off'].map(k=>ch('hv',k,k==='off'?'Hide':HMV[k],v===k)).join('')}${S.q>1&&S.phase==='brk'&&v!=='off'?'<span class="sep"></span>'+['q','all'].map(k=>ch('hs',k,k==='q'?'This quarter':'Whole game',sc===k)).join(''):''}</div>${v!=='off'?`<p class="hmkey"><span class="hmx">${v==='w'?'Where each side won the ball (gathers, marks, frees, hitouts): you–CPU. Orange: you win more there. Purple: CPU does.':v==='p'?'Plays made in each zone, both sides. Brighter: busier.':'Scoring shots from each zone as goals.behinds: orange you, purple CPU.'}</span> ${hmText()}</p>`:''}`}
 function rField(){const P=S.phase,sel=S.sel;let zs=[];if(P==='play'&&S.poss===0&&sel&&sel.step==='target')zs=targets(sel.kind,0,S.ball);
  const hl=P==='mark'?S.mk.to:P==='ground'?S.gb.z:null;
  let h='';for(let c=0;c<6;c++)for(let r=0;r<3;r++){const z={c,r},st=starAt(z);let cls='';
@@ -899,9 +1016,9 @@ function rStats(){const L=[['Goals','g'],['Behinds','b'],['Shots at goal','sh'],
 function rLog(){$('#log').innerHTML=S.log.map(l=>`<li><span class="lt">Q${l.q} ${l.tm}</span><span>${l.t==null?'':`<span class="chip c${l.t}">${T[l.t].s}</span> `}${l.x}</span></li>`).join('')}
 function rScore(){const hb=t=>S.poss===t&&S.phase!=='over',tm=t=>`<div class="tm t${t}${hb(t)?' has':''}"><span class="nm">${T[t].n}<i>${hb(t)?'has the ball':'&nbsp;'}</i><span class="mtr"><span class="pp" title="Forward pressure: kicks inside 50 fill the pips (Long Bomb and Torpedo fill both). Full: +1 in contests in your forward half until the ball goes back into your defensive half."><b class="${(S.fp?.[t]||0)>=1?'on':''}"></b><b class="${(S.fp?.[t]||0)>=2?'on':''}"></b><em>${(S.fp?.[t]||0)>=2?'Pressure +1':'Pressure'}</em></span><span class="mo${S.mom&&S.poss===t?' on':''}" title="Momentum: +1 in your next mark contest or ground ball. From Run &amp; Bounce, Give &amp; Go, breaking a Tackle, a palm-down ruck win or playing on. Lost when possession changes.">Momentum${S.mom&&S.poss===t?' +1':''}</span></span></span><span class="sc">${S.score[t][0]}.${S.score[t][1]} <span>(${pts(t)})</span></span></div>`;
  $('#sb').innerHTML=tm(0)+`<div class="clk">${S.phase==='over'?'Full time':'Q'+S.q}<b>${clockStr()}</b></div>`+tm(1)}
-function render(){rScore();rField();rPrompt();rHand();rEx();rStats();rWorm();rLog();rEnd();fxScan();dockScroll();svQueue()}
+function render(){document.body.classList.toggle('nohand',S.phase==='brk'||S.phase==='over');rScore();rField();rPrompt();rHand();rEx();rStats();rWorm();rLog();rEnd();fxScan();dockScroll();svQueue()}
 /* phone: when the choice changes, bring the prompt up under the pinned board */
-let dockKey='';function dockScroll(){if(!document.body.classList.contains('dock'))return;const k=[S.phase,S.poss,S.sel?.i,S.sel?.step,S.q].join('|');if(k===dockKey)return;dockKey=k;const pr=$('#prompt'),st=document.querySelector('.stk'),y=pr.getBoundingClientRect().top+scrollY-st.offsetHeight-6;if(Math.abs(scrollY-y)>8&&S.phase!=='over')scrollTo({top:Math.max(0,y),behavior:document.body.classList.contains('noanim')?'auto':'smooth'})}
+let dockKey='';function dockScroll(){if(!document.body.classList.contains('dock')||document.body.classList.contains('fit'))return;const k=[S.phase,S.poss,S.sel?.i,S.sel?.step,S.q].join('|');if(k===dockKey)return;dockKey=k;const pr=$('#prompt'),st=document.querySelector('.stk'),y=pr.getBoundingClientRect().top+scrollY-st.offsetHeight-6;if(Math.abs(scrollY-y)>8&&S.phase!=='over')scrollTo({top:Math.max(0,y),behavior:document.body.classList.contains('noanim')?'auto':'smooth'})}
 
 /* input */
 let stp='';for(let i=0;i<16;i++)stp+=`<rect x="${30+i*74}" y="0" width="37" height="600" fill="#ffffff" opacity=".045"/>`;$('#stripes').innerHTML=stp;
@@ -910,7 +1027,7 @@ $('#zones').addEventListener('click',e=>{const p=e.target.closest('.cell');if(!p
  if(P==='place'&&p.classList.contains('free')){const k=curRole();S.stars.push({t:0,k,...z});log(`You place your ${ROLES[k].n} in ${zname(z)}.`,0);if(!rolesLeft(0).includes(S.prole))S.prole=rolesLeft(0)[0];if(S.stars.length>=10){log('Stars set. Centre bounce!',null);centre()}render();next();return}
  if(P==='brk'&&!S.brk.pMoved){const s=ownAt(0,z);if(s){S.sel={star:s};render();return}if(sel&&sel.star&&!s&&canGo(0,sel.star.k,z)){log(`You move a star to ${zname(z)}${ownAt(1,z)?', matching up on a CPU star':''}.`,0);sel.star.c=z.c;sel.star.r=z.r;S.sel=null;S.brk.pLeft=(S.brk.pLeft||1)-1;if(S.brk.pLeft<=0){S.brk.pMoved=true;if(!S.brk.cMoved)cpuMove()}render()}return}
  if(P==='play'&&S.poss===0&&sel&&sel.step==='target'&&p.classList.contains('tgt'))attack({kind:sel.kind,card:sel.card,to:z})});
-$('#hand').addEventListener('click',e=>{const el=e.target.closest('.card');if(!el||!el.classList.contains('ok')&&!el.classList.contains('sel'))return;const P=S.phase;
+$('#hand').addEventListener('click',e=>{const rc=e.target.closest('[data-act="tac"]');if(rc){ruck(rc.dataset.k);return}const ro=e.target.closest('[data-act="role"]');if(ro){if(S.phase==='place'){S.prole=ro.dataset.k;render()}return}const el=e.target.closest('.card');if(!el||!el.classList.contains('ok')&&!el.classList.contains('sel'))return;const P=S.phase;
  const c=el.dataset.i==='R'?'R':S.hands[0][+el.dataset.i];if(!c)return;
  if(P==='play'&&S.poss===0){if(c==='R'){if(!S.sel)attack({kind:'reload'});else if(tdOf(0)==='rungun'&&S.sel.step==='action')attack({kind:'reload',keep:S.sel.card});return}const sel=S.sel;if(sel&&c===sel.card){S.sel=null;render()}else if(!sel||sel.step==='action'){S.sel={card:c,step:'action'};render()}}
  else if(P==='def'){if(c!=='R'&&!FLIPDEF.includes(c.k)&&K[c.k].t!=='atk')return;flipEx(S.cpuPlay,c);after()}
@@ -933,7 +1050,9 @@ $('#prompt').addEventListener('click',e=>{const el=e.target.closest('[data-act]'
  else if(a==='coach'){if(S.cl&&!S.seen.includes(S.cl))S.seen.push(S.cl);S.cl=null;render()}
  else if(a==='learn'){startLearn()}});
 $('#endov').addEventListener('click',e=>{const b=e.target.closest('[data-end]');if(!b)return;const a=b.dataset.end;if(a==='log'){showLog();return}if(a==='again'){newGame(+$('#ql').value);render();next()}else if(a==='close'){S.endShut=true;render()}else if(a==='menu'){S.endShut=true;render();$('header').classList.add('open');$('#menubtn').setAttribute('aria-expanded','true');scrollTo({top:0,behavior:'smooth'})}});
-{const mq=matchMedia('(max-width:600px)'),hw=document.querySelector('.handwrap'),pad=()=>{document.body.style.paddingBottom=mq.matches?hw.offsetHeight+8+'px':''},set=()=>{document.body.classList.toggle('dock',mq.matches);pad()};mq.addEventListener?.('change',set);new ResizeObserver(pad).observe(hw);set()}
+{const mq=matchMedia('(max-width:700px)'),hw=document.querySelector('.handwrap'),pad=()=>{document.body.style.paddingBottom=mq.matches&&!document.body.classList.contains('fit')?hw.offsetHeight+8+'px':''},set=()=>{document.body.classList.toggle('dock',mq.matches);pad()};mq.addEventListener?.('change',set);new ResizeObserver(pad).observe(hw);set()}
+document.querySelector('.cvt').addEventListener('click',e=>{const b=e.target.closest('[data-cv]');if(b)setCV(b.dataset.cv)});
+{const ib=$('#infobtn'),tog=on=>{document.body.classList.toggle('info',on);ib.setAttribute('aria-expanded',on)};ib.addEventListener('click',()=>{$('header').classList.remove('open');tog(!document.body.classList.contains('info'))});$('#infoclose').addEventListener('click',()=>tog(false));addEventListener('keydown',e=>{if(e.key==='Escape')tog(false)})}
 $('#logbtn').addEventListener('click',()=>{$('header').classList.remove('open');showLog()});
 $('#logov').addEventListener('click',async e=>{const o=$('#logov'),b=e.target.closest('[data-lg]');if(e.target===o||b?.dataset.lg==='close'){o.hidden=true;return}if(!b)return;const ta=$('#logtx'),msg=$('#logmsg');
  if(b.dataset.lg==='copy'){let ok=false;try{await navigator.clipboard.writeText(ta.value);ok=true}catch(_){ta.focus();ta.select();try{ok=document.execCommand('copy')}catch(_){}}msg.textContent=ok?'Copied. Paste it into your chat.':'Couldn\'t copy automatically. The text is selected: copy it yourself.';if(!ok){ta.focus();ta.select()}}
