@@ -394,6 +394,8 @@ body.titled{overflow:hidden}
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed=true]{background:var(--gold);color:#16200f}
 .qmmore{margin:-2px 0 10px;font-size:13px;color:var(--mute)}.qmmu{font-size:14px;color:var(--mute);margin:0 0 6px}
+.fms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0 4px}.fm{display:flex;flex-direction:column;gap:2px;text-align:left;padding:8px 10px;border-radius:9px;border:1px solid var(--line,#3a4a40);background:#ffffff0a;color:var(--ink);cursor:pointer;font:inherit}.fm b{font:600 16px/1.1 Oswald,sans-serif;letter-spacing:.01em}.fm span{font-size:12.5px;color:var(--mute);line-height:1.3}.fm i{font-style:normal;font-size:12px;color:var(--gold);font-weight:600}.fm.rec{border:2px solid var(--gold);background:#ffd23f14}.fm:hover{background:#ffffff14}.fma{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin:2px 0 4px;cursor:pointer}.sug{display:block;margin:6px 0 4px;padding:6px 9px;border-left:3px solid var(--gold);background:#ffd23f12;border-radius:0 6px 6px 0}.sug .btn{margin-left:6px;padding:4px 10px;font-size:13px;min-height:0}.cell.sugz{fill:#ffd23f1f;stroke:var(--gold);stroke-width:2.5;stroke-dasharray:6 4}
+@media (max-width:700px){.fms{display:flex;overflow-x:auto;gap:6px;margin:6px 0 2px;padding-bottom:2px;scrollbar-width:none}.fm{flex:0 0 auto;padding:6px 10px;min-width:0}.fm span{display:none}.fm b{font-size:15px;white-space:nowrap}.fm i{font-size:11px;white-space:nowrap}.fma{font-size:12px;margin:0}.sug{margin:4px 0 2px;padding:4px 7px;font-size:13px}.fmlead{display:none}}
 </style>
 </head>
 <body class="fit">
@@ -907,7 +909,8 @@ function fxScan(){const cur=S.ex.filter(e=>e.id>fxSeen);if(S.ex.length)fxSeen=Ma
   if(e.lb){fxPush(`<div class="fxb"><span class="fxl">Loose ball</span><span class="fxr">${LB[e.lb].n}</span></div>`,750);continue}
   if(e.ruck){fxPush(`<div class="fxb"><span class="fxl">${e.l}</span><span class="fxr">${RT[e.ruck[0]].n} v ${RT[e.ruck[1]].n}</span><span class="fxl">${e.res}</span></div>`,900)}}}
 function next(){clearTimeout(timer);if(MP){mpCheck();return}if(S.phase==='play'&&S.poss===1)timer=setTimeout(cpuAttack,800);
- else if(S.phase==='place'&&S.stars.length%2===0&&S.stars.length<10)timer=setTimeout(()=>{cpuPlace();render();next()},400)}
+ else if(S.phase==='place'&&S.stars.length%2===0&&S.stars.length<10)timer=setTimeout(()=>{cpuPlace();render();next()},400);
+ else if(S.phase==='place'&&S.stars.length%2===1&&S.stars.length<10){if(!S.form&&formAuto()&&!S.stars.some(x=>x.t===0))S.form=formRec();if(S.form)timer=setTimeout(formPlace,300)}}
 
 /* CPU: decides only from what it can see */
 const VB=[.3,.5,.8,1.2,2,3.1],V=(t,z)=>VB[fw(t,z.c)]*(fw(t,z.c)===5?1:z.r===1?1.15:.85)/* F50 pockets shoot as well as the corridor now */;
@@ -931,6 +934,30 @@ const comeback=t=>pts(1-t)-pts(t)>=12,moves=t=>(comeback(t)?2:1)+(t===0&&S.perk=
 function aiMoveStars(t){const n=moves(t),used=new Set();for(let i=0;i<n;i++){let bm=null,bg=.25;
  for(const s0 of S.stars.filter(s=>s.t===t&&!used.has(s))){const cur=roleVal(s0.k,t,s0);for(let c=0;c<6;c++)for(let r=0;r<3;r++){const z={c,r};if(!canGo(t,s0.k,z))continue;const g=roleVal(s0.k,t,z)-cur;if(g>bg){bg=g;bm={s:s0,z}}}}
  if(!bm)return;const{s:st,z:best}=bm;log(`${T[t].n} move${T[t].v} ${t?'its':'your'} ${ROLES[st.k]?.n||"star"} from ${zname(st)} to ${zname(best)}${ownAt(1-t,best)?', on a '+T[1-t].s+' '+(ROLES[ownAt(1-t,best).k]?.n||"star"):''}.`,t);st.c=best.c;st.r=best.r;used.add(st)}}
+/* LINE-UPS: preset star formations for your side. Zones are from your end: f 0 = deep D50 ... 5 = deep F50; r 0 top, 1 corridor, 2 bottom.
+   Placed one star per turn, so the CPU still alternates. A Lockdown goes on the CPU's most dangerous forward in your D50 if there is one. */
+const FORMS={
+ bal:{n:'Balanced',d:'Two up forward, one in the middle, two back',s:[['gk',4,1],['crumb',5,1],['mid',2,1],['mark',1,1],['lock',0,1]]},
+ air:{n:'Air raid',d:'Key Markers at both ends for the long kicks',s:[['mark',4,1],['gk',5,1],['mid',2,1],['mark',1,1],['lock',0,1]]},
+ fwd:{n:'Forward press',d:'Four in attack: lock it in and score',s:[['gk',4,1],['crumb',5,1],['mark',4,2],['mid',3,1],['crumb',5,0]]},
+ mid:{n:'Midfield',d:'Win it in the middle and draw cards',s:[['mid',2,1],['mid',3,1],['run',3,2],['gk',4,1],['run',2,0]]},
+ back:{n:'Back line',d:'Shut down their forwards',s:[['gk',4,1],['mid',2,1],['mark',1,1],['lock',0,1],['lock',1,0]]}};
+const FORMREC={core:'bal',balanced:'bal',kicking:'air',rungun:'mid',pressure:'fwd',lockdown:'back',opp:'fwd'};
+const formRec=()=>FORMREC[S.td?.[0]]||'bal',formAuto=()=>{try{return localStorage.getItem('kc_auto')==='1'}catch(e){return false}};
+function formSpot(t,k,f,r){const fix={c:col(t,f),r};
+ if(k==='lock'){const th=S.stars.filter(x=>x.t!==t&&['gk','crumb','mark'].includes(x.k)&&fw(t,x.c)<=1&&!S.stars.some(y=>y.t===t&&y.k==='lock'&&same(y,x))).sort((a,b)=>(b.k==='gk')-(a.k==='gk'));for(const x of th){const z={c:x.c,r:x.r};if(canGo(t,k,z))return z}}
+ if(canGo(t,k,fix))return fix;let best=null,bv=-1;for(let c=0;c<6;c++)for(let rr=0;rr<3;rr++){const z={c,r:rr};if(!canGo(t,k,z))continue;const v=roleVal(k,t,z);if(v>bv){bv=v;best=z}}return best}
+function formPlace(){const F=FORMS[S.form],mine=S.stars.filter(x=>x.t===0);if(!F||mine.length>=5)return;const[k,f,r]=F.s[mine.length],z=formSpot(0,k,f,r);if(z)doAct({a:'place',k,z})}
+/* quarter-break advice: the moves the CPU's own logic would make for you, with a reason */
+function movePlan(t,n){const keep=S.stars.map(x=>[x.c,x.r]),used=new Set(),out=[];
+ for(let i=0;i<n;i++){let bm=null,bg=.25;for(const s0 of S.stars.filter(x=>x.t===t&&!used.has(x)&&!x.down)){const cur=roleVal(s0.k,t,s0);for(let c=0;c<6;c++)for(let r=0;r<3;r++){const z={c,r};if(!canGo(t,s0.k,z))continue;const g=roleVal(s0.k,t,z)-cur;if(g>bg){bg=g;bm={s:s0,z}}}}
+  if(!bm)break;const{s:st,z}=bm,from={c:st.c,r:st.r},op=ownAt(1-t,z),zt=q=>S.zt?.[q.c*3+q.r]||0;
+  const why=st.k==='lock'&&op&&['gk','crumb','mark'].includes(op.k)?`to pick up the ${T[1-t].s} ${ROLES[op.k].n}`:zt(z)>zt(from)+1?`the ball was there ${zt(from)?'more':'a lot'} last quarter`:st.k==='mark'&&op?.k==='mark'?`to match up on their Key Marker`:`a better spot for a ${ROLES[st.k].n}`;
+  out.push({si:S.stars.indexOf(st),from,z,k:st.k,why});st.c=z.c;st.r=z.r;used.add(st)}
+ S.stars.forEach((x,i)=>{x.c=keep[i][0];x.r=keep[i][1]});return out}
+function sugHTML(){const pl=movePlan(0,S.brk.pLeft||1);if(!pl.length)return' <span class="sug">Suggestion: no change, your stars are well placed.</span>';return` <span class="sug">Suggested: ${pl.map(m=>`move your ${ROLES[m.k].n} from ${zname(m.from)} to ${zname(m.z)} (${m.why})`).join('; then ')}. <button class="btn sm hot" data-act="sugg">${pl.length>1?'Make these moves':'Make this move'}</button></span>`}
+function formHTML(){const rec=formRec(),tile=k=>{const F=FORMS[k];return`<button class="fm${k===rec?' rec':''}" data-act="form" data-k="${k}"><b>${F.n}</b><span>${F.d}</span>${k===rec?`<i>Recommended for ${TDK[S.td?.[0]]?.n||'your deck'}</i>`:''}</button>`};
+ return`<div class="fms">${[rec,...Object.keys(FORMS).filter(k=>k!==rec)].map(tile).join('')}</div><label class="fma"><input type="checkbox" data-act="formauto"${formAuto()?' checked':''}> Always use the recommended line-up</label>`}
 function cpuMove(){if(S.brk.cMoved)return;aiMoveStars(1);S.brk.cMoved=true;if(S.setup)S.setup[1]=cpuSetup(1)}
 function cpuSetup(t){const o=1-t,st=S.st[o];if(comeback(t))return'press';{const ps=persOf(t);if(ps?.su&&Math.random()<.75)return ps.su}if(st.m>st.t*2+3)return'zone';return['press','zone','man'][rand(3)]}
 /* side-generic AI: t is the side it plays for; it only uses what that side can see */
@@ -1032,7 +1059,7 @@ function rHand(){const h=S.hands[0],P=S.phase,sel=S.sel,mine=P==='play'&&S.poss=
  else if(P==='mark'){rc='ok';rbd=rb(mkRank(0,'R'),'R',S.mk.k)}
  else if(P==='ground'){rc='ok';rbd=rb(gbRank(0,'R'),'R',S.gb.k)}
  if(P==='ruck')out+=ruckCards();
- if(P==='place'&&myPl())out+=roleCards();
+ if(P==='place'&&myPl()&&!S.form)out+=roleCards();
  out+=cardHTML('R',-1,rc,rbd);
  h.forEach((c,i)=>{let cls='',badge='';
   if(mine){if(!sel||sel.step==='action')cls=sel&&c===sel.card?'sel':'ok';else if(c===sel.card)cls='sel';if(!sel&&KICKS.includes(c.k)&&shotSpec(0,S.ball,S.set,0,c.k))badge=`<span class="bg w">Can shoot</span>`}
@@ -1050,7 +1077,7 @@ const muPct=(a,b)=>a===b?50:MU[a]?.[b];
 function muText(a,b){if(!TDK[a]||!TDK[b])return'';const p=muPct(a,b);if(p==null)return`${TDK[a].n} v ${TDK[b].n}: ${a==='core'?'Core is the starter deck, weaker than every team deck':b==='core'?'Core is the starter deck, so expect to win more':'not tested'}`;return`${TDK[a].n} v ${TDK[b].n}: ${p}%${p>=53?' (a good matchup)':p<=47?' (a tough matchup)':''}`}
 function muMenu(){const a=$('#td').value,b=$('#tdc').value,el=$('#muline');if(!el)return;el.textContent=a==='random'||b==='random'?'Matchup odds show when both decks are picked.':'Matchup: '+muText(a,b)+' in CPU-v-CPU tests.'}
 function rPrompt(){let h='',b='';const P=S.phase,sel=S.sel;const rof=SV.offer&&P==='place'&&!MP?resumeHTML():'';
- if(P==='place'){const left=5-S.stars.filter(s=>s.t===0).length,tdy=TDK[S.td?.[0]||'balanced'],tdc=TDK[S.td?.[1]||'balanced'];h=`<b>Place your stars: ${left} to go.</b> Pick a star card below, then tap a lit zone. A star's bonus works only with the ball in its zone. <button class="lnk" data-act="learn">New here? Learn to play</button><details class="tdd"><summary>Decks and matchup</summary><span class="tdl">Team decks: <b>you ${tdy.n}</b> (${tdy.d} Wilds: ${twn(S.td?.[0]||'balanced')}.) · <b>CPU ${tdc.n}</b> (${tdc.d} Wilds: ${twn(S.td?.[1]||'balanced')}.) Change them in the menu above, then start a new match.</span><span class="tdl">Matchup: <b>${muText(S.td?.[0]||'balanced',S.td?.[1]||'balanced')}</b> of CPU-v-CPU games.</span><span class="tdl">Up to 2 of each star; Goal Kickers and Crumbers go in your forward 50. You can share a zone with a CPU star: both act.</span></details>`+(S.setup?chipRow('Defence','setup',SETUP,S.setup[0]):'')}
+ if(P==='place'){const left=5-S.stars.filter(s=>s.t===0).length,tdy=TDK[S.td?.[0]||'balanced'],tdc=TDK[S.td?.[1]||'balanced'];const fresh=left===5&&!S.form&&!MP;h=S.form?`<b>Lining up: ${FORMS[S.form].n}.</b> ${left?`${left} to go.`:''} You can move a star at each break. `:fresh?`<b>Pick a line-up</b> for your 5 stars, or place them yourself with the star cards below.<span class="fmlead"> A star's bonus works only with the ball in its zone.</span> <button class="lnk" data-act="learn">New here? Learn to play</button>`+formHTML()+' ':`<b>Place your stars: ${left} to go.</b> Pick a star card below, then tap a lit zone. A star's bonus works only with the ball in its zone. <button class="lnk" data-act="learn">New here? Learn to play</button><details class="tdd"><summary>Decks and matchup</summary><span class="tdl">Team decks: <b>you ${tdy.n}</b> (${tdy.d} Wilds: ${twn(S.td?.[0]||'balanced')}.) · <b>CPU ${tdc.n}</b> (${tdc.d} Wilds: ${twn(S.td?.[1]||'balanced')}.) Change them in the menu above, then start a new match.</span><span class="tdl">Matchup: <b>${muText(S.td?.[0]||'balanced',S.td?.[1]||'balanced')}</b> of CPU-v-CPU games.</span><span class="tdl">Up to 2 of each star; Goal Kickers and Crumbers go in your forward 50. You can share a zone with a CPU star: both act.</span></details>`+(S.setup?chipRow('Defence','setup',SETUP,S.setup[0]):'')}
  else if(P==='ruck'){h=`<b>${S.centre?'Centre bounce':S.thr?'Boundary throw-in at '+zname(S.ball):'Ball-up at '+zname(S.ball)}.</b> Play a ruck card. Each beats one other: tap beats palm down, palm down beats third man up, third man up beats tap.${S.hands[0].some(c=>c.k==='hit')?(S.useHit?' Big Hitout added.':' Tap Big Hitout first to win a tie.'):''}`}
  else if(P==='play'&&S.poss===0){const mk=S.set;
   if(!sel){h=S.hands[0].length?`<b>Your ball</b>${mk?', marked,':''} in ${zname(S.ball)}.${mk?' <b>Kick or shoot:</b> go back, protected, set shot (their defence draws 1). <b>Handball or carry:</b> play on, +1, but you can be tackled. <b>Reload:</b> safe, but gives up the mark.':''}${S.mom?' Momentum: +1 in your next contest.':''}${onFP(0,S.ball)?' Forward pressure: +1 in your forward half.':''} ${mk?'Pick a card.':'Pick a card to play face down, or Reload. The CPU picks its defence at the same time.'}`:`<b>Out of cards.</b> You must play Reload.`}
@@ -1068,7 +1095,7 @@ function rPrompt(){let h='',b='';const P=S.phase,sel=S.sel;const rof=SV.offer&&P
  else if(P==='mark'){const M=S.mk,me=M.t===0,mm=mkMods(0),om=mkMods(1);
   h=`<b>Mark contest</b> in ${zname(M.to)}, matching the ${sym(M.k,22)} ${symName(M.k)}. You're ${me?'the kicker: ties are yours':'defending: beat the kicker outright to intercept'}. Play a card face down.${mm.why.length?` You: ${mm.why.join(', ')}.`:''}${om.why.length?` CPU: ${om.why.join(', ')}.`:''} ${me?'A CPU Spoil grounds it unless you play Shepherd.'+(fw(1,M.to.c)<=1?' This is the CPU\'s defensive 50: an Intercept Mark beats anything.':''):'A Spoil grounds it even against an exact match.'+(fw(0,M.to.c)<=1?' This is your defensive 50: an Intercept Mark wins it outright.':'')}`}
  else if(P==='ground'){const G=S.gb;h=`<b>${G.why}! Ground ball</b> in ${zname(G.z)}, against the ${sym(G.k,22)} ${symName(G.k)}. Play a card face down. Highest rank wins; a tie is a ball-up${midStar(G.z)?', unless a Midfielder breaks it':''}.${S.mom?` ${S.poss===0?'You have':'CPU has'} momentum: +1.`:''}`}
- else if(P==='brk'){const B=S.brk;h=`<span class="brkgo">${btn('nextq',`Start the ${QN[S.q]}`,'','hot')}</span><b>${BRK[S.q-1]}.</b> You ${S.score[0][0]}.${S.score[0][1]} (${pts(0)}), CPU ${S.score[1][0]}.${S.score[1][1]} (${pts(1)}). ${B.pMoved?'Stars done.':S.sel&&S.sel.star?'Now tap a zone without one of your stars (you can share a zone with a CPU star).':`You may move ${B.pLeft>1?`${B.pLeft===2?'two':B.pLeft===3?'three':B.pLeft} stars (${comeback(0)?'comeback: you\'re 12+ down':''}${comeback(0)&&S.perk==='star'?', ':''}${S.perk==='star'?'Tactician':''})`:'one star'}: tap it, then a zone.`} ${S.setup?`CPU defence: ${SETUP[S.setup[1]].n}.`:''}`+hmCtl()+(S.setup?chipRow('Your defence','setup',SETUP,S.setup[0]):'')}
+ else if(P==='brk'){const B=S.brk;h=`<span class="brkgo">${btn('nextq',`Start the ${QN[S.q]}`,'','hot')}</span><b>${BRK[S.q-1]}.</b> You ${S.score[0][0]}.${S.score[0][1]} (${pts(0)}), CPU ${S.score[1][0]}.${S.score[1][1]} (${pts(1)}). ${B.pMoved?'Stars done.':S.sel&&S.sel.star?'Now tap a zone without one of your stars (you can share a zone with a CPU star).':`You may move ${B.pLeft>1?`${B.pLeft===2?'two':B.pLeft===3?'three':B.pLeft} stars (${comeback(0)?'comeback: you\'re 12+ down':''}${comeback(0)&&S.perk==='star'?', ':''}${S.perk==='star'?'Tactician':''})`:'one star'}: tap it, then a zone.`}${!B.pMoved&&!(S.sel&&S.sel.star)?sugHTML():''} ${S.setup?`CPU defence: ${SETUP[S.setup[1]].n}.`:''}`+hmCtl()+(S.setup?chipRow('Your defence','setup',SETUP,S.setup[0]):'')}
  else if(P==='over'){const m=pts(0)-pts(1);h=`<b>${m>0?'You win by '+m+'.':m<0?'CPU wins by '+(-m)+'.':'A draw!'}</b> You ${S.score[0][0]}.${S.score[0][1]} (${pts(0)}), CPU ${S.score[1][0]}.${S.score[1][1]} (${pts(1)}).`+hmCtl();b=btn('new','Play again')+btn('summary','Match summary')}
  if(S.hints&&P!=='over'){const key=P==='play'?(S.poss===0?(S.set?'set':'play'):''):P==='def'?'def':P;if(TIPS[key])h+=`<span class="tip">Tip: ${TIPS[key]}</span>`}
  if(!S.learn)b+=btn('hints',S.hints?'Hide tips':'Show tips','','ghost');
@@ -1088,7 +1115,7 @@ const LESSONS=[
  {id:'wild',w:()=>idle()&&S.hands[0].some(c=>c.w),h:'Wild cards',t:'A card with a shimmering holographic fill or a star symbol is wild: it matches any colour, any shape, or both. Play it for its effect, or keep it as a sure match in a contest.'},
  {id:'rl',w:()=>idle()&&S.hands[0].length<=2,h:'Running low',t:'Reload throws away your hand and draws 5. Normally a Tackle catches a Reload for a free kick, unless you\'ve just marked.'},
  {id:'goal',w:()=>S.score[0][0]+S.score[1][0]>0&&!['over','brk'].includes(S.phase),h:'Scoring',t:'A goal is 6 points, a behind 1. Scores read goals.behinds (total). After a goal, it\'s back to a centre bounce.'},
- {id:'brk',w:()=>S.phase==='brk',h:'Quarter break',t:'Everyone\'s cards are shuffled back and you draw a fresh 5. You can move one star: tap it, then a new zone. Then start the next quarter.'}];
+ {id:'brk',w:()=>S.phase==='brk',h:'Quarter break',t:'Everyone\'s cards are shuffled back and you draw a fresh 5. You can move one star: tap it, then a new zone, or take the suggested move. Then start the next quarter.'}];
 function coach(){if(!S.learn)return'';const seen=S.seen;if(S.cl){const L=LESSONS.find(x=>x.id===S.cl);if(L&&!L.w()&&!seen.includes(L.id))seen.push(L.id)}
  const L=LESSONS.find(x=>!seen.includes(x.id)&&x.w());S.cl=L?L.id:null;if(!L)return'';
  return`<div class="coach"><small>Coach · ${seen.length+1} of ${LESSONS.length}</small><b>${L.h}</b><span>${L.t}</span><button class="btn ghost" data-act="coach">Got it</button></div>`}
@@ -1119,10 +1146,10 @@ function hmText(){if(!S.hm||!S.hm.length)return'';const H=hmSum(hsc()),zn=i=>zna
  if(top(pl,1).length)bits.push(`Busiest zone: <b>${top(pl,1)[0]}</b>.`);if(y.length)bits.push(`You win it most in <b>${y.join('</b> and <b>')}</b>.`);if(c.length)bits.push(`CPU wins it most in <b>${c.join('</b> and <b>')}</b>.`);return bits.join(' ')}
 function hmCtl(){const v=S.hv||'w',sc=S.hs||'all',ch=(a,k,l,on)=>`<button class="hmc${on?' hot':''}" data-act="${a}" data-k="${k}" aria-pressed="${on}">${l}</button>`;return`<div class="chips"><span class="mute">Heatmap</span>${['w','p','s','off'].map(k=>ch('hv',k,k==='off'?'Hide':HMV[k],v===k)).join('')}${S.q>1&&S.phase==='brk'&&v!=='off'?'<span class="sep"></span>'+['q','all'].map(k=>ch('hs',k,k==='q'?'This quarter':'Whole game',sc===k)).join(''):''}</div>${v!=='off'?`<p class="hmkey"><span class="hmx">${v==='w'?'Where each side won the ball (gathers, marks, frees, hitouts): you–CPU. Orange: you win more there. Purple: CPU does.':v==='p'?'Plays made in each zone, both sides. Brighter: busier.':'Scoring shots from each zone as goals.behinds: orange you, purple CPU.'}</span> ${hmText()}</p>`:''}`}
 function rField(){const P=S.phase,sel=S.sel;let zs=[];if(P==='play'&&S.poss===0&&sel&&sel.step==='target')zs=targets(sel.kind,0,S.ball);
- const hl=P==='mark'?S.mk.to:P==='ground'?S.gb.z:null;
+ const hl=P==='mark'?S.mk.to:P==='ground'?S.gb.z:null;const sp=P==='brk'&&!S.brk.pMoved&&!MP?movePlan(0,S.brk.pLeft||1):[];
  let h='';for(let c=0;c<6;c++)for(let r=0;r<3;r++){const z={c,r},st=starAt(z);let cls='';
-  if(zs.some(q=>same(q,z)))cls='tgt';else if(hl&&same(hl,z))cls='hl';else if(P==='place'&&myPl()&&canGo(0,curRole(),z))cls='free';
-  else if(P==='brk'&&!S.brk.pMoved){if(sel&&sel.star&&canGo(0,sel.star.k,z))cls='free';else if(ownAt(0,z))cls='mine'}
+  if(zs.some(q=>same(q,z)))cls='tgt';else if(hl&&same(hl,z))cls='hl';else if(P==='place'&&myPl()&&!S.form&&canGo(0,curRole(),z))cls='free';
+  else if(P==='brk'&&!S.brk.pMoved){if(sel&&sel.star&&canGo(0,sel.star.k,z))cls='free';else if(!sel&&sp.some(m=>same(m.z,z)))cls='sugz';else if(ownAt(0,z))cls='mine'}
   h+=`<path class="cell ${cls}" data-c="${c}" data-r="${r}" d="${cellPath(c,r)}"><title>${zname(z)}${starsIn(z).map(x=>' · '+T[x.t].s+' '+(ROLES[x.k]?.n||'star')).join('')}</title></path>`}
  $('#zones').innerHTML=h;rHeat();
  let o='';if(S.poss!==null&&['play','def'].includes(P)){const t=S.poss;for(let c=0;c<6;c++)for(let r=0;r<3;r++){const z={c,r};const sp=shotSpec(t,z,S.set&&same(S.ball,z),0);if(!sp)continue;const[x,y]=ctr(c,r);o+=`<text class="odd" x="${x.toFixed(0)}" y="${(y+(r===0?-40:56)).toFixed(0)}" fill="${t?'#f2c9ff':'#ffd9b0'}">${Math.round(sp.p*100)}%</text>`}}
@@ -1273,6 +1300,9 @@ $('#prompt').addEventListener('click',e=>{const el=e.target.closest('[data-act]'
  else if(a==='cancel'){S.sel=null;render()}
  else if(a==='setup'&&(S.phase==='brk'||S.phase==='place'))doAct({a:'setup',k:el.dataset.k});
  else if(a==='role'&&S.phase==='place'){S.prole=el.dataset.k;render()}
+ else if(a==='form'&&S.phase==='place'&&!MP&&FORMS[el.dataset.k]){S.form=el.dataset.k;render();next()}
+ else if(a==='formauto'){try{localStorage.setItem('kc_auto',el.checked?'1':'0')}catch(x){}if(el.checked&&S.phase==='place'&&!S.form&&!MP&&!S.stars.some(x=>x.t===0)){S.form=formRec();render();next()}}
+ else if(a==='sugg'&&S.phase==='brk'&&!S.brk.pMoved){for(const m of movePlan(0,S.brk.pLeft||1))if(!S.brk.pMoved)doAct({a:'move',si:m.si,z:m.z})}
  else if(a==='hv'){S.hv=el.dataset.k;render()}
  else if(a==='hs'){S.hs=el.dataset.k;render()}
 
