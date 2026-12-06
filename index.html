@@ -162,6 +162,7 @@ summary{cursor:pointer;font:600 18px Oswald,sans-serif;min-height:44px;display:f
 /* END OF MATCH */
 .endov{position:fixed;inset:0;z-index:20;background:#040a07cc;backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;overflow:auto}
 .endov[hidden]{display:none}
+.passov{background:#06100b;backdrop-filter:none}.passbox{text-align:center}.passbox h2{font-size:28px}.mpcode{font:700 40px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;text-align:center;color:var(--gold);margin:8px 0}.mpf{display:grid;gap:10px;margin:12px 0}.mpf label{display:grid;gap:4px;font-size:14px;color:var(--mute)}.mpf input{font:inherit;font-size:17px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:#0c1812;color:var(--ink)}.mpb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}.mpw{font-weight:700;color:var(--gold);margin-bottom:4px}body.mpwait .handwrap{opacity:.55;pointer-events:none}
 #logtx{width:100%;height:min(50vh,420px);background:#0c1812;color:#d7e7dc;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}.rsm{border-color:var(--gold)}.muline{margin:0;font-size:13px;grid-column:1/-1;flex-basis:100%}.erec{margin:4px 0 12px;font-size:15px;color:var(--mute)}.erec b{color:var(--ink)}.rect{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px}.rect th,.rect td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}.rect th{color:var(--mute);font-weight:600;font-size:12px}.endbox{width:min(560px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:0 20px 60px #000a}
 .ek{margin:0;color:var(--mute);font-size:14px}.endbox h2{margin:2px 0 12px;font:700 clamp(30px,6vw,42px)/1.05 Oswald,sans-serif;color:var(--gold)}
 .esc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.esc div{background:#0c1812;border-radius:12px;padding:10px 14px;font:600 30px/1.1 Oswald,sans-serif;border-left:6px solid var(--you)}.esc .t1{border-left-color:var(--cpu)}.esc em{display:block;font:500 14px Barlow,sans-serif;font-style:normal;color:var(--mute)}.esc span{font-size:.6em;color:var(--mute)}
@@ -313,6 +314,20 @@ body.fit.nohand .handwrap{display:none}@media (max-width:700px){body.fit .hmx{di
  body.fit .card.ruck .hd b,body.fit .card.srole .hd b{font-size:12px;line-height:1.05}body.fit .card.ruck .sy svg{width:22px;height:22px}body.fit .card .bd{font-size:10px}
 }
 @media (max-width:700px),(max-height:560px){body.fit #prompt [data-act="hints"]{display:none}}
+
+/* cards size to their content; long text stops at a whole line */
+body.fit .hand{align-items:stretch}
+body.fit .card{height:auto;min-height:196px}
+body.fit .card .bd{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;flex:none;padding-top:0;padding-bottom:0;margin:2px 0 6px}
+body.fit .card .cs{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:none}
+body.fit .card.pr{min-height:196px}body.fit .card.pr .ptx{-webkit-line-clamp:4;flex:none}body.fit .card.pr .part{flex:none}
+@media (max-width:700px){
+ body.fit .card{min-height:132px}body.fit .card .bd{-webkit-line-clamp:4}body.fit .card .cs,body.fit .card .chb,body.fit .tmb{display:none}
+ body.fit .card.pr{min-height:132px}body.fit .card.pr .ptx{-webkit-line-clamp:3}
+}
+@media (max-height:560px) and (min-width:701px){
+ body.fit .card,body.fit .card.pr{min-height:118px}body.fit .card .bd{-webkit-line-clamp:3}body.fit .tmb{display:none}body.fit .card.pr .ptx{-webkit-line-clamp:2}body.fit .card.pr .part{min-height:30px}body.fit .card.pr .part>svg:not(.mm){width:26px;height:26px}
+}
 </style>
 </head>
 <body class="fit">
@@ -334,6 +349,8 @@ body.fit.nohand .handwrap{display:none}@media (max-width:700px){body.fit .hmx{di
     <button class="btn" id="recbtn">Your record<small>Wins by deck</small></button>
     <button class="btn" id="logbtn">Match log<small>Copy for Claude</small></button>
     <button class="btn" id="newbtn">New match</button>
+    <button class="btn" id="pnpbtn">Pass and play<small>Two players, one device</small></button>
+    <button class="btn" id="onlbtn">Play a friend online<small>Share a code</small></button>
     <button class="btn hot" id="learnbtn">Learn to play<small>Guided first match</small></button>
   </div>
 </header>
@@ -378,7 +395,7 @@ body.fit.nohand .handwrap{display:none}@media (max-width:700px){body.fit .hmx{di
   <div class="cols"><span>Deep D50</span><span>Outer D50</span><span>Back centre</span><span>Fwd centre</span><span>Outer F50</span><span>Deep F50</span></div>
 </div>
 </div>
-<div class="endov" id="endov" hidden></div><div class="endov" id="recov" hidden style="z-index:30"></div><div class="endov" id="logov" hidden style="z-index:30"></div>
+<div class="endov" id="endov" hidden></div><div class="endov" id="recov" hidden style="z-index:30"></div><div class="endov" id="logov" hidden style="z-index:30"></div><div class="endov passov" id="passov" hidden style="z-index:40"></div><div class="endov" id="mpov" hidden style="z-index:35"></div>
 
 <div class="bar" id="prompt" aria-live="polite"></div>
 
@@ -440,7 +457,7 @@ const K={
  quick:{n:'Quick Hands',t:'atk',q:2,d:'Handball 1 zone, no diagonals. Unlike a plain handball, it can\'t be tackled.'},
  torp:{n:'Torpedo',t:'atk',q:2,w:'c',d:'Wild colour. Kick 3–4 zones straight ahead, mark card +1. Inside 50: fills both pressure pips.',sh:'Bombs from just outside 50 in the corridor: set shot 2 cards, snap 1, shape only. Miss: out on the full. Last quarter, when behind: +1 card'},
  c2c:{n:'Coast to Coast',t:'atk',q:2,w:'s',d:'Wild shape. Carry up to 3 zones (rows across cost range). Tackle: free kick.'},
- scream:{n:'Speckie',t:'def',q:2,w:'s',d:'Wild shape. Either side: you take the mark outright. A Spoil still grounds it.'},
+ scream:{n:'Speckie',t:'util',q:2,w:'s',d:'Wild shape. Either side: you take the mark outright. A Spoil still grounds it.'},
  tag:{n:'Tagger',t:'def',q:2,w:'c',d:'Wild colour. Cancels any play. Their card is spent, the ball stays.'},
  capt:{n:'Captain',t:'util',q:1,w:'cs',d:'Captain\'s call: refill to 5, can\'t be countered. Full wild: always an exact match.'},
  darg:{n:'Don\'t Argue',t:'atk',q:2,d:'Carry 1 zone. Fends off a Bump: they lose it, you get +1. A Tackle still catches it.'},
@@ -475,7 +492,7 @@ const rk=(c,k)=>c==='R'?1:2+lv(c,k);
 const same=(a,b)=>a.c===b.c&&a.r===b.r;
 let S,timer=null;
 
-function zname(z){const c=z.c,side=c<=1||c>=4?'pocket':'wing';return 'your '+CN[c]+' '+(z.r===1?'corridor':(z.r===0?'top ':'bottom ')+side)}
+function zname(z){const c=z.c,side=c<=1||c>=4?'pocket':'wing';return (MP?T[0].n+'’s ':'your ')+CN[c]+' '+(z.r===1?'corridor':(z.r===0?'top ':'bottom ')+side)}
 function ctr(c,r){let x=colX(c)+W/2;if(c===0)x+=W*.14;if(c===5)x-=W*.14;return[x,yAt(x,(U[r]+U[r+1])/2)]}
 function cellPath(c,r){const x0=colX(c),p=[];for(let i=0;i<=14;i++){const x=x0+W*i/14;p.push(x.toFixed(1)+','+yAt(x,U[r]).toFixed(1))}for(let i=14;i>=0;i--){const x=x0+W*i/14;p.push(x.toFixed(1)+','+yAt(x,U[r+1]).toFixed(1))}return'M'+p.join('L')+'Z'}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -524,7 +541,7 @@ const RSYM=sz=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidde
 const symName=c=>c.w==='cs'?'full wild':(/c/.test(c.w||'')?'any colour':COLS[c.c][0])+' '+(/s/.test(c.w||'')?'any shape':SHP[c.s]);
 const blank=()=>({rb:0,g:0,b:0,d:0,m:0,i:0,t:0,f:0,sm:0,h:0,i5:0});
 const clockStr=()=>{const s=Math.max(0,S.clock);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function log(x,t){S.log.unshift({q:S.q,tm:clockStr(),t,x});(S.full=S.full||[]).push(`Q${S.q} ${clockStr()} ${t==null||/^(You|CPU)\b/.test(String(x).replace(/<[^>]*>/g,''))?'':t?'CPU: ':'You: '}${String(x).replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ')}`);if(S.log.length>150)S.log.length=150}
+function log(x,t){x=mpTxt(x);S.log.unshift({q:S.q,tm:clockStr(),t,x});(S.full=S.full||[]).push(`Q${S.q} ${clockStr()} ${t==null||/^(You|CPU)\b/.test(String(x).replace(/<[^>]*>/g,''))?'':t?'CPU: ':'You: '}${String(x).replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ')}`);if(S.log.length>150)S.log.length=150}
 const HMAX=5;const pts=t=>S.score[t][0]*6+S.score[t][1];
 function top(t){if(!S.decks[t].length){S.decks[t]=shuffle(S.disc[t]);S.disc[t]=[];if(S.disc&&S.decks[t].length)log(t?'CPU deck runs out: used cards reshuffled.':'Your deck runs out: used cards reshuffled.',t)}return S.decks[t].pop()||null}
 function draw(t,n){let k=0;while(k<n&&S.hands[t].length<HMAX){const c=top(t);if(!c)break;S.hands[t].push(c);k++}return k}
@@ -544,8 +561,8 @@ let EXID=0;function ex(e){e.id=++EXID;S.ex.push(e)}
 const cname=c=>c==='R'?'Reload':c.tw?TW[c.tw].n:K[c.k].n;
 
 const DIFF=t=>window.__DF?.[t]??(t===1?S.diff||'normal':'normal');
-function newGame(ql,learn){clearTimeout(timer);const TD0=learn?['balanced','balanced']:window.__TDK||[pickTD($('#td')?.value),pickTD($('#tdc')?.value)];S={ql,q:1,clock:ql,score:[[0,0],[0,0]],ball:{c:2,r:1},centre:true,poss:null,lastPoss:null,set:false,mom:0,phase:'place',hands:[[],[]],td:TD0,decks:[mkDeck(TD0[0]),mkDeck(TD0[1])],disc:[[],[]],stars:[],log:[],sel:null,cpuPlay:null,mk:null,gb:null,exPoss:null,ex:[],st:[blank(),blank()],useHit:false,rb:0,zt:Array(18).fill(0),brk:null,fp:[0,0],setup:['man','man'],thr:false,hints:!(window.innerWidth<600),diff:learn?'easy':$('#diff')?.value||'normal',learn:!!learn,seen:[],tend:[{},{}],dt:[{},{}],prole:'gk'};
- drawTo(0,HMAX);drawTo(1,HMAX);log(`Team decks: you ${TDK[TD0[0]].n}, CPU ${TDK[TD0[1]].n}.`,null);log('Teams named. Place your stars, CPU first.',null);cpuPlace();
+function newGame(ql,learn){clearTimeout(timer);if(MP&&MP.mode==='guest')return S;if(learn)mpEnd(1);const TD0=learn?['balanced','balanced']:MP?.td||window.__TDK||[pickTD($('#td')?.value),pickTD($('#tdc')?.value)];S={ql,q:1,clock:ql,score:[[0,0],[0,0]],ball:{c:2,r:1},centre:true,poss:null,lastPoss:null,set:false,mom:0,phase:'place',hands:[[],[]],td:TD0,decks:[mkDeck(TD0[0]),mkDeck(TD0[1])],disc:[[],[]],stars:[],log:[],sel:null,cpuPlay:null,mk:null,gb:null,exPoss:null,ex:[],st:[blank(),blank()],useHit:false,rb:0,zt:Array(18).fill(0),brk:null,fp:[0,0],setup:['man','man'],thr:false,hints:!(window.innerWidth<600),diff:learn?'easy':$('#diff')?.value||'normal',learn:!!learn,seen:[],tend:[{},{}],dt:[{},{}],prole:'gk'};
+ drawTo(0,HMAX);drawTo(1,HMAX);log(`Team decks: you ${TDK[TD0[0]].n}, CPU ${TDK[TD0[1]].n}.`,null);if(MP)mpInit();else{log('Teams named. Place your stars, CPU first.',null);cpuPlace()}
  if(learn){S.ql=ql=240;S.clock=240;S.hints=false;for(let i=0;i<5;i++){cpuPlace(0);cpuPlace(1)}log('Guided match: your stars are placed for you.',null);centre()}return S}
 
 /* rules */
@@ -574,7 +591,7 @@ function centre(){if(S.fp)S.fp=[0,0];S.thr=false;S.ball={c:2,r:1};S.poss=null;S.
 function i50(t,a,b,n=0){if(fw(t,a.c)<4&&fw(t,b.c)>=4){S.st[t].i5++;const was=S.fp[t]||0;S.fp[t]=Math.min(2,was+n);if(was<2&&S.fp[t]===2)log(`${T[t].n} lock${T[t].v} it in: forward pressure, +1 in contests in the forward half.`,t)}}
 /* forward pressure: 2 pips from kicks inside 50 (Bomb/Torpedo 2), kept through turnovers, until the ball goes back into that side's defensive half */
 const onFP=(t,z)=>(S.fp?.[t]||0)>=2&&fw(t,z.c)>=3;
-const SETUP={press:{n:'Press',d:'+1 in ground balls, −1 defending mark contests'},zone:{n:'Zone',d:'+1 defending mark contests in your back half, −1 in ground balls'},man:{n:'Man on man',d:'No change'}};
+const SETUP={press:{n:'Press',d:'+1 in ground balls, −1 defending mark contests'},zone:{n:'Zone',d:'+1 defending mark contests in your back half, −1 in ground balls'},man:{n:'Man on man',d:'+1 defending mark contests in zones where you have a star (other than a Lockdown)'}};
 function midStar(z){return loneRole(z,'mid')}
 /* end of an exchange: a turnover refills both hands to 8, otherwise each side draws one */
 function rushed(t,o){S.score[t][1]++;S.st[t].b++;S.clock-=10;log(`${T[o].n} rush${o?'es':''} it through. Behind, ${T[t].n} ${S.score[t][0]}.${S.score[t][1]} (${pts(t)}). Kick-in.`,o);S.ki=1;give(o,{c:col(o,0),r:1},true);endEx(true)}
@@ -638,11 +655,11 @@ function mkMods(side){const M=S.mk,z=M.to,st=ownAt(side,z),why=[];let m=0,pe=fal
  if(side===M.t){if(M.kind==='torp'){m++;why.push('Torpedo +1')}if(M.kind==='punt'&&M.tw!=='sharp'){m--;why.push('Drop Punt −1')}if(M.kind==='swit'){m++;why.push('Switch +1')}if(M.tw==='swing'||M.tw==='clr'){m++;why.push(TW[M.tw].n+' +1')}if(M.tw==='spear'){m+=2;why.push('Spearhead +2')}if(M.pr){m--;why.push((M.prk==='stand'?'Stand the Mark':M.prk==='tackle'?'Rushed kick':'Pressure')+' −1')}if(M.mom){m++;why.push('Momentum +1')}}
  if(side!==M.t&&fw(side,z.c)<=1){m++;why.push('Back line +1')}
  if(onFP(side,z)){m++;why.push('Forward pressure +1')}
- if(side!==M.t&&S.setup){const su=S.setup[side];if(su==='press'){m--;why.push('Press −1')}else if(su==='zone'&&fw(side,z.c)<=2){m++;why.push('Zone +1')}}
+ if(side!==M.t&&S.setup){const su=S.setup[side];if(su==='press'){m--;why.push('Press −1')}else if(su==='zone'&&fw(side,z.c)<=2){m++;why.push('Zone +1')}else if(su==='man'&&ownAt(side,z)&&ownAt(side,z).k!=='lock'){m++;why.push('Man on man +1')}/* not on top of a Lockdown star, which already wins ties */}
  if(st&&st.k==='mark'){m++;why.push('Key Marker +1')}
  return{m,why,pe}}
 function mkRank(side,c){const mm=mkMods(side);let r=rk(c,S.mk.k);if(c==='R'&&side!==S.mk.t&&tdOf(side)==='lockdown')r=2/* Hold the Line */;if(mm.pe&&r===3)r=4;return r+mm.m}
-function markGo(hc){const M=S.mk,t=M.t,o=1-t,cc=cpuMarkPick(),kc=t===0?hc:cc,dc=t===0?cc:hc;
+function markGo(hc,oc){const M=S.mk,t=M.t,o=1-t,cc=oc!==undefined?oc:cpuMarkPick(),kc=t===0?hc:cc,dc=t===0?cc:hc;
  spend(t,kc);spend(o,dc);const A=mkRank(t,kc),D=mkRank(o,dc),spoil=dc!=='R'&&dc.k==='spoil',shep=kc!=='R'&&kc.k==='shep',icm=dc!=='R'&&dc.k==='icm'&&fw(o,M.to.c)<=(dc.tw==='fb'?2:1),rsh=dc!=='R'&&dc.k==='rush'&&fw(o,M.to.c)<=1,ks=kc!=='R'&&kc.k==='scream',ds=dc!=='R'&&dc.k==='scream';
  const lk=!!roleAt(o,M.to,'lock');const kgen=ks&&kc.tw==='gen',dgen=ds&&dc.tw==='gen',kfw=ks&&kc.tw==='kf'&&fw(t,M.to.c)>=4;let out=rsh?'rush':icm?'icpt':ds&&(!ks||dgen&&!kgen)?'icpt':ks?(spoil&&!shep&&!kfw?'spoil':'mark'):(lk?D>=A:D>A)?'icpt':spoil&&!shep?'spoil':'mark';
  /* a long kick to a boundary row with no match on the mark card goes out on the full */
@@ -691,7 +708,7 @@ function startGround(z,k,why,edge){const neutral=S.centre/* a spill at a centre 
  if(c==='pack'){draw(0,1);draw(1,1)}
  S.ball={...zz};S.gb={z:{...zz},k,why,edge:edge||null};S.phase='ground'}
 function gbRank(side,c){const su=S.setup?.[side];return(c==='R'&&tdOf(side)==='opp'?2:rk(c,S.gb.k))/* Scramble */+(c!=='R'&&c.tw==='rover'?2:0)+(midNear(side,S.gb.z)?1:0)+(S.gb.edge?.t===side?(S.gb.edge.n||1):0)+(S.mom&&S.poss===side?1:0)+(onFP(side,S.gb.z)?1:0)+(su==='press'?1:su==='zone'?-1:0)}
-function groundGo(hc){const G=S.gb,cc=cpuGroundPick(1),c0=hc,c1=cc;spend(0,c0);spend(1,c1);
+function groundGo(hc,oc){const G=S.gb,cc=oc!==undefined?oc:cpuGroundPick(1),c0=hc,c1=cc;spend(0,c0);spend(1,c1);
  const a=gbRank(0,c0),b=gbRank(1,c1);S.mom=0;let w=a>b?0:b>a?1:null,why='';
  {const g0=c0!=='R'&&c0.tw==='grab',g1=c1!=='R'&&c1.tw==='grab';if(g0!==g1){w=g0?0:1;why=' (Smash & Grab)'}}
  if(w===null){const s=midStar(G.z);if(s){w=s.t;why=' (star wins the tie)'}}
@@ -704,10 +721,10 @@ function groundGo(hc){const G=S.gb,cc=cpuGroundPick(1),c0=hc,c1=cc;spend(0,c0);s
 /* CPU ruck pick: random, except Hard, which counters the pick you make most often */
 function cpuRuck(){const RS=['tap','palm','third'];if(DIFF(1)!=='hard')return RS[rand(3)];const h=S.rh||{},n=RS.reduce((x,k)=>x+(h[k]||0),0);if(n<3||Math.random()<.35)return RS[rand(3)];
  const fav=RS.reduce((a,k)=>(h[k]||0)>(h[a]||0)?k:a,'tap');return RS.find(k=>RT[k].beats===fav)}
-function ruck(pt){if(S.phase!=='ruck')return;
- S.rh=S.rh||{tap:0,palm:0,third:0};const ct=cpuRuck();S.rh[pt]++/* remember your pick for Hard */;let ph=false,ch=false;
+function ruck(pt,O){if(S.phase!=='ruck')return;
+ S.rh=S.rh||{tap:0,palm:0,third:0};const ct=O?O.tac:cpuRuck();S.rh[pt]++/* remember your pick for Hard */;let ph=false,ch=false;
  if(S.useHit){const c=S.hands[0].find(x=>x.k==='hit');if(c){ph=true;spend(0,c)}}
- const cc=S.hands[1].find(x=>x.k==='hit');if(cc&&rand(2)){ch=true;spend(1,cc)}
+ const cc=S.hands[1].find(x=>x.k==='hit');if(cc&&(O?O.hit:rand(2))){ch=true;spend(1,cc)}
  S.useHit=false;S.ex=[];let w=null,why='';
  if(RT[pt].beats===ct){w=0;why='tactic'}else if(RT[ct].beats===pt){w=1;why='tactic'}
  else if(ph!==ch){w=ph?0:1;why='Big Hitout'}
@@ -725,7 +742,7 @@ function ruck(pt){if(S.phase!=='ruck')return;
 function after(){track();
  if(S.clock<=0&&(S.phase==='play'||S.phase==='ruck')){S.clock=0;S.sel=null;S.cpuPlay=null;S.exPoss=null;
   S.qs=(S.qs||[]).concat([[pts(0),pts(1),S.score[0].slice(),S.score[1].slice()]]);
-  if(S.q<4){S.stars.forEach(s=>{if(s.down){delete s.down;log(`${T[s.t].s} ${ROLES[s.k]?.n||'star'} is back for the ${QN[S.q]}.`,s.t)}});S.phase='brk';for(const t of[0,1]){S.decks[t]=shuffle(S.decks[t].concat(S.disc[t],S.hands[t]));S.disc[t]=[];S.hands[t]=[]}/* every break: hand, used cards and deck shuffled together, fresh 5 */drawTo(0,HMAX);drawTo(1,HMAX);S.brk={pMoved:false,cMoved:false,pLeft:moves(0)};log(`Siren. ${BRK[S.q-1]}. Both sides shuffle all their cards back together and deal a fresh 5.`,null);if(pts(1)>pts(0))cpuMove()}
+  if(S.q<4){S.stars.forEach(s=>{if(s.down){delete s.down;log(`${T[s.t].s} ${ROLES[s.k]?.n||'star'} is back for the ${QN[S.q]}.`,s.t)}});S.phase='brk';for(const t of[0,1]){S.decks[t]=shuffle(S.decks[t].concat(S.disc[t],S.hands[t]));S.disc[t]=[];S.hands[t]=[]}/* every break: hand, used cards and deck shuffled together, fresh 5 */drawTo(0,HMAX);drawTo(1,HMAX);S.brk={pMoved:false,cMoved:false,pLeft:moves(0)};log(`Siren. ${BRK[S.q-1]}. Both sides shuffle all their cards back together and deal a fresh 5.`,null);if(pts(1)>pts(0)&&!MP)cpuMove()}
   else{S.phase='over';log('Final siren!',null)}}
  render();next()}
 /* SCORE WORM: the margin (you minus CPU) across the match, as a step line */
@@ -756,7 +773,7 @@ function endNotes(){const n=[],m=pts(0)-pts(1),w=m>0?0:m<0?1:null,st=S.st,nm=t=>
  if(E&&E.r>1.25)n.push(`${E.a>E.b?'You':'The CPU'} won the ${E.l} ${Math.max(E.a,E.b)}–${Math.min(E.a,E.b)}.`);
  if(S.qs?.length){let bq=-1,bv=-1e9;S.qs.forEach((q,i)=>{const p0=i?S.qs[i-1]:[0,0],v=(q[0]-p0[0])-(q[1]-p0[1]);if(v>bv){bv=v;bq=i}});if(bv>0)n.push(`Your best quarter: the ${QN[bq]}, ${bv>0?'+':''}${bv}.`)}
  n.splice(4);if(S.learn)n.push('That\'s the guided match done. Next: try a Normal CPU, pick a team deck, and place your own stars.');return n}
-function rEnd(){const o=$('#endov');if(S.phase!=='over'||S.endShut){o.hidden=true;return}if(SV.ready&&!SV.offer&&!S.recd){S.recd=true;recResult()}o.hidden=false;const m=pts(0)-pts(1),st=S.st,sc=t=>`${S.score[t][0]}.${S.score[t][1]} <span>(${pts(t)})</span>`;
+function rEnd(){const o=$('#endov');if(S.phase!=='over'||S.endShut){o.hidden=true;return}if(!MP&&SV.ready&&!SV.offer&&!S.recd){S.recd=true;recResult()}o.hidden=false;const m=pts(0)-pts(1),st=S.st,sc=t=>`${S.score[t][0]}.${S.score[t][1]} <span>(${pts(t)})</span>`;
  const acc=t=>{const g=st[t].g,b=st[t].b;return g+b?Math.round(100*g/(g+b))+'%':'–'};
  const rows=[['Disposals','d'],['Marks','m'],['Tackles','t'],['Inside 50s','i5'],['Intercepts','i'],['Shots at goal','sh']].map(([l,k])=>{const a=st[0][k]||0,b=st[1][k]||0,f=a+b?a/(a+b):.5;return`<div class="er"><b>${a}</b><span>${l}<i class="eb"><i style="width:${(f*100).toFixed(0)}%"></i></i></span><b>${b}</b></div>`}).join('')+`<div class="er"><b>${acc(0)}</b><span>Goal accuracy</span><b>${acc(1)}</b></div>`;
  const qs=(S.qs||[]).map((q,i)=>`<td>${q[2][0]}.${q[2][1]} <small>${q[0]}</small></td>`).join(''),qc=(S.qs||[]).map((q,i)=>`<td>${q[3][0]}.${q[3][1]} <small>${q[1]}</small></td>`).join('');
@@ -787,7 +804,7 @@ function fxScan(){const cur=S.ex.filter(e=>e.id>fxSeen);if(S.ex.length)fxSeen=Ma
   if(e.cards){fxPush(`<div class="fxb"><span class="fxl">${e.l}</span><div class="fxcs">${e.cards.map(fxCard).join('')}</div><span class="fxr">${e.res}</span></div>`,1250);continue}
   if(e.lb){fxPush(`<div class="fxb"><span class="fxl">Loose ball</span><span class="fxr">${LB[e.lb].n}</span></div>`,750);continue}
   if(e.ruck){fxPush(`<div class="fxb"><span class="fxl">${e.l}</span><span class="fxr">${RT[e.ruck[0]].n} v ${RT[e.ruck[1]].n}</span><span class="fxl">${e.res}</span></div>`,900)}}}
-function next(){clearTimeout(timer);if(S.phase==='play'&&S.poss===1)timer=setTimeout(cpuAttack,800);
+function next(){clearTimeout(timer);if(MP){mpCheck();return}if(S.phase==='play'&&S.poss===1)timer=setTimeout(cpuAttack,800);
  else if(S.phase==='place'&&S.stars.length%2===0&&S.stars.length<10)timer=setTimeout(()=>{cpuPlace();render();next()},400)}
 
 /* CPU: decides only from what it can see */
@@ -892,7 +909,7 @@ function roleCards(){const cur=curRole();return rolesLeft(0).map(k=>{const r=ROL
 const chipRow=(lab,act,o,cur)=>`<div class="chips"><span class="mute">${lab}</span>${Object.keys(o).map(k=>`<button class="hmc${k===cur?' hot':''}" data-act="${act}" data-k="${k}" aria-pressed="${k===cur}" title="${o[k].d}">${o[k].n}</button>`).join('')}</div><p class="hmkey hmx">${o[cur].n}: ${o[cur].d}.</p>`;
 function ruckCards(){return Object.keys(RT).map(k=>{const r=RT[k],win=(S.thr&&k==='tap'?'Knock it into the corridor.':r.d.replace(/^Win: /,'').replace(/ Beats .*$/,''));
  return`<button class="card ruck ok" data-act="tac" data-k="${k}"><span class="hd"><small>Ruck</small><b>${r.n}</b></span><span class="sy"><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${RICON[k]}</svg></span><span class="bd"><i class="ul">If you win</i>${win}</span><span class="rbt">Beats ${RT[r.beats].n}</span></button>`}).join('')}
-function cardHTML(c,i,cls,badge){if(CV==='print')return printHTML(c,i,cls,badge);if(c==='R'){const td=S?.td?.[0]||'balanced',rl=RLT[td],tm=true;return`<button class="card rel ${cls}${tm?' tmc':''}" data-i="R"${tm?` style="--tc:${TDC[td]}"`:''}><span class="hd"><small>${tm?'Reload':'Always in hand'}${tm?`<em class="tmb${(TDK[td].s||TDK[td].n).length>9?' lg':''}">${TDK[td].s||TDK[td].n}</em>`:''}</small><b>${rl.n}</b></span><span class="sy rsy">${RSYM(44)}</span><span class="bd"><i class="ul" style="color:#111">With the ball</i>${rl.d}${td==='balanced'?'':' A Tackle catches you, except after a mark.'}<i class="ul" style="color:#111;margin-top:4px">Without it</i>${rl.f||"A feint. Rank 1 in contests."}</span>${badge||''}</button>`}
+function cardHTML(c,i,cls,badge){if(CV==='print')return printHTML(c,i,cls,badge);if(c==='R'){const td=S?.td?.[0]||'balanced',rl=RLT[td],tm=true;return`<button class="card rel ${cls}${tm?' tmc':''}" data-i="R"${tm?` style="--tc:${TDC[td]}"`:''}><span class="hd"><small>${tm?'Reload':'Always in hand'}${tm?`<em class="tmb${(TDK[td].s||TDK[td].n).length>9?' lg':''}">${TDK[td].s||TDK[td].n}</em>`:''}</small><b>${rl.n}</b></span><span class="sy rsy">${RSYM(44)}</span>${S&&S.poss!==0&&S.phase!=='ruck'||S&&['def','mark','ground'].includes(S.phase)?`<span class="bd"><i class="ul" style="color:#111">Without the ball</i>${rl.f||'A feint. Rank 1 in contests.'}</span>`:`<span class="bd"><i class="ul" style="color:#111">With the ball</i>${rl.d}${td==='balanced'?'':' A Tackle catches you, except after a mark.'}</span>`}${badge||''}</button>`}
  const d=c.tw?{...K[c.k],...TW[c.tw],sh:TW[c.tw].sh||K[c.k].sh}:K[c.k],tm=c.tm&&TDK[c.tm];return`<button class="card ${d.t} ${cls}${tm?' tmc':''}" data-i="${i}"${tm?` style="--tc:${TDC[c.tm]}"`:''}><span class="hd"><small>${TY[d.t]}${tm?`<em class="tmb${(tm.s||tm.n).length>9?' lg':''}">${tm.s||tm.n}</em>`:''}</small><b>${d.n}</b></span><span class="sy">${sym(c,44)}</span><span class="bd"><i class="ul">${d.u?d.u:d.so?'Shot only':c.k==='hit'?'Ruck':c.k==='shep'||c.k==='scream'?'Mark contest':d.t==='def'?'Defending':'With the ball'}</i>${d.d}</span>${d.sh?`<span class="cs"><i class="ul">Shot</i>${d.sh}</span>`:''}${['quick','gng'].includes(c.k)?'':'<span class="chb">or handball 1 zone</span>'}${badge||''}</button>`}
 const rb=(r,c,k)=>{const raw=rk(c,k);return`<span class="bg l${raw>=4?2:raw===3?1:0}">${RKN[raw]} · ${r}</span>`};
 function rHand(){const h=S.hands[0],P=S.phase,sel=S.sel,mine=P==='play'&&S.poss===0;let out='';
@@ -903,7 +920,7 @@ function rHand(){const h=S.hands[0],P=S.phase,sel=S.sel,mine=P==='play'&&S.poss=
  else if(P==='mark'){rc='ok';rbd=rb(mkRank(0,'R'),'R',S.mk.k)}
  else if(P==='ground'){rc='ok';rbd=rb(gbRank(0,'R'),'R',S.gb.k)}
  if(P==='ruck')out+=ruckCards();
- if(P==='place'&&S.stars.length%2===1)out+=roleCards();
+ if(P==='place'&&myPl())out+=roleCards();
  out+=cardHTML('R',-1,rc,rbd);
  h.forEach((c,i)=>{let cls='',badge='';
   if(mine){if(!sel||sel.step==='action')cls=sel&&c===sel.card?'sel':'ok';else if(c===sel.card)cls='sel';if(!sel&&KICKS.includes(c.k)&&shotSpec(0,S.ball,S.set,0,c.k))badge=`<span class="bg w">Can shoot</span>`}
@@ -920,7 +937,7 @@ const MU={"balanced":{"rungun":50,"kicking":48,"pressure":51,"lockdown":46,"opp"
 const muPct=(a,b)=>a===b?50:MU[a]?.[b];
 function muText(a,b){if(!TDK[a]||!TDK[b])return'';const p=muPct(a,b);return`${TDK[a].n} v ${TDK[b].n}: ${p}%${p>=53?' (a good matchup)':p<=47?' (a tough matchup)':''}`}
 function muMenu(){const a=$('#td').value,b=$('#tdc').value,el=$('#muline');if(!el)return;el.textContent=a==='random'||b==='random'?'Matchup odds show when both decks are picked.':'Matchup: '+muText(a,b)+' in CPU-v-CPU tests.'}
-function rPrompt(){let h='',b='';const P=S.phase,sel=S.sel;const rof=SV.offer&&P==='place'?resumeHTML():'';
+function rPrompt(){let h='',b='';const P=S.phase,sel=S.sel;const rof=SV.offer&&P==='place'&&!MP?resumeHTML():'';
  if(P==='place'){const left=5-S.stars.filter(s=>s.t===0).length,tdy=TDK[S.td?.[0]||'balanced'],tdc=TDK[S.td?.[1]||'balanced'];h=`<b>Place your stars: ${left} to go.</b> Pick a star card below, then tap a lit zone. A star's bonus works only with the ball in its zone. <button class="lnk" data-act="learn">New here? Learn to play</button><details class="tdd"><summary>Decks and matchup</summary><span class="tdl">Team decks: <b>you ${tdy.n}</b> (${tdy.d} Wilds: ${twn(S.td?.[0]||'balanced')}.) · <b>CPU ${tdc.n}</b> (${tdc.d} Wilds: ${twn(S.td?.[1]||'balanced')}.) Change them in the menu above, then start a new match.</span><span class="tdl">Matchup: <b>${muText(S.td?.[0]||'balanced',S.td?.[1]||'balanced')}</b> of CPU-v-CPU games.</span><span class="tdl">Up to 2 of each star; Goal Kickers and Crumbers go in your forward 50. You can share a zone with a CPU star: both act.</span></details>`+chipRow('Defence','setup',SETUP,S.setup[0])}
  else if(P==='ruck'){h=`<b>${S.centre?'Centre bounce':S.thr?'Boundary throw-in at '+zname(S.ball):'Ball-up at '+zname(S.ball)}.</b> Play a ruck card. Each beats one other: tap beats palm down, palm down beats third man up, third man up beats tap.${S.hands[0].some(c=>c.k==='hit')?(S.useHit?' Big Hitout added.':' Tap Big Hitout first to win a tie.'):''}`}
  else if(P==='play'&&S.poss===0){const mk=S.set;
@@ -992,13 +1009,13 @@ function hmCtl(){const v=S.hv||'w',sc=S.hs||'all',ch=(a,k,l,on)=>`<button class=
 function rField(){const P=S.phase,sel=S.sel;let zs=[];if(P==='play'&&S.poss===0&&sel&&sel.step==='target')zs=targets(sel.kind,0,S.ball);
  const hl=P==='mark'?S.mk.to:P==='ground'?S.gb.z:null;
  let h='';for(let c=0;c<6;c++)for(let r=0;r<3;r++){const z={c,r},st=starAt(z);let cls='';
-  if(zs.some(q=>same(q,z)))cls='tgt';else if(hl&&same(hl,z))cls='hl';else if(P==='place'&&S.stars.length%2===1&&canGo(0,curRole(),z))cls='free';
+  if(zs.some(q=>same(q,z)))cls='tgt';else if(hl&&same(hl,z))cls='hl';else if(P==='place'&&myPl()&&canGo(0,curRole(),z))cls='free';
   else if(P==='brk'&&!S.brk.pMoved){if(sel&&sel.star&&canGo(0,sel.star.k,z))cls='free';else if(ownAt(0,z))cls='mine'}
   h+=`<path class="cell ${cls}" data-c="${c}" data-r="${r}" d="${cellPath(c,r)}"><title>${zname(z)}${starsIn(z).map(x=>' · '+T[x.t].s+' '+(ROLES[x.k]?.n||'star')).join('')}</title></path>`}
  $('#zones').innerHTML=h;rHeat();
  let o='';if(S.poss!==null&&['play','def'].includes(P)){const t=S.poss;for(let c=0;c<6;c++)for(let r=0;r<3;r++){const z={c,r};const sp=shotSpec(t,z,S.set&&same(S.ball,z),0);if(!sp)continue;const[x,y]=ctr(c,r);o+=`<text class="odd" x="${x.toFixed(0)}" y="${(y+(r===0?-40:56)).toFixed(0)}" fill="${t?'#f2c9ff':'#ffd9b0'}">${Math.round(sp.p*100)}%</text>`}}
  $('#odds').innerHTML=o;
- $('#stars').innerHTML=S.stars.map(s=>{const[x,y]=ctr(s.c,s.r),cx=starsIn(s).length>1,on=!S.centre&&same(S.ball,s),sx=x+(s.c===0||s.c===5?-30:-58)+(cx&&s.t===1?54:0),sy=y-(s.r===0?-6:28),p5=[];for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?9:21;p5.push((sx+rr*Math.cos(a)).toFixed(1)+','+(sy+rr*Math.sin(a)).toFixed(1))}
+ $('#stars').innerHTML=S.stars.filter(s=>!(MP&&P==='place'&&s.t===1)).map(s=>{const[x,y]=ctr(s.c,s.r),cx=starsIn(s).length>1,on=!S.centre&&same(S.ball,s),sx=x+(s.c===0||s.c===5?-30:-58)+(cx&&s.t===1?54:0),sy=y-(s.r===0?-6:28),p5=[];for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?9:21;p5.push((sx+rr*Math.cos(a)).toFixed(1)+','+(sy+rr*Math.sin(a)).toFixed(1))}
   return`<g class="star${s.down?' down':on||S.phase==='place'?'':' off'}"><title>${T[s.t].s} ${ROLES[s.k]?.n||'star'}${s.down?' (down until the break)':''}</title><circle cx="${sx}" cy="${sy}" r="${on?30:25}" fill="#0b1a10" stroke="${s.t?'var(--cpu)':'var(--you)'}" stroke-width="${on?6:4}"/><polygon points="${p5.join(' ')}" fill="${s.t?'var(--cpu)':'var(--you)'}"/><text x="${sx}" y="${sy+(on?44:39)}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" stroke="#0b1a10" stroke-width="4" paint-order="stroke">${ROLES[s.k]?.a||''}</text></g>`}).join('');
  const[x,y]=S.centre?[CX,CY]:ctr(S.ball.c,S.ball.r);$('#ball').style.transform=`translate(${x}px,${y}px)`;
  const loose=P==='ground'||P==='ruck';$('#halo').setAttribute('stroke',loose?'#ffffff':S.poss===0?'var(--you)':S.poss===1?'var(--cpu)':'#ffffff')}
@@ -1016,35 +1033,139 @@ function rStats(){const L=[['Goals','g'],['Behinds','b'],['Shots at goal','sh'],
 function rLog(){$('#log').innerHTML=S.log.map(l=>`<li><span class="lt">Q${l.q} ${l.tm}</span><span>${l.t==null?'':`<span class="chip c${l.t}">${T[l.t].s}</span> `}${l.x}</span></li>`).join('')}
 function rScore(){const hb=t=>S.poss===t&&S.phase!=='over',tm=t=>`<div class="tm t${t}${hb(t)?' has':''}"><span class="nm">${T[t].n}<i>${hb(t)?'has the ball':'&nbsp;'}</i><span class="mtr"><span class="pp" title="Forward pressure: kicks inside 50 fill the pips (Long Bomb and Torpedo fill both). Full: +1 in contests in your forward half until the ball goes back into your defensive half."><b class="${(S.fp?.[t]||0)>=1?'on':''}"></b><b class="${(S.fp?.[t]||0)>=2?'on':''}"></b><em>${(S.fp?.[t]||0)>=2?'Pressure +1':'Pressure'}</em></span><span class="mo${S.mom&&S.poss===t?' on':''}" title="Momentum: +1 in your next mark contest or ground ball. From Run &amp; Bounce, Give &amp; Go, breaking a Tackle, a palm-down ruck win or playing on. Lost when possession changes.">Momentum${S.mom&&S.poss===t?' +1':''}</span></span></span><span class="sc">${S.score[t][0]}.${S.score[t][1]} <span>(${pts(t)})</span></span></div>`;
  $('#sb').innerHTML=tm(0)+`<div class="clk">${S.phase==='over'?'Full time':'Q'+S.q}<b>${clockStr()}</b></div>`+tm(1)}
-function render(){document.body.classList.toggle('nohand',S.phase==='brk'||S.phase==='over');rScore();rField();rPrompt();rHand();rEx();rStats();rWorm();rLog();rEnd();fxScan();dockScroll();svQueue()}
+function render(){if(MP&&MP.busy)return;document.body.classList.toggle('nohand',S.phase==='brk'||S.phase==='over');rScore();rField();rPrompt();rHand();rEx();rStats();rWorm();rLog();rEnd();fxScan();dockScroll();svQueue();mpPost()}
 /* phone: when the choice changes, bring the prompt up under the pinned board */
 let dockKey='';function dockScroll(){if(!document.body.classList.contains('dock')||document.body.classList.contains('fit'))return;const k=[S.phase,S.poss,S.sel?.i,S.sel?.step,S.q].join('|');if(k===dockKey)return;dockKey=k;const pr=$('#prompt'),st=document.querySelector('.stk'),y=pr.getBoundingClientRect().top+scrollY-st.offsetHeight-6;if(Math.abs(scrollY-y)>8&&S.phase!=='over')scrollTo({top:Math.max(0,y),behavior:document.body.classList.contains('noanim')?'auto':'smooth'})}
 
 /* input */
 let stp='';for(let i=0;i<16;i++)stp+=`<rect x="${30+i*74}" y="0" width="37" height="600" fill="#ffffff" opacity=".045"/>`;$('#stripes').innerHTML=stp;
 function attack(a){flipEx(a,cpuDefend());after()}
+/* MULTIPLAYER. Pass and play: whoever acts is always side 0 (orange, kicking right); at each handover the whole match is mirrored.
+   Online (PeerJS): the host runs the match as side 0; the guest sees the mirror, without the host's hand or either deck order, and sends its moves back. */
+let MP=null;
+const T0=[{n:'You',s:'YOU',v:''},{n:'CPU',s:'CPU',v:'s'}];
+const cix=c=>c==='R'||c==null?c:S.hands[0].indexOf(c),cat=(i,t=0)=>i==='R'||i==null?i:S.hands[t][i];
+function mpNames(a,b){const f=n=>({n,s:n.slice(0,8).toUpperCase(),v:'s'});T[0]=f(a);T[1]=f(b)}
+function swapT(){const a=T[0];T[0]=T[1];T[1]=a}
+function mpEnd(quiet){if(!MP)return;const m=MP;MP=null;T[0]={...T0[0]};T[1]={...T0[1]};try{m.conn&&m.conn.close();m.peer&&m.peer.destroy()}catch(_){}$('#passov').hidden=true;$('#mpov').hidden=true;document.body.classList.remove('mpwait');if(!quiet)render()}
+function mpInit(){MP.flip=false;mpNames(MP.names[0],MP.names[1]);S.diff='normal';S.pk=null;S.mp=MP.mode;
+ log(`${MP.mode==='pnp'?'Pass and play':'Online match'}: ${MP.names[0]} (${TDK[S.td[0]].n}) v ${MP.names[1]} (${TDK[S.td[1]].n}). ${MP.names[0]} places five stars, then ${MP.names[1]} places five without seeing them.`,null)}
+const myPl=()=>MP?S.stars.filter(s=>s.t===0).length<5&&mpWho()===0:S.stars.length%2===1;
+/* who must act now, in this frame: 0, 1 or null */
+function mpWho(){const P=S.phase,pk=S.pk;
+ if(P==='place'){const n=t=>S.stars.filter(s=>s.t===t).length;return n(0)<5?0:n(1)<5?1:null}
+ if(P==='play')return S.poss;
+ if(P==='def')return 1-S.poss;
+ if(P==='ruck'||P==='mark'||P==='ground'||P==='brk')return pk?1-pk.t:0;
+ return null}
+/* mirror a match state: sides swap, columns flip */
+function mirrorS(o){const F=z=>{if(z&&typeof z.c==='number')z.c=5-z.c;return z},sw=a=>{if(Array.isArray(a)&&a.length===2)a.reverse()},ft=t=>t==null?t:1-t,
+  fi=a=>{if(!Array.isArray(a)||a.length!==18)return a;const b=a.slice();for(let c=0;c<6;c++)for(let r=0;r<3;r++)b[(5-c)*3+r]=a[c*3+r];return b};
+ ['hands','decks','disc','td','score','st','tend','dt','pot','fp','setup','mx'].forEach(k=>sw(o[k]));
+ o.poss=ft(o.poss);o.lastPoss=ft(o.lastPoss);o.exPoss=ft(o.exPoss);
+ (o.stars||[]).forEach(s=>{s.t=1-s.t;F(s)});F(o.ball);F(o.bm);
+ if(o.mk){o.mk.t=ft(o.mk.t);F(o.mk.to)}if(o.gb)F(o.gb.z);if(o.cpuPlay)F(o.cpuPlay.to);if(o.pk)o.pk.t=1-o.pk.t;
+ o.zt=fi(o.zt);
+ if(Array.isArray(o.hm))o.hm.forEach(q=>{if(q)for(const k in q)if(Array.isArray(q[k])){sw(q[k]);q[k]=q[k].map(fi)}});
+ if(o.worm)o.worm.forEach(w=>w[1]=-w[1]);
+ if(o.qs)o.qs.forEach(q=>{[q[0],q[1]]=[q[1],q[0]];[q[2],q[3]]=[q[3],q[2]]});
+ (o.log||[]).forEach(l=>l.t=ft(l.t));
+ (o.ex||[]).forEach(e=>{if(e.cards)e.cards.forEach(c=>c.t=ft(c.t));if('t' in e)e.t=ft(e.t);if(e.ruck)e.ruck.reverse();if(e.hit)e.hit.reverse()});
+ if(o.brk){const P=t=>o.score[t][0]*6+o.score[t][1];o.brk={pMoved:!!o.brk.cMoved,cMoved:!!o.brk.pMoved,pLeft:P(1)-P(0)>=12?2:1}}
+ o.sel=null;o.useHit=false;
+ if(o===S&&o.phase==='place'&&!rolesLeft(0).includes(o.prole))o.prole=rolesLeft(0)[0];
+ return o}
+/* log text in 2P: no "you", no "CPU" */
+function mpTxt(x){if(!MP||typeof x!=='string')return x;const a=T[0].n,b=T[1].n,irr={have:'has',are:'is',were:'was',do:'does'};
+ return x.replace(/\bYou (\w+)/g,(m,v)=>a+' '+(irr[v]||(/(s|sh|ch|x|o)$/.test(v)?v+'es':v+'s'))).replace(/\b[Yy]our\b/g,a+'’s').replace(/\b[Yy]ou\b/g,a).replace(/\bCPU\b/g,b)}
+/* a move, from the UI of whoever is side 0 here. Online guests send it to the host */
+function doAtk(a){doAct({a:'atk',kind:a.kind,ci:cix(a.card),ki:cix(a.keep),to:a.to})}
+function doAct(x){if(MP&&MP.mode==='guest'){if(mpWho()!==0&&x.a!=='setup')return;mpSend({ty:'act',x});if(x.a==='setup'){S.setup[0]=x.k;render()}else{MP.sent=1;document.body.classList.add('mpwait')}return}
+ if(MP&&MP.mode==='host'&&mpWho()!==0&&x.a!=='setup')return;runAct(x)}
+function runAct(x){const P=S.phase,c=cat(x.ci),pk=S.pk;
+ if(x.a==='setup'){S.setup[0]=x.k;render();return}
+ if(x.a==='atk'&&P==='play'&&S.poss===0){const a={kind:x.kind};if(c!=null)a.card=c;if(x.to)a.to={c:x.to.c,r:x.to.r};const kp=cat(x.ki);if(kp!=null)a.keep=kp;
+  if(!MP)return attack(a);S.cpuPlay=a;S.sel=null;S.phase='def';log(`${T[0].n} plays a card face down.`,0);render();next();return}
+ if(x.a==='def'&&P==='def'&&S.poss===1&&c!=null){flipEx(S.cpuPlay,c);after();return}
+ if((x.a==='mark'&&P==='mark'||x.a==='gb'&&P==='ground')&&c!=null){const go=x.a==='mark'?markGo:groundGo;
+  if(!MP){go(c);after();return}
+  if(pk&&pk.t===1){const oc=cat(pk.ci,1);S.pk=null;go(c,oc);after()}else{S.pk={t:0,a:x.a,ci:x.ci};render();next()}return}
+ if(x.a==='ruck'&&P==='ruck'&&RT[x.k]){S.useHit=!!x.hit;
+  if(!MP)return ruck(x.k);
+  if(pk&&pk.t===1){S.pk=null;ruck(x.k,{tac:pk.k,hit:pk.hit})}else{S.pk={t:0,a:'ruck',k:x.k,hit:!!x.hit&&S.hands[0].some(h=>h.k==='hit')};S.useHit=false;render();next()}return}
+ if(x.a==='place'&&P==='place'&&myPl()&&ROLES[x.k]&&rolesLeft(0).includes(x.k)&&canGo(0,x.k,x.z)){const z={c:x.z.c,r:x.z.r};S.stars.push({t:0,k:x.k,...z});log(`You place your ${ROLES[x.k].n} in ${zname(z)}.`,0);if(!rolesLeft(0).includes(S.prole))S.prole=rolesLeft(0)[0];if(S.stars.length>=10){log('Stars set. Centre bounce!',null);centre()}render();next();return}
+ if(x.a==='move'&&P==='brk'&&!S.brk.pMoved){const st=S.stars[x.si],z=x.z;if(!st||st.t!==0||st.down||ownAt(0,z)||!canGo(0,st.k,z))return;
+  log(`You move your ${ROLES[st.k]?.n||'star'} from ${zname(st)} to ${zname(z)}${ownAt(1,z)?', on a CPU '+(ROLES[ownAt(1,z).k]?.n||'star'):''}.`,0);st.c=z.c;st.r=z.r;S.sel=null;S.brk.pLeft=(S.brk.pLeft||1)-1;if(S.brk.pLeft<=0){S.brk.pMoved=true;if(!S.brk.cMoved&&!MP)cpuMove()}render();return}
+ if(x.a==='start'&&P==='brk'){if(MP){if(!(pk&&pk.t===1)){S.pk={t:0,a:'brk'};S.sel=null;log(`${T[0].n} is ready for the ${QN[S.q]}.`,0);render();next();return}S.pk=null}else if(!S.brk.cMoved)cpuMove();
+  S.q++;S.clock=S.ql;S.zt=Array(18).fill(0);S.sel=null;S.ex=[];centre();log(`Centre bounce to start the ${QN[S.q-1]}.`,null);render();next()}}
+/* after each step: hand over (pass and play) */
+function mpCheck(){if(!MP||MP.busy)return;const w=mpWho();if(MP.mode==='pnp'&&w===1&&S.phase!=='over')mpPass()}
+function mpPass(){const n=T[1].n,o=$('#passov');o.innerHTML=`<div class="endbox passbox"><h2>Pass to ${esc(n)}</h2><p>${esc(T[0].n)}, hand it over. ${esc(n)}: when you have it, tap below. Your side shows in orange and kicks to the right on your turn.</p><button class="btn hot" id="passgo">I’m ${esc(n)}: show my hand</button></div>`;o.hidden=false;
+ $('#passgo').onclick=()=>{mirrorS(S);swapT();MP.flip=!MP.flip;o.hidden=true;dockKey='';render();next()}}
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* every render in 2P: names for "CPU", a waiting cue, and (host) the guest's copy */
+function mpPost(){if(!MP)return;const b=T[1].n,a=T[0].n,walk=el=>{if(!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/CPU|You win/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\bYou win\b/g,a+' wins').replace(/\b[Tt]he CPU\b/g,b).replace(/\bCPU (picks|places|plays) its\b/g,b+' $1 their').replace(/\bCPU\b/g,b)};
+ walk($('main.game'));walk($('#endov'));walk($('.sb'));{const w=document.createTreeWalker($('#endov'),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/\bYou\b/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\bYou\b/g,a)}
+ const w=mpWho(),wait=MP.mode!=='pnp'&&S.phase!=='over'&&(w===1||MP.mode==='guest'&&MP.sent);document.body.classList.toggle('mpwait',!!wait);
+ if(wait){const p=$('#prompt');p.insertAdjacentHTML('afterbegin',`<div class="mpw">Waiting for ${esc(b)}…</div>`)}
+ if(MP.mode==='guest'&&S.phase==='over')$('#endov').querySelectorAll('[data-end="again"]').forEach(x=>x.outerHTML='<span class="mute">The host can start a rematch.</span>');
+ if(MP.mode==='host')mpBroadcast()}
+/* ONLINE */
+function mpSend(o){try{if(MP&&MP.conn&&MP.conn.open)MP.conn.send(o)}catch(_){}}
+let mpLast='';
+function mpBroadcast(){if(!MP||MP.mode!=='host'||!MP.conn||!MP.conn.open||!MP.live)return;
+ const o=JSON.parse(JSON.stringify({...S,sel:null,full:null,hints:null,hv:null,hs:null,prole:null,useHit:false,endShut:null}));mirrorS(o);
+ o.hands[1]=o.hands[1].map(()=>({k:'kick',c:0,s:0,hid:1}));o.decks=o.decks.map(d=>d.map(()=>0));
+ if(o.pk&&o.pk.t===1)o.pk={t:1,a:o.pk.a};if(o.cpuPlay&&o.poss===1)o.cpuPlay={hid:1};
+ const j=JSON.stringify(o);if(j===mpLast)return;mpLast=j;mpSend({ty:'st',j,names:[MP.names[1],MP.names[0]]})}
+function mpApply(x){if(!S||mpWho()!==1&&x.a!=='setup')return mpBroadcast();MP.busy=1;mirrorS(S);swapT();try{runAct(x)}catch(e){console.error(e)}finally{mirrorS(S);swapT();MP.busy=0}render();next()}
+function mpData(d){if(!MP||!d)return;
+ if(MP.mode==='host'){if(d.ty==='hi'){MP.names[1]=String(d.name||'Guest').slice(0,16);MP.td=[pickTD($('#td')?.value),TDK[d.td]?d.td:'balanced'];MP.live=1;mpLast='';$('#mpov').hidden=true;newGame(+$('#ql').value);render();next()}
+  else if(d.ty==='act'&&d.x)mpApply(d.x);return}
+ if(d.ty==='st'){const o=JSON.parse(d.j),old=S;mpNames(d.names[0],d.names[1]);
+  o.hints=old?.hints??true;o.hv=old?.hv;o.hs=old?.hs;o.endShut=old&&old.phase==='over'&&o.phase==='over'?old.endShut:false;o.prole=old?.prole||'gk';o.full=[];
+  if(old&&old.sel&&old.phase===o.phase&&old.poss===o.poss&&!MP.sent){const i=old.hands[0].indexOf(old.sel.card);o.sel={...old.sel,card:i>=0?o.hands[0][i]:old.sel.card}}
+  S=o;if(S.phase==='place'&&!rolesLeft(0).includes(S.prole))S.prole=rolesLeft(0)[0];MP.sent=0;MP.live=1;$('#mpov').hidden=true;dockKey='';render()}}
+function mpLost(){if(!MP)return;const o=$('#mpov');o.innerHTML=`<div class="endbox"><h2>Connection lost</h2><p>${esc(T[1].n)} has gone. You can keep this match open in case they come back with the same code, or play the CPU.</p><div class="mpb"><button class="btn" data-mp="close">Keep waiting</button><button class="btn hot" data-mp="solo">Play the CPU</button></div></div>`;o.hidden=false;if(MP.mode==='host'){MP.conn=null;MP.live=0}}
+function loadPeer(){if(window.Peer)return Promise.resolve();if(window.__FakePeer){window.Peer=window.__FakePeer;return Promise.resolve()}
+ return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('Could not load the connection library.'));document.head.appendChild(sc)})}
+const RC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rcode=()=>Array.from({length:5},()=>RC[rand(RC.length)]).join('');
+function mpErr(e){const o=$('#mpov');o.innerHTML=`<div class="endbox"><h2>Couldn’t connect</h2><p>${esc(e&&e.type==='peer-unavailable'?'No match with that code. Check it with your friend.':(e&&e.message)||e)}</p><p class="mute">Online play needs an internet connection that allows peer-to-peer links (some work and school networks block it).</p><div class="mpb"><button class="btn" data-mp="online">Try again</button><button class="btn hot" data-mp="solo">Play the CPU</button></div></div>`;o.hidden=false;if(MP){try{MP.peer&&MP.peer.destroy()}catch(_){}MP=null;T[0]={...T0[0]};T[1]={...T0[1]}}}
+function mpHost(name){mpEnd(1);const code=rcode();MP={mode:'host',names:[name,'Guest'],code,flip:false};const box=$('#mpov');box.innerHTML=`<div class="endbox"><h2>Starting…</h2></div>`;box.hidden=false;
+ loadPeer().then(()=>{const p=new Peer('kandc-'+code);MP.peer=p;
+  p.on('open',()=>{box.innerHTML=`<div class="endbox"><h2>Your room code</h2><p class="mpcode">${code}</p><p>Send this code to your friend. They open the game, choose <b>Play a friend online</b>, and join with it. You play first (orange).</p><div class="mpb"><button class="btn" data-mp="solo">Cancel</button></div></div>`});
+  p.on('connection',c=>{if(MP.conn&&MP.conn.open){c.on('open',()=>c.close());return}MP.conn=c;c.on('data',mpData);c.on('close',mpLost);c.on('open',()=>{if(MP.live){$('#mpov').hidden=true;mpLast='';mpBroadcast()}})});
+  p.on('error',mpErr)}).catch(mpErr)}
+function mpJoin(code,name){mpEnd(1);code=code.toUpperCase().replace(/[^A-Z0-9]/g,'');MP={mode:'guest',names:[name,'Host'],flip:false};const box=$('#mpov');box.innerHTML=`<div class="endbox"><h2>Joining ${esc(code)}…</h2></div>`;box.hidden=false;
+ loadPeer().then(()=>{const p=new Peer();MP.peer=p;
+  p.on('open',()=>{const c=p.connect('kandc-'+code,{reliable:true});MP.conn=c;c.on('open',()=>{mpSend({ty:'hi',name,td:pickTD($('#td')?.value)});box.innerHTML=`<div class="endbox"><h2>Connected</h2><p>Waiting for the match to start…</p></div>`});c.on('data',mpData);c.on('close',mpLost)});
+  p.on('error',mpErr)}).catch(mpErr)}
+function mpPnp(a,b){mpEnd(1);MP={mode:'pnp',names:[a,b],flip:false,td:[pickTD($('#td')?.value),pickTD($('#tdc')?.value)]};$('#mpov').hidden=true;newGame(+$('#ql').value);render();next()}
+function mpMenu(kind){$('header').classList.remove('open');$('#menubtn').setAttribute('aria-expanded','false');const o=$('#mpov'),nm=(()=>{try{return localStorage.getItem('kc_name')||''}catch(_){return''}})();
+ o.innerHTML=kind==='pnp'?`<div class="endbox"><h2>Pass and play</h2><p>Two players, one device. Each of you looks away while the other picks a card; the game asks you to pass it over.</p><div class="mpf"><label>Player 1 <input id="mpn1" maxlength="16" value="${esc(nm||'Player 1')}"></label><label>Player 2 <input id="mpn2" maxlength="16" value="Player 2"></label></div><p class="mute">Decks and quarter length come from the menu: Player 1 uses <b>Your deck</b>, Player 2 uses <b>CPU deck</b>.</p><div class="mpb"><button class="btn" data-mp="close">Cancel</button><button class="btn hot" data-mp="pnpgo">Start</button></div></div>`
+ :`<div class="endbox"><h2>Play a friend online</h2><div class="mpf"><label>Your name <input id="mpn1" maxlength="16" value="${esc(nm||'Player')}"></label></div><div class="mpb"><button class="btn hot" data-mp="host">Host a match<small>Get a code to share</small></button></div><div class="mpf"><label>Friend’s code <input id="mpcode" maxlength="6" autocapitalize="characters" placeholder="ABCDE"></label></div><div class="mpb"><button class="btn" data-mp="close">Cancel</button><button class="btn hot" data-mp="join">Join</button></div><p class="mute">The host picks quarter length; each player uses their own <b>Your deck</b> from the menu.</p>${/github\.io$|^localhost$|^127\./.test(location.hostname)?'':'<p class="coach" style="margin:8px 0 0">Online play needs a direct link between the two browsers, which this viewer blocks. Both players open the web version instead: <a href="https://avandoorn.github.io/Flip-footy/" target="_blank" rel="noopener">avandoorn.github.io/Flip-footy</a></p>'}</div>`;o.hidden=false;(o.querySelector('input')||{}).focus?.()}
 $('#zones').addEventListener('click',e=>{const p=e.target.closest('.cell');if(!p)return;const z={c:+p.dataset.c,r:+p.dataset.r},P=S.phase,sel=S.sel;
- if(P==='place'&&p.classList.contains('free')){const k=curRole();S.stars.push({t:0,k,...z});log(`You place your ${ROLES[k].n} in ${zname(z)}.`,0);if(!rolesLeft(0).includes(S.prole))S.prole=rolesLeft(0)[0];if(S.stars.length>=10){log('Stars set. Centre bounce!',null);centre()}render();next();return}
- if(P==='brk'&&!S.brk.pMoved){const s=ownAt(0,z);if(s){S.sel={star:s};render();return}if(sel&&sel.star&&!s&&canGo(0,sel.star.k,z)){log(`You move your ${ROLES[sel.star.k]?.n||'star'} from ${zname(sel.star)} to ${zname(z)}${ownAt(1,z)?', on a CPU '+(ROLES[ownAt(1,z).k]?.n||'star'):''}.`,0);sel.star.c=z.c;sel.star.r=z.r;S.sel=null;S.brk.pLeft=(S.brk.pLeft||1)-1;if(S.brk.pLeft<=0){S.brk.pMoved=true;if(!S.brk.cMoved)cpuMove()}render()}return}
- if(P==='play'&&S.poss===0&&sel&&sel.step==='target'&&p.classList.contains('tgt'))attack({kind:sel.kind,card:sel.card,to:z})});
-$('#hand').addEventListener('click',e=>{const rc=e.target.closest('[data-act="tac"]');if(rc){ruck(rc.dataset.k);return}const ro=e.target.closest('[data-act="role"]');if(ro){if(S.phase==='place'){S.prole=ro.dataset.k;render()}return}const el=e.target.closest('.card');if(!el||!el.classList.contains('ok')&&!el.classList.contains('sel'))return;const P=S.phase;
+ if(P==='place'&&p.classList.contains('free')){doAct({a:'place',z,k:curRole()});return}
+ if(P==='brk'&&!S.brk.pMoved){const s=ownAt(0,z);if(s){S.sel={star:s};render();return}if(sel&&sel.star&&!s&&canGo(0,sel.star.k,z)){const si=S.stars.indexOf(sel.star);S.sel=null;doAct({a:'move',si,z})}return}
+ if(P==='play'&&S.poss===0&&sel&&sel.step==='target'&&p.classList.contains('tgt'))doAtk({kind:sel.kind,card:sel.card,to:z})});
+$('#hand').addEventListener('click',e=>{const rc=e.target.closest('[data-act="tac"]');if(rc){doAct({a:'ruck',k:rc.dataset.k,hit:!!S.useHit});return}const ro=e.target.closest('[data-act="role"]');if(ro){if(S.phase==='place'){S.prole=ro.dataset.k;render()}return}const el=e.target.closest('.card');if(!el||!el.classList.contains('ok')&&!el.classList.contains('sel'))return;const P=S.phase;
  const c=el.dataset.i==='R'?'R':S.hands[0][+el.dataset.i];if(!c)return;
- if(P==='play'&&S.poss===0){if(c==='R'){if(!S.sel)attack({kind:'reload'});else if(tdOf(0)==='rungun'&&S.sel.step==='action')attack({kind:'reload',keep:S.sel.card});return}const sel=S.sel;if(sel&&c===sel.card){S.sel=null;render()}else if(!sel||sel.step==='action'){S.sel={card:c,step:'action'};render()}}
- else if(P==='def'){if(c!=='R'&&!FLIPDEF.includes(c.k)&&K[c.k].t!=='atk')return;flipEx(S.cpuPlay,c);after()}
- else if(P==='mark'){markGo(c);after()}
- else if(P==='ground'){groundGo(c);after()}
+ if(P==='play'&&S.poss===0){if(c==='R'){if(!S.sel)doAtk({kind:'reload'});else if(tdOf(0)==='rungun'&&S.sel.step==='action')doAtk({kind:'reload',keep:S.sel.card});return}const sel=S.sel;if(sel&&c===sel.card){S.sel=null;render()}else if(!sel||sel.step==='action'){S.sel={card:c,step:'action'};render()}}
+ else if(P==='def'){if(c!=='R'&&!FLIPDEF.includes(c.k)&&K[c.k].t!=='atk')return;doAct({a:'def',ci:cix(c)})}
+ else if(P==='mark')doAct({a:'mark',ci:cix(c)});
+ else if(P==='ground')doAct({a:'gb',ci:cix(c)});
  else if(P==='ruck'&&c!=='R'&&c.k==='hit'){S.useHit=!S.useHit;render()}});
 $('#prompt').addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,sel=S.sel;if(a==='resume'){resumeMatch();return}if(a==='noresume'){SV.offer=null;SV.ready=true;render();return}
- if(a==='tac')ruck(el.dataset.k);
- else if(a==='act'&&sel){sel.kind=el.dataset.k;if(sel.kind==='shot'||sel.kind==='capt')attack({kind:sel.kind,card:sel.card});else{sel.step='target';render()}}
+ if(a==='tac')doAct({a:'ruck',k:el.dataset.k,hit:!!S.useHit});
+ else if(a==='act'&&sel){sel.kind=el.dataset.k;if(sel.kind==='shot'||sel.kind==='capt')doAtk({kind:sel.kind,card:sel.card});else{sel.step='target';render()}}
  else if(a==='cancel'){S.sel=null;render()}
- else if(a==='setup'&&(S.phase==='brk'||S.phase==='place')){S.setup[0]=el.dataset.k;render()}
+ else if(a==='setup'&&(S.phase==='brk'||S.phase==='place'))doAct({a:'setup',k:el.dataset.k});
  else if(a==='role'&&S.phase==='place'){S.prole=el.dataset.k;render()}
  else if(a==='hv'){S.hv=el.dataset.k;render()}
  else if(a==='hs'){S.hs=el.dataset.k;render()}
 
  else if(a==='hints'){S.hints=!S.hints;render()}
- else if(a==='nextq'&&S.phase==='brk'){if(!S.brk.cMoved)cpuMove();S.q++;S.clock=S.ql;S.zt=Array(18).fill(0);S.sel=null;S.ex=[];centre();log(`Centre bounce to start the ${QN[S.q-1]}.`,null);render();next()}
+ else if(a==='nextq'&&S.phase==='brk')doAct({a:'start'});
  else if(a==='new'){newGame(+$('#ql').value);render();next()}
  else if(a==='summary'){S.endShut=false;render()}
  else if(a==='coach'){if(S.cl&&!S.seen.includes(S.cl))S.seen.push(S.cl);S.cl=null;render()}
@@ -1060,9 +1181,15 @@ $('#logov').addEventListener('click',async e=>{const o=$('#logov'),b=e.target.cl
 let DL=null;if(window.claude?.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#logov').hidden){$('#logov').hidden=true;e.stopImmediatePropagation();return}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.phase==='over'&&!S.endShut){S.endShut=true;render()}});
-$('#newbtn').addEventListener('click',()=>{newGame(+$('#ql').value);$('header').classList.remove('open');$('#menubtn').setAttribute('aria-expanded','false');render();next()});
+$('#newbtn').addEventListener('click',()=>{mpEnd();newGame(+$('#ql').value);$('header').classList.remove('open');$('#menubtn').setAttribute('aria-expanded','false');render();next()});
 function startLearn(){newGame(240,true);$('header').classList.remove('open');$('#menubtn').setAttribute('aria-expanded','false');render();next()}
 $('#learnbtn').addEventListener('click',startLearn);
+$('#pnpbtn').addEventListener('click',()=>mpMenu('pnp'));$('#onlbtn').addEventListener('click',()=>mpMenu('online'));
+$('#mpov').addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if(!b)return;const a=b.dataset.mp,v=id=>($('#'+id)?.value||'').trim(),keep=n=>{try{localStorage.setItem('kc_name',n)}catch(_){}};
+ if(a==='close')$('#mpov').hidden=true;else if(a==='solo'){mpEnd();newGame(+$('#ql').value);render();next()}else if(a==='online')mpMenu('online');
+ else if(a==='pnpgo'){const n1=v('mpn1')||'Player 1',n2=v('mpn2')||'Player 2';keep(n1);mpPnp(n1,n2===n1?n2+' 2':n2)}
+ else if(a==='host'){const n=v('mpn1')||'Host';keep(n);mpHost(n)}
+ else if(a==='join'){const n=v('mpn1')||'Guest',c=v('mpcode');if(c.length<4){$('#mpcode').focus();return}keep(n);mpJoin(c,n)}});
 $('#anim').addEventListener('change',e=>document.body.classList.toggle('noanim',!e.target.checked));
 $('#menubtn').addEventListener('click',()=>{const o=$('header').classList.toggle('open');$('#menubtn').setAttribute('aria-expanded',String(o))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sel&&S.phase==='play'){S.sel=null;render()}});
@@ -1072,7 +1199,7 @@ const SV={db:null,uid:null,ready:false,offer:null,last:'',chain:Promise.resolve(
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 function svWrite(name,val){lsSet('kc_'+name,val);if(!SV.db||!SV.uid)return;SV.chain=SV.chain.then(async()=>{const d=SV.db.collection('data/users/'+SV.uid).doc(name);try{val==null?await d.delete():await d.set(val)}catch(e){if(e?.code==='unavailable'){await new Promise(r=>setTimeout(r,400+Math.random()*600));try{val==null?await d.delete():await d.set(val)}catch(_){}}}})}
 let svT=null;
-function svQueue(){if(!SV.ready||SV.offer||!S)return;
+function svQueue(){if(MP||!SV.ready||SV.offer||!S)return;
  if(S.phase==='over'){if(!S.recd){S.recd=true;recResult()}if(SV.last!=='over'){SV.last='over';clearTimeout(svT);svWrite('save',null)}return}
  if(S.phase==='place'&&!S.stars.some(x=>x.t===0))return/* nothing worth keeping yet */;
  clearTimeout(svT);svT=setTimeout(()=>{const o={...S,sel:null,full:(S.full||[]).slice(-700),log:(S.log||[]).slice(0,60)},j=JSON.stringify(o);if(j===SV.last)return;SV.last=j;svWrite('save',{v:1,t:Date.now(),s:j})},1200)}
@@ -1103,7 +1230,7 @@ const relink=(h,c)=>c&&c!=='R'?h.find(x=>x.k===c.k&&x.c===c.c&&x.s===c.s&&x.tw==
 const start=d=>{if(d&&d.score&&d.decks&&d.mk!==undefined){S=d;$('#ql').value=String(S.ql);$('#diff').value=S.diff||'normal';S.sel=null;if(S.cpuPlay)S.cpuPlay.card=relink(S.hands[1],S.cpuPlay.card)}else newGame(960);render();next()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 svInit();
-window.__kc={get S(){return S},aiPlay,flipEx,markGo,groundGo,ruck,cpuDefend,cpuAttack,cpuMarkPick,after,shotSpec,mkRank};
+window.__kc={get S(){return S},aiPlay,flipEx,markGo,groundGo,ruck,cpuDefend,cpuAttack,cpuMarkPick,cpuGroundPick,after,shotSpec,mkRank,doAct,doAtk,mpWho,mirrorS,cix,mpPnp,mpHost,mpJoin,mpEnd,get MP(){return MP}};
 }
 </script>
 </body>
