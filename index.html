@@ -891,19 +891,21 @@ function rEnd(){const o=$('#endov');if(S.phase!=='over'){endCounted=false;newUnl
 /* ---- animations ---- */
 let FXQ=[],fxT=null,fxSeen=0,lastBall=null,lastPts=null,dealt=new WeakSet();
 const animOn=()=>!document.body.classList.contains('noanim')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* after a goal the ball sits in the goal until the GOAL! banner has gone, then heads back to the centre */
+let ballHold=null;function ballPos(){const[x,y]=ballHold||(S.centre?[CX,CY]:ctr(S.ball.c,S.ball.r));$('#ball').style.transform=`translate(${x}px,${y}px)`}
 function fxPush(html,ms){FXQ.push([html,ms]);if(!fxT)fxRun()}
-function fxRun(){const f=$('#fx');if(!FXQ.length){const b=f.firstElementChild;if(b){b.classList.add('out');fxT=setTimeout(()=>{f.innerHTML='';fxT=null},220)}else fxT=null;return}const[h,ms]=FXQ.shift();f.innerHTML=h;fxT=setTimeout(fxRun,ms)}
+function fxRun(){const f=$('#fx');while(FXQ.length&&typeof FXQ[0][0]==='function')FXQ.shift()[0]();if(!FXQ.length){const b=f.firstElementChild;if(b){b.classList.add('out');fxT=setTimeout(()=>{f.innerHTML='';fxT=null},220)}else fxT=null;return}const[h,ms]=FXQ.shift();f.innerHTML=h;fxT=setTimeout(fxRun,ms)}
 function fxCard(e,i){if(e.c==='R')return`<div class="fxc c${e.t}" style="--d:${i*.12}s"><span class="who">${T[e.t].s}</span><span class="rsy">${RSYM(30)}</span><b>Reload</b><small>${e.tag}</small></div>`;const ref=/Kick card|Last card/.test(e.tag);return`<div class="fxc c${e.t}${ref?' ref':''}" style="--d:${i*.12}s"><span class="who">${ref?'MATCH':T[e.t].s}</span>${sym(e.c,30)}<b>${cname(e.c)}</b><small>${e.tag}</small></div>`}
 function fxScan(){const cur=S.ex.filter(e=>e.id>fxSeen);if(S.ex.length)fxSeen=Math.max(fxSeen,...S.ex.map(e=>e.id));
  // ball flight and score pulse
- const b=S.centre?null:S.ball;if(lastBall&&b&&Math.abs(b.c-lastBall.c)+Math.abs(b.r-lastBall.r)>=2&&animOn()){const g=$('#ball');g.classList.remove('fly');void g.getBBox();g.classList.add('fly')}lastBall=b?{...b}:null;
+ const b=S.centre?null:S.ball,pb=lastBall;if(lastBall&&b&&Math.abs(b.c-lastBall.c)+Math.abs(b.r-lastBall.r)>=2&&animOn()){const g=$('#ball');g.classList.remove('fly');void g.getBBox();g.classList.add('fly')}lastBall=b?{...b}:null;
  const pp=[pts(0),pts(1)];if(lastPts)document.querySelectorAll('.sc').forEach((el,i)=>{if(pp[i]!==lastPts[i]&&animOn()){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}});lastPts=pp;
  // newly dealt cards
  let k=0;S.hands[0].forEach((c,i)=>{if(!dealt.has(c)){dealt.add(c);const el=document.querySelector(`#hand .card[data-i="${i}"]`);if(el&&animOn()&&S.phase!=='place'){el.classList.add('deal');el.style.setProperty('--dd',(k++*.06)+'s')}}});
  if(!animOn()||!cur.length||window.__quiet)return;
  for(const e of cur){
-  if(e.shot){const n=e.fl.length,gl=e.res==='Goal';fxPush(`<div class="fxb"><span class="fxl">${e.l}</span><div class="fxcs"><div class="fxc ref c${e.t}"><span class="who">KICK</span>${sym(e.kick,30)}<b>${cname(e.kick)}</b></div>${e.fl.map((f,i)=>`<div class="fxc c${e.t}${e.hits[i]?' hit':''}" style="--d:${.25+i*.3}s"><span class="who">TURN ${i+1}</span>${sym(f,30)}<b>${e.hits[i]?'Match':'No'}</b></div>`).join('')}</div></div>`,700+n*300);
-   if(gl)fxPush(`<div class="fxbits">${Array.from({length:26},(_,i)=>{const a=Math.random()*Math.PI*2,d=120+Math.random()*220;return`<i style="--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d).toFixed(0)}px;--r:${(Math.random()*720).toFixed(0)}deg;--dl:${(Math.random()*.15).toFixed(2)}s;--c:${['var(--gold)',e.t?'var(--cpu)':'var(--you)','#fff'][i%3]}"></i>`}).join('')}</div><div class="fxgoal t${e.t}">GOAL!</div>`,1500);
+  if(e.shot){const n=e.fl.length,gl=e.res==='Goal';if(gl){if(!ballHold&&pb)ballHold=ctr(pb.c,pb.r);ballPos();clearTimeout(ballHold.t);setTimeout(()=>{if(ballHold){ballHold=null;ballPos()}},12000)/* never leave it stuck */;FXQ.push([()=>{ballHold=[e.t===0?CX+RX-14:CX-RX+14,CY];ballPos()},0])}fxPush(`<div class="fxb"><span class="fxl">${e.l}</span><div class="fxcs"><div class="fxc ref c${e.t}"><span class="who">KICK</span>${sym(e.kick,30)}<b>${cname(e.kick)}</b></div>${e.fl.map((f,i)=>`<div class="fxc c${e.t}${e.hits[i]?' hit':''}" style="--d:${.25+i*.3}s"><span class="who">TURN ${i+1}</span>${sym(f,30)}<b>${e.hits[i]?'Match':'No'}</b></div>`).join('')}</div></div>`,700+n*300);
+   if(gl)fxPush(`<div class="fxbits">${Array.from({length:26},(_,i)=>{const a=Math.random()*Math.PI*2,d=120+Math.random()*220;return`<i style="--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d).toFixed(0)}px;--r:${(Math.random()*720).toFixed(0)}deg;--dl:${(Math.random()*.15).toFixed(2)}s;--c:${['var(--gold)',e.t?'var(--cpu)':'var(--you)','#fff'][i%3]}"></i>`}).join('')}</div><div class="fxgoal t${e.t}">GOAL!</div>`,1500);if(gl)FXQ.push([()=>{ballHold=null;ballPos()},0]);
    else fxPush(`<div class="fxb"><span class="fxr">${e.res}</span></div>`,900);continue}
   if(e.cards){fxPush(`<div class="fxb"><span class="fxl">${e.l}</span><div class="fxcs">${e.cards.map(fxCard).join('')}</div><span class="fxr">${e.res}</span></div>`,1250);continue}
   if(e.lb){fxPush(`<div class="fxb"><span class="fxl">Loose ball</span><span class="fxr">${LB[e.lb].n}</span></div>`,750);continue}
@@ -1156,7 +1158,7 @@ function rField(){const P=S.phase,sel=S.sel;let zs=[];if(P==='play'&&S.poss===0&
  $('#odds').innerHTML=o;
  $('#stars').innerHTML=S.stars.filter(s=>!(MP&&P==='place'&&s.t===1)).map(s=>{const[x,y]=ctr(s.c,s.r),cx=starsIn(s).length>1,on=!S.centre&&same(S.ball,s),sx=x+(s.c===0||s.c===5?-30:-58)+(cx&&s.t===1?54:0),sy=y-(s.r===0?-6:28),p5=[];for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?9:21;p5.push((sx+rr*Math.cos(a)).toFixed(1)+','+(sy+rr*Math.sin(a)).toFixed(1))}
   return`<g class="star${s.down?' down':on||S.phase==='place'?'':' off'}"><title>${T[s.t].s} ${ROLES[s.k]?.n||'star'}${s.down?' (down until the break)':''}</title><circle cx="${sx}" cy="${sy}" r="${on?30:25}" fill="#0b1a10" stroke="${s.t?'var(--cpu)':'var(--you)'}" stroke-width="${on?6:4}"/><polygon points="${p5.join(' ')}" fill="${s.t?'var(--cpu)':'var(--you)'}"/><text x="${sx}" y="${sy+(on?44:39)}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" stroke="#0b1a10" stroke-width="4" paint-order="stroke">${ROLES[s.k]?.a||''}</text></g>`}).join('');
- const[x,y]=S.centre?[CX,CY]:ctr(S.ball.c,S.ball.r);$('#ball').style.transform=`translate(${x}px,${y}px)`;
+ ballPos();
  const loose=P==='ground'||P==='ruck';$('#halo').setAttribute('stroke',loose?'#ffffff':S.poss===0?'var(--you)':S.poss===1?'var(--cpu)':'#ffffff')}
 function mc(e){if(e.c==='R')return`<span class="mc"><span class="who c${e.t}">${T[e.t].s}</span><span class="rsm">${RSYM(24)}</span><span><b>Reload</b><small>${e.tag}</small></span></span>`;
  return`<span class="mc"><span class="who c${e.t}">${T[e.t].s}</span>${e.c?sym(e.c,26):''}<span><b>${e.c?K[e.c.k].n:'—'}</b><small>${e.tag}</small></span></span>`}
