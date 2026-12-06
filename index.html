@@ -344,7 +344,7 @@ body.fit .card.pr{min-height:196px}body.fit .card.pr .ptx{-webkit-line-clamp:4;f
     <select id="td"><option value="balanced" title="One of each specialist card. The standard game." selected>Balanced</option><option value="rungun" title="Carries and handballs">Run &amp; Gun</option><option value="kicking" title="Go long and mark">Long Kicking</option><option value="pressure" title="Win it back with tackles and bumps">Pressure</option><option value="lockdown" title="Own the air in defence">Lockdown</option><option value="opp" title="Feed off the loose ball">Opportunist</option><option value="random">Random</option></select>
     <label for="tdc" class="mute">CPU deck</label>
     <select id="tdc"><option value="balanced" title="One of each specialist card. The standard game.">Balanced</option><option value="rungun" title="Carries and handballs">Run &amp; Gun</option><option value="kicking" title="Go long and mark">Long Kicking</option><option value="pressure" title="Win it back with tackles and bumps">Pressure</option><option value="lockdown" title="Own the air in defence">Lockdown</option><option value="opp" title="Feed off the loose ball">Opportunist</option><option value="random" selected>Random</option></select>
-    <p class="mute muline" id="muline"></p>
+    <p class="mute muline" id="muline"></p><p class="mute muline" id="unl"></p>
     <label class="mute anim"><input type="checkbox" id="anim" checked> Animations</label>
     <button class="btn" id="recbtn">Your record<small>Wins by deck</small></button>
     <button class="btn" id="logbtn">Match log<small>Copy for Claude</small></button>
@@ -528,7 +528,14 @@ const TW={
 const twn=td=>Object.values(TW).filter(x=>x.tm===td).map(x=>x.n).join(', ');
 const isStr=c=>c&&c!=='R'&&(STRONG.includes(c.k)||!!c.tw)/* wilds the CPU saves for their effect */;
 const TDC={balanced:'#14b8a6',rungun:'#f97316',kicking:'#38bdf8',pressure:'#ef4444',lockdown:'#a855f7',opp:'#eab308'};
-const pickTD=v=>TDK[v]?v:Object.keys(TDK)[rand(Object.keys(TDK).length)];
+const pickTD=v=>{const u=unlocked();return u.includes(v)?v:v==='random'||!v?u[rand(u.length)]:'balanced'};
+/* DECK UNLOCKS: start with Balanced only (you and the CPU); every finished match, any mode, counts towards the next */
+const UNL=[['balanced',0],['kicking',1],['pressure',2],['rungun',3],['lockdown',5],['opp',7]];
+const played=()=>{const t=recTot();return Math.max(SV.pl||0,t.w+t.l+t.d)},unlocked=()=>UNL.filter(u=>played()>=u[1]).map(u=>u[0]);
+let endCounted=false,newUnl=[];
+function countPlay(before){SV.pl=Math.max((SV.pl||0)+1,recTot().w+recTot().l+recTot().d);newUnl=unlocked().filter(k=>!before.includes(k));svWrite('record',{v:1,r:SV.rec,p:SV.pl});deckMenu()}
+function deckMenu(){const u=unlocked(),n=played();for(const id of['td','tdc']){const el=$('#'+id);if(!el)continue;[...el.options].forEach(o=>{const x=UNL.find(q=>q[0]===o.value);if(!x)return;const lk=!u.includes(o.value);o.disabled=lk;o.textContent=TDK[o.value].n+(lk?` (locked: ${x[1]-n} more match${x[1]-n===1?'':'es'})`:'')});if(el.selectedOptions[0]?.disabled)el.value=id==='td'?'balanced':'random'}
+ const nx=UNL.find(q=>!u.includes(q[0])),el=$('#unl');if(el)el.textContent=`Decks unlocked: ${u.length} of ${UNL.length}.`+(nx?` Next: ${TDK[nx[0]].n} after ${nx[1]-n} more finished match${nx[1]-n===1?'':'es'}.`:' All unlocked.');if(typeof muMenu==='function')muMenu()}
 function mkDeck(td){const ks=[],tc=TDK[td||'balanced'].c;for(const k in BASE)if(k!=='ban')for(let i=0;i<BASE[k];i++)ks.push(k);const nb=ks.length;for(const k in tc)for(let i=0;i<tc[k];i++)ks.push(k);if(ks.length+BASE.ban!==48)throw new Error('deck size '+(ks.length+BASE.ban));
  const bs=shuffle([0,1,2,3]),out=[];for(let c=0;c<4;c++)out.push({k:'ban',c,s:bs[c]})/* the base deck's Bananas: one per colour, one per shape */;
  const sy=[];for(let c=0;c<4;c++)for(let s=0;s<4;s++)for(let i=0;i<3;i++)if(!out.some(b=>b.c===c&&b.s===s&&i===0))sy.push([c,s])/* 16 symbols x3, less the Bananas' */;shuffle(sy);
@@ -773,7 +780,7 @@ function endNotes(){const n=[],m=pts(0)-pts(1),w=m>0?0:m<0?1:null,st=S.st,nm=t=>
  if(E&&E.r>1.25)n.push(`${E.a>E.b?'You':'The CPU'} won the ${E.l} ${Math.max(E.a,E.b)}–${Math.min(E.a,E.b)}.`);
  if(S.qs?.length){let bq=-1,bv=-1e9;S.qs.forEach((q,i)=>{const p0=i?S.qs[i-1]:[0,0],v=(q[0]-p0[0])-(q[1]-p0[1]);if(v>bv){bv=v;bq=i}});if(bv>0)n.push(`Your best quarter: the ${QN[bq]}, ${bv>0?'+':''}${bv}.`)}
  n.splice(4);if(S.learn)n.push('That\'s the guided match done. Next: try a Normal CPU, pick a team deck, and place your own stars.');return n}
-function rEnd(){const o=$('#endov');if(S.phase!=='over'||S.endShut){o.hidden=true;return}if(!MP&&SV.ready&&!SV.offer&&!S.recd){S.recd=true;recResult()}o.hidden=false;const m=pts(0)-pts(1),st=S.st,sc=t=>`${S.score[t][0]}.${S.score[t][1]} <span>(${pts(t)})</span>`;
+function rEnd(){const o=$('#endov');if(S.phase!=='over'){endCounted=false;newUnl=[]}else if(!endCounted){endCounted=true;const bf=unlocked();if(!MP&&SV.ready&&!SV.offer&&!S.recd){S.recd=true;recResult()}countPlay(bf)}if(S.phase!=='over'||S.endShut){o.hidden=true;return}if(!MP&&SV.ready&&!SV.offer&&!S.recd){S.recd=true;recResult()}o.hidden=false;const m=pts(0)-pts(1),st=S.st,sc=t=>`${S.score[t][0]}.${S.score[t][1]} <span>(${pts(t)})</span>`;
  const acc=t=>{const g=st[t].g,b=st[t].b;return g+b?Math.round(100*g/(g+b))+'%':'–'};
  const rows=[['Disposals','d'],['Marks','m'],['Tackles','t'],['Inside 50s','i5'],['Intercepts','i'],['Shots at goal','sh']].map(([l,k])=>{const a=st[0][k]||0,b=st[1][k]||0,f=a+b?a/(a+b):.5;return`<div class="er"><b>${a}</b><span>${l}<i class="eb"><i style="width:${(f*100).toFixed(0)}%"></i></i></span><b>${b}</b></div>`}).join('')+`<div class="er"><b>${acc(0)}</b><span>Goal accuracy</span><b>${acc(1)}</b></div>`;
  const qs=(S.qs||[]).map((q,i)=>`<td>${q[2][0]}.${q[2][1]} <small>${q[0]}</small></td>`).join(''),qc=(S.qs||[]).map((q,i)=>`<td>${q[3][0]}.${q[3][1]} <small>${q[1]}</small></td>`).join('');
@@ -781,7 +788,7 @@ function rEnd(){const o=$('#endov');if(S.phase!=='over'||S.endShut){o.hidden=tru
  o.innerHTML=`<div class="endbox" role="dialog" aria-modal="true" aria-labelledby="endh"><p class="ek">Full time · ${TDK[S.td[0]].n} v ${TDK[S.td[1]].n}</p><h2 id="endh">${m>0?'You win by '+m:m<0?'CPU wins by '+(-m):'A draw'}</h2>
  <div class="esc"><div class="t0"><em>You</em>${sc(0)}</div><div class="t1"><em>CPU</em>${sc(1)}</div></div>
  ${qs?`<table class="eq"><thead><tr><th></th>${(S.qs||[]).map((q,i)=>`<th>Q${i+1}</th>`).join('')}</tr></thead><tbody><tr><th>You</th>${qs}</tr><tr><th>CPU</th>${qc}</tr></tbody></table>`:''}
- <div class="ewm">${worm(500,130,true)}</div><div class="es">${rows}</div>${notes.length?`<ul class="en">${notes.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<div id="erec">${recLine()}</div>
+ <div class="ewm">${worm(500,130,true)}</div><div class="es">${rows}</div>${notes.length?`<ul class="en">${notes.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<div id="erec">${recLine()}${newUnl.length?`<p class="erec unl"><b>New deck unlocked: ${newUnl.map(k=>TDK[k].n).join(', ')}.</b> Pick it from the menu, for you or the CPU.</p>`:''}</div>
  <div class="btns"><button class="btn hot" data-end="again">Rematch<small>Same settings</small></button><button class="btn" data-end="menu">Change settings</button><button class="btn ghost" data-end="close">See the board</button><button class="btn ghost" data-end="log">Copy match log</button></div></div>`;
  o.querySelector('[data-end="again"]').focus({preventScroll:true})}
 /* ---- animations ---- */
@@ -1205,7 +1212,7 @@ function svQueue(){if(MP||!SV.ready||SV.offer||!S)return;
  if(S.phase==='place'&&!S.stars.some(x=>x.t===0))return/* nothing worth keeping yet */;
  clearTimeout(svT);svT=setTimeout(()=>{const o={...S,sel:null,full:(S.full||[]).slice(-700),log:(S.log||[]).slice(0,60)},j=JSON.stringify(o);if(j===SV.last)return;SV.last=j;svWrite('save',{v:1,t:Date.now(),s:j})},1200)}
 function recKey(){return`${S.td[0]}|${S.diff||'normal'}`}
-function recResult(){if(S.learn)return;const m=pts(0)-pts(1),k=recKey(),r=SV.rec[k]||{w:0,l:0,d:0,pf:0,pa:0};r[m>0?'w':m<0?'l':'d']++;r.pf+=pts(0);r.pa+=pts(1);r.last=m>0?'W':m<0?'L':'D';SV.rec[k]=r;svWrite('record',{v:1,r:SV.rec})}
+function recResult(){if(S.learn)return;const m=pts(0)-pts(1),k=recKey(),r=SV.rec[k]||{w:0,l:0,d:0,pf:0,pa:0};r[m>0?'w':m<0?'l':'d']++;r.pf+=pts(0);r.pa+=pts(1);r.last=m>0?'W':m<0?'L':'D';SV.rec[k]=r;svWrite('record',{v:1,r:SV.rec,p:SV.pl})}
 const wld=r=>`${r.w}–${r.l}${r.d?'–'+r.d:''}`,recTot=()=>Object.values(SV.rec).reduce((a,r)=>({w:a.w+r.w,l:a.l+r.l,d:a.d+r.d}),{w:0,l:0,d:0});
 const DFN={easy:'Easy',normal:'Normal',hard:'Hard'};
 function recLine(){if(S.learn||!Object.keys(SV.rec).length)return'';const r=SV.rec[recKey()],t=recTot();return`<p class="erec">Your record with ${TDK[S.td[0]].n} on ${DFN[S.diff||'normal']}: <b>${r?wld(r):'0–0'}</b> · All matches: <b>${wld(t)}</b></p>`}
@@ -1217,11 +1224,11 @@ function resumeHTML(){const o=SV.offer,d=o.d,p=t=>`${d.score[t][0]}.${d.score[t]
 function resumeMatch(){const d=SV.offer?.d;SV.offer=null;SV.ready=true;if(!d)return render();clearTimeout(timer);S=d;S.sel=null;S.endShut=false;$('#ql').value=String(S.ql);$('#diff').value=S.diff||'normal';if(S.cpuPlay)S.cpuPlay.card=relink(S.hands[1],S.cpuPlay.card);dockKey='';SV.last='';log('Match resumed.',null);render();next()}
 async function svInit(){const ls=lsGet('kc_save'),lr=lsGet('kc_record');let sv=ls,rc=lr;
  try{const use=window.claude?.use;if(use){const [db,user]=await Promise.all([use('db'),use('user')]);const uid=db&&user?await user.id():null;if(db&&uid){SV.db=db;SV.uid=uid;const c=db.collection('data/users/'+uid),to=new Promise(r=>setTimeout(()=>r(null),10000)),got=await Promise.race([Promise.all([c.doc('save').get(),c.doc('record').get()]),to]);if(got){const[a,b]=got;if(a.exists)sv=a.data();else if(ls)sv=ls;if(b.exists)rc=b.data()}}}}catch(_){}
- if(rc?.r)SV.rec={...rc.r};
+ if(rc?.r)SV.rec={...rc.r};if(rc?.p)SV.pl=rc.p;deckMenu();
  let d=null;try{if(sv?.s)d=JSON.parse(sv.s)}catch(_){}
  const fresh=S.phase==='place'&&!S.stars.some(x=>x.t===0);
  if(d&&d.score&&d.decks&&d.phase!=='over'&&fresh){SV.offer={d,t:sv.t||Date.now()};render()}else SV.ready=true}
-$('#td').addEventListener('change',muMenu);$('#tdc').addEventListener('change',muMenu);muMenu();
+$('#td').addEventListener('change',muMenu);$('#tdc').addEventListener('change',muMenu);deckMenu();
 $('#recbtn').addEventListener('click',()=>{$('header').classList.remove('open');showRec()});
 $('#recov').addEventListener('click',e=>{const o=$('#recov');if(e.target===o||e.target.closest('[data-rc="close"]'))o.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#recov').hidden){$('#recov').hidden=true;e.stopImmediatePropagation()}});
