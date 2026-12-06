@@ -192,7 +192,7 @@ summary{cursor:pointer;font:600 18px Oswald,sans-serif;min-height:44px;display:f
  .menub{display:inline-flex;min-height:40px;padding:6px 12px;flex:none}
  header .ctl{display:none}
  header.open{flex-wrap:wrap}header.open .ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;width:100%;align-items:center;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
- header.open .ctl select{width:100%}header.open #newbtn{grid-column:1/-1;align-items:center}
+ header.open .ctl select{width:100%}header.open .ctl>.btn,header.open .ctl>.anim{grid-column:1/-1}
  .sb{position:sticky;top:0;z-index:6;padding:4px;gap:4px;margin:0 -8px 6px;border-radius:0 0 12px 12px;border-top:0}
  .nm{font-size:15px}.mtr{margin-top:2px;gap:3px;font-size:10px}.pp,.mo{padding:2px 5px}
  .sc{font-size:22px}.clk{font-size:12px}.clk b{font-size:22px}
@@ -342,16 +342,74 @@ body.fit .card.pr{min-height:196px}body.fit .card.pr .ptx{-webkit-line-clamp:4;f
 @media (max-height:560px) and (min-width:701px){
  body.fit .card,body.fit .card.pr{min-height:118px}body.fit .card .bd{-webkit-line-clamp:3}body.fit .tmb{display:none}body.fit .card.pr .ptx{-webkit-line-clamp:2}body.fit .card.pr .part{min-height:30px}body.fit .card.pr .part>svg:not(.mm){width:26px;height:26px}
 }
+
+/* TITLE SCREEN: a night game under lights; the oval with a hand fanned over it */
+.hlogo{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.title{position:fixed;inset:0;z-index:20;overflow:auto;background:radial-gradient(60% 45% at 8% -8%,#fff4c933,transparent 70%),radial-gradient(60% 45% at 92% -8%,#fff4c933,transparent 70%),linear-gradient(#0d2417,#06100b 70%)}
+.title[hidden]{display:none}
+body.titled{overflow:hidden}
+.tin{max-width:1240px;margin:0 auto;min-height:100%;padding:clamp(20px,4vw,56px) max(16px,4vw);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+.tname{font:700 clamp(56px,8vw,104px)/.95 Oswald,sans-serif;letter-spacing:-.02em;margin:0;color:#fff;text-transform:uppercase}
+.tsub{font-size:18px;color:var(--mute);margin:12px 0 22px;max-width:30em}
+.tcont{display:grid;gap:8px;margin-bottom:12px}.tcont:empty{display:none}
+.tcont .btn{width:100%;border-color:var(--gold)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:96px;padding:14px 16px;border-radius:14px;border:1px solid #ffffff2a;background:#15291e;color:var(--ink);cursor:pointer;transition:transform .12s,background .12s}
+.mode:hover{background:#1c3628;transform:translateY(-2px)}
+.mode b{font:600 24px/1.05 Oswald,sans-serif}
+.mode span{font-size:14px;color:var(--mute);line-height:1.35}
+.mode.pri{background:var(--gold);color:#16200f;border-color:var(--gold)}
+.mode.pri span{color:#3d3a12}
+.mode.pri:hover{background:#ffdd66}
+.fsub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.fsub[hidden]{display:none}.fsub .btn{width:100%}
+.tprog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:18px 0 10px;background:#ffffff1f;border-radius:12px;overflow:hidden}
+.tprog div{background:#0c1d14;padding:10px 12px}
+.tprog b{display:block;font:600 22px/1.1 Oswald,sans-serif;color:#fff}
+.tprog span{display:block;font-size:13px;color:var(--mute);line-height:1.3}
+.tlinks{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+.tlinks button,.tlinks a{background:none;border:0;padding:6px 0;color:var(--gold);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tlinks #achn{color:var(--mute);font-weight:500}
+.tpic{position:relative;aspect-ratio:16/11;width:100%}
+.tpic>svg{position:absolute;inset:0;width:100%;height:100%}
+.fan{position:absolute;left:50%;bottom:6%;width:0;height:0;transform:scale(var(--fs,1.05));transform-origin:0 100%}
+#title .fan .card .hd{padding:5px 8px}#title .fan .card .hd b{font-size:15px}#title .fan .card .hd small{font-size:10px}#title .fan .card .sy{display:grid;padding:6px 0 2px}#title .fan .card .sy svg{width:50px;height:50px}#title .fan .card .bd{display:block;font-size:11px;line-height:1.25;padding:2px 8px 6px;margin:0;overflow:hidden;-webkit-line-clamp:none;flex:1}#title .fan .card .ul{font-size:9px}#title .fan .card .cs,#title .fan .card .chb,#title .fan .card .rbt{display:none}
+#title .fan .card{position:absolute;bottom:0;left:0;width:132px;height:200px;min-height:0;flex:none;opacity:1;transform-origin:50% 130%;box-shadow:0 14px 30px #0008;pointer-events:none}
+@media(max-width:1100px){.fan{--fs:.85}}
+@media(max-width:860px){.fan{--fs:.8}.tin{grid-template-columns:1fr;align-items:start}.tpic{order:-1;max-width:520px;width:100%;margin:0 auto -6px;aspect-ratio:16/10}.tl{order:0}.tname{font-size:clamp(48px,13vw,72px)}}
+@media(max-width:600px){.tsub{font-size:16px;margin:8px 0 14px}.mode{min-height:84px;padding:12px}.mode b{font-size:20px}.mode span{font-size:13px}.tprog{grid-template-columns:repeat(2,minmax(0,1fr))}.fan{--fs:.6;bottom:4%}}
+@media(prefers-reduced-motion:reduce){.mode{transition:none}.mode:hover{transform:none}}
+/* QUICK MATCH SHEET */
+.qmbox{width:min(820px,100%)}
+.dtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 14px}
+.dt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid #ffffff22;background:#13251b;color:var(--ink);cursor:pointer;box-shadow:inset 0 3px 0 var(--tc,#888)}
+.dt b{font:600 18px/1.1 Oswald,sans-serif}
+.dt span{font-size:13px;color:var(--mute);line-height:1.3}
+.dt i{font-style:normal;font-size:12px;color:var(--gold);margin-top:2px}
+.dt[aria-pressed=true]{background:#21402f;border-color:var(--gold);outline:2px solid var(--gold);outline-offset:-1px}
+.dt:disabled{opacity:.45;cursor:default}
+.segrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0}
+.segrow>span{min-width:6em;color:var(--mute);font-size:15px}
+.seg{display:inline-flex;border:1px solid #ffffff2a;border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:0 14px;border:0;border-left:1px solid #ffffff1a;background:#13251b;font-weight:600}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--gold);color:#16200f}
+.qmmore{margin:-2px 0 10px;font-size:13px;color:var(--mute)}.qmmu{font-size:14px;color:var(--mute);margin:0 0 6px}
 </style>
 </head>
 <body class="fit">
 <div class="wrap">
 <header>
-  <h1>Flip Footy<small>AFL card game prototype. You kick to the right. <a href="cards.html">Card list</a></small></h1>
+  <h1><button type="button" class="hlogo" id="titlebtn" title="Main menu">Flip Footy</button></h1>
   <span class="hbtns"><button class="btn infob" id="infobtn" aria-expanded="false" aria-controls="info">Stats &amp; log</button><button class="btn menub" id="menubtn" aria-expanded="false" aria-controls="ctl">Menu</button></span>
   <div class="ctl" id="ctl">
+    <button class="btn hot" id="resbtn">Resume match</button>
+    <button class="btn" id="newbtn">Restart match<small>Same decks and settings</small></button>
+    <button class="btn" id="logbtn">Match log<small>Copy it to share</small></button>
+    <label class="mute anim"><input type="checkbox" id="anim" checked> Animations</label>
+    <button class="btn" id="quitbtn">Main menu<small>Your match stays open</small></button>
+    <div id="cfg" hidden>
     <label for="ql" class="mute">Quarters</label>
-    <select id="ql"><option value="240">4 min</option><option value="480">8 min</option><option value="960" selected>16 min</option><option value="1200">20 min</option></select>
+    <select id="ql"><option value="240" selected>4 min</option><option value="480">8 min</option><option value="960">16 min</option><option value="1200">20 min</option></select>
     <label for="diff" class="mute">CPU</label>
     <select id="diff"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select>
     <label for="td" class="mute">Your deck</label>
@@ -359,17 +417,39 @@ body.fit .card.pr{min-height:196px}body.fit .card.pr .ptx{-webkit-line-clamp:4;f
     <label for="tdc" class="mute">CPU deck</label>
     <select id="tdc"><option value="core" title="Plain cards only. The starter deck.">Core</option><option value="balanced" title="A bit of everything. The standard game.">Balanced</option><option value="rungun" title="Carries and handballs">Run &amp; Gun</option><option value="kicking" title="Go long and mark">Long Kicking</option><option value="pressure" title="Win it back with tackles and bumps">Pressure</option><option value="lockdown" title="Own the air in defence">Lockdown</option><option value="opp" title="Feed off the loose ball">Opportunist</option><option value="random" selected>Random</option></select>
     <p class="mute muline" id="muline"></p><p class="mute muline" id="unl"></p>
-    <label class="mute anim"><input type="checkbox" id="anim" checked> Animations</label>
-    <button class="btn" id="achbtn">Achievements<small id="achn"></small></button>
-    <button class="btn" id="recbtn">Your record<small>Wins by deck</small></button>
-    <button class="btn" id="logbtn">Match log<small>Copy for Claude</small></button>
-    <button class="btn" id="newbtn">New match</button>
-    <button class="btn hot" id="tourbtn">Tournament<small>Roguelite: 8 teams, finals</small></button>
-    <button class="btn" id="pnpbtn">Pass and play<small>Two players, one device</small></button>
-    <button class="btn" id="onlbtn">Play a friend online<small>Share a code</small></button>
-    <button class="btn hot" id="learnbtn">Learn to play<small>Guided first match</small></button>
+    </div>
   </div>
 </header>
+<div id="title" class="title" hidden>
+  <div class="tin">
+    <div class="tl">
+      <h2 class="tname">Flip Footy</h2>
+      <p class="tsub">An AFL card game. Win the ball, kick to a mark and goal by matching colours and shapes.</p>
+      <div class="tcont" id="tcont"></div>
+      <div class="modes">
+        <button class="mode" id="qmbtn"><b>Quick match</b><span>Pick your decks and play the CPU</span></button>
+        <button class="mode" id="tourbtn"><b>Tournament</b><span id="tourln">Eight teams, seven rounds, then finals</span></button>
+        <button class="mode" id="friendbtn" aria-expanded="false" aria-controls="fsub"><b>Play a friend</b><span>Pass and play, or online with a code</span></button>
+        <button class="mode" id="learnbtn"><b>Learn to play</b><span>A guided 4-minute match</span></button>
+      </div>
+      <div class="fsub" id="fsub" hidden><button class="btn" id="pnpbtn">Pass and play<small>Two players, one device</small></button><button class="btn" id="onlbtn">Online<small>Share a code with a friend</small></button></div>
+      <div class="tprog" id="tprog"></div>
+      <div class="tlinks"><button type="button" id="achbtn">Achievements <span id="achn"></span></button><button type="button" id="recbtn">Your record</button><a id="cardslink" href="https://claude.ai/artifact/DeiLXyrdc7Tnn152pMYoB8" target="_blank" rel="noopener">The cards</a></div>
+    </div>
+    <div class="tpic" aria-hidden="true">
+      <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="ttg" cx="50%" cy="35%" r="65%"><stop offset="0" stop-color="#3fa45a"/><stop offset="1" stop-color="#17572b"/></radialGradient><clipPath id="tov"><ellipse cx="320" cy="210" rx="300" ry="170"/></clipPath></defs>
+        <ellipse cx="320" cy="222" rx="306" ry="176" fill="#00000055"/>
+        <ellipse cx="320" cy="210" rx="300" ry="170" fill="url(#ttg)"/>
+        <g clip-path="url(#tov)" fill="#ffffff0d" id="tstripes"></g>
+        <g fill="none" stroke="#ffffffc0" stroke-width="3"><ellipse cx="320" cy="210" rx="300" ry="170"/><rect x="285" y="175" width="70" height="70"/><circle cx="320" cy="210" r="34"/><g clip-path="url(#tov)"><circle cx="20" cy="210" r="200"/><circle cx="620" cy="210" r="200"/></g></g>
+        <g stroke="#fff" stroke-linecap="round" stroke-width="5"><line x1="20" y1="196" x2="2" y2="196"/><line x1="20" y1="224" x2="2" y2="224"/><line x1="620" y1="196" x2="638" y2="196"/><line x1="620" y1="224" x2="638" y2="224"/></g>
+        <g transform="translate(470 150) rotate(-24)"><ellipse rx="22" ry="14" fill="#b23a1e" stroke="#4d1408" stroke-width="2.5"/><path d="M-9 0h18M-6-3v6M-1-3v6M4-3v6" stroke="#fff" stroke-width="2"/></g>
+      </svg>
+      <div class="fan" id="tfan"></div>
+    </div>
+  </div>
+</div>
+<div class="endov" id="qmov" hidden style="z-index:25"></div>
 
 <main class="game">
 <div class="stk"><div class="sb" id="sb"></div>
@@ -558,7 +638,7 @@ let endCounted=false,newUnl=[];
 let newSu=false;
 function countPlay(before){const su=setupsOn();SV.pl=Math.max((SV.pl||0)+1,recTot().w+recTot().l+recTot().d);newUnl=unlocked().filter(k=>!before.includes(k));newSu=!su&&setupsOn();if(newUnl.includes('balanced')){const e=$('#td');if(e&&e.value==='core')e.value='balanced'}recSave();deckMenu()}
 function deckMenu(){const u=unlocked(),n=played();for(const id of['td','tdc']){const el=$('#'+id);if(!el)continue;[...el.options].forEach(o=>{const x=UNL.find(q=>q[0]===o.value);if(!x)return;const lk=!u.includes(o.value);o.disabled=lk;o.textContent=TDK[o.value].n+(lk?` (locked: ${x[1]-n} more match${x[1]-n===1?'':'es'})`:'')});if(el.dataset.want&&u.includes(el.dataset.want)){el.value=el.dataset.want;delete el.dataset.want}if(el.selectedOptions[0]?.disabled){el.dataset.want=el.value;el.value=id==='td'?defTD():'random'}}/* a pick still locked while your record loads comes back once it's open */
- const nx=UNL.find(q=>!u.includes(q[0])),el=$('#unl');if(el)el.textContent=`Decks unlocked: ${u.length} of ${UNL.length}.`+(nx?` Next: ${TDK[nx[0]].n} after ${nx[1]-n} more finished match${nx[1]-n===1?'':'es'}.`:' All unlocked.')+(setupsOn()?'':` Defensive setups open after ${SETUP_AT-n} more.`);if(typeof muMenu==='function')muMenu();const an=$('#achn');if(an)an.textContent=`${ACH.filter(a=>(SV.ach||{})[a[0]]).length} of ${ACH.length}`}
+ const nx=UNL.find(q=>!u.includes(q[0])),el=$('#unl');if(el)el.textContent=`Decks unlocked: ${u.length} of ${UNL.length}.`+(nx?` Next: ${TDK[nx[0]].n} after ${nx[1]-n} more finished match${nx[1]-n===1?'':'es'}.`:' All unlocked.')+(setupsOn()?'':` Defensive setups open after ${SETUP_AT-n} more.`);if(typeof muMenu==='function')muMenu();const an=$('#achn');if(an)an.textContent=`${ACH.filter(a=>(SV.ach||{})[a[0]]).length} of ${ACH.length}`;if(titleOn)titleRender()}
 function mkDeck(td){const ks=[],tc=TDK[td||'balanced'].c;for(const k in BASE)if(k!=='ban')for(let i=0;i<BASE[k];i++)ks.push(k);const nb=ks.length;for(const k in tc)for(let i=0;i<tc[k];i++)ks.push(k);if(ks.length+BASE.ban+Object.values(TW).filter(x=>x.tm===(td||'balanced')).reduce((a,x)=>a+(x.q||1)-1,0)!==48)throw new Error('deck size '+(ks.length+BASE.ban));
  const bs=shuffle([0,1,2,3]),out=[];for(let c=0;c<4;c++)out.push({k:'ban',c,s:bs[c]})/* the base deck's Bananas: one per colour, one per shape */;
  const sy=[];for(let c=0;c<4;c++)for(let s=0;s<4;s++)for(let i=0;i<3;i++)if(!out.some(b=>b.c===c&&b.s===s&&i===0))sy.push([c,s])/* 16 symbols x3, less the Bananas' */;shuffle(sy);
@@ -591,7 +671,7 @@ let EXID=0;function ex(e){e.id=++EXID;S.ex.push(e)}
 const cname=c=>c==='R'?'Reload':c.tw?TW[c.tw].n:K[c.k].n;
 
 const DIFF=t=>window.__DF?.[t]??(t===1?S.diff||'normal':'normal');
-function newGame(ql,learn){clearTimeout(timer);if(MP&&MP.mode==='guest')return S;if(learn)mpEnd(1);const TD0=learn?['core','core']:TOURM?TOURM.td:MP?.td||window.__TDK||[pickTD($('#td')?.value),pickTD($('#tdc')?.value)];S={ql,q:1,clock:ql,score:[[0,0],[0,0]],ball:{c:2,r:1},centre:true,poss:null,lastPoss:null,set:false,mom:0,phase:'place',hands:[[],[]],td:TD0,decks:[mkDeck(TD0[0]),mkDeck(TD0[1])],disc:[[],[]],stars:[],log:[],sel:null,cpuPlay:null,mk:null,gb:null,exPoss:null,ex:[],st:[blank(),blank()],useHit:false,rb:0,zt:Array(18).fill(0),brk:null,fp:[0,0],setup:setupsOn()&&!learn?['man','man']:null,thr:false,hints:!(window.innerWidth<600),diff:learn?'easy':$('#diff')?.value||'normal',learn:!!learn,seen:[],tend:[{},{}],dt:[{},{}],prole:'gk'};
+function newGame(ql,learn){clearTimeout(timer);if(typeof hideTitle==='function'&&!titleQuiet){hideTitle();bootMatch=false;if(SV.offer){SV.offer=null;SV.ready=true}}if(MP&&MP.mode==='guest')return S;if(learn)mpEnd(1);const TD0=learn?['core','core']:TOURM?TOURM.td:MP?.td||window.__TDK||[pickTD($('#td')?.value),pickTD($('#tdc')?.value)];S={ql,q:1,clock:ql,score:[[0,0],[0,0]],ball:{c:2,r:1},centre:true,poss:null,lastPoss:null,set:false,mom:0,phase:'place',hands:[[],[]],td:TD0,decks:[mkDeck(TD0[0]),mkDeck(TD0[1])],disc:[[],[]],stars:[],log:[],sel:null,cpuPlay:null,mk:null,gb:null,exPoss:null,ex:[],st:[blank(),blank()],useHit:false,rb:0,zt:Array(18).fill(0),brk:null,fp:[0,0],setup:setupsOn()&&!learn?['man','man']:null,thr:false,hints:!(window.innerWidth<600),diff:learn?'easy':$('#diff')?.value||'normal',learn:!!learn,seen:[],tend:[{},{}],dt:[{},{}],prole:'gk'};
  if(TOURM){S.decks=TOURM.decks.map(d=>shuffle(d.map(c=>({...c}))));S.diff=TOURM.diff;S.tour=TOURM.tour;S.perk=TOURM.perk||null;S.pers=[null,TOURM.ps||null];if(S.setup&&TOURM.ps&&PERS[TOURM.ps].su)S.setup[1]=PERS[TOURM.ps].su}drawTo(0,HMAX);drawTo(1,HMAX);log(`Team decks: you ${TDK[TD0[0]].n}, CPU ${TDK[TD0[1]].n}.`,null);if(MP)mpInit();else{log('Teams named. Place your stars, CPU first.',null);cpuPlace()}
  if(learn){S.ql=ql=240;S.clock=240;S.hints=false;for(let i=0;i<5;i++){cpuPlace(0);cpuPlace(1)}log('Guided match: your stars are placed for you.',null);centre()}return S}
 
@@ -804,7 +884,7 @@ function rEnd(){const o=$('#endov');if(S.phase!=='over'){endCounted=false;newUnl
  <div class="esc"><div class="t0"><em>You</em>${sc(0)}</div><div class="t1"><em>CPU</em>${sc(1)}</div></div>
  ${qs?`<table class="eq"><thead><tr><th></th>${(S.qs||[]).map((q,i)=>`<th>Q${i+1}</th>`).join('')}</tr></thead><tbody><tr><th>You</th>${qs}</tr><tr><th>CPU</th>${qc}</tr></tbody></table>`:''}
  <div class="ewm">${worm(500,130,true)}</div><div class="es">${rows}</div>${notes.length?`<ul class="en">${notes.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<div id="erec">${recLine()}${newAch.length?`<p class="erec unl"><b>Achievement${newAch.length>1?'s':''}: ${newAch.map(k=>ACH.find(a=>a[0]===k)[1]).join(', ')}.</b></p>`:''}${newUnl.length?`<p class="erec unl"><b>New deck unlocked: ${newUnl.map(k=>TDK[k].n).join(', ')}.</b> Pick it from the menu for your team or your opponents.</p>`:''}${newSu?`<p class="erec unl"><b>Defensive setups unlocked.</b> At each break, pick Press, Zone or Man on man for your defence.</p>`:''}</div>
- <div class="btns">${S.tour?`<button class="btn hot" data-end="tour">Continue tournament</button>`:`<button class="btn hot" data-end="again">Rematch<small>Same settings</small></button>`}<button class="btn" data-end="menu">Change settings</button><button class="btn ghost" data-end="close">See the board</button><button class="btn ghost" data-end="log">Copy match log</button></div></div>`;
+ <div class="btns">${S.tour?`<button class="btn hot" data-end="tour">Continue tournament</button>`:`<button class="btn hot" data-end="again">Rematch<small>Same settings</small></button>`}${S.tour||MP?'':'<button class="btn" data-end="menu">Change decks</button>'}<button class="btn" data-end="title">Main menu</button><button class="btn ghost" data-end="close">See the board</button><button class="btn ghost" data-end="log">Copy match log</button></div></div>`;
  o.querySelector('[data-end="again"],[data-end="tour"]').focus({preventScroll:true})}
 /* ---- animations ---- */
 let FXQ=[],fxT=null,fxSeen=0,lastBall=null,lastPts=null,dealt=new WeakSet();
@@ -1065,7 +1145,7 @@ function rStats(){const L=[['Goals','g'],['Behinds','b'],['Shots at goal','sh'],
 function rLog(){$('#log').innerHTML=S.log.map(l=>`<li><span class="lt">Q${l.q} ${l.tm}</span><span>${l.t==null?'':`<span class="chip c${l.t}">${T[l.t].s}</span> `}${l.x}</span></li>`).join('')}
 function rScore(){const hb=t=>S.poss===t&&S.phase!=='over',tm=t=>`<div class="tm t${t}${hb(t)?' has':''}"><span class="nm">${S.tour?esc(t?S.tour.on:S.tour.yn):T[t].n}<i>${hb(t)?'has the ball':'&nbsp;'}</i><span class="mtr"><span class="pp" title="Forward pressure: kicks inside 50 fill the pips (Long Bomb and Torpedo fill both). Full: +1 in contests in your forward half until the ball goes back into your defensive half."><b class="${(S.fp?.[t]||0)>=1?'on':''}"></b><b class="${(S.fp?.[t]||0)>=2?'on':''}"></b><em>${(S.fp?.[t]||0)>=2?'Pressure +1':'Pressure'}</em></span><span class="mo${S.mom&&S.poss===t?' on':''}" title="Momentum: +1 in your next mark contest or ground ball. From Run &amp; Bounce, Give &amp; Go, breaking a Tackle, a palm-down ruck win or playing on. Lost when possession changes.">Momentum${S.mom&&S.poss===t?' +1':''}</span></span></span><span class="sc">${S.score[t][0]}.${S.score[t][1]} <span>(${pts(t)})</span></span></div>`;
  $('#sb').innerHTML=tm(0)+`<div class="clk">${S.phase==='over'?'Full time':'Q'+S.q}<b>${clockStr()}</b></div>`+tm(1)}
-function render(){if(MP&&MP.busy)return;document.body.classList.toggle('nohand',S.phase==='brk'||S.phase==='over');rScore();rField();rPrompt();rHand();rEx();rStats();rWorm();rLog();rEnd();fxScan();dockScroll();svQueue();mpPost()}
+function render(){if(titleOn&&MP&&MP.live&&MP.mode==='guest')hideTitle();if(MP&&MP.busy)return;document.body.classList.toggle('nohand',S.phase==='brk'||S.phase==='over');rScore();rField();rPrompt();rHand();rEx();rStats();rWorm();rLog();rEnd();fxScan();dockScroll();svQueue();mpPost()}
 /* phone: when the choice changes, bring the prompt up under the pinned board */
 let dockKey='';function dockScroll(){if(!document.body.classList.contains('dock')||document.body.classList.contains('fit'))return;const k=[S.phase,S.poss,S.sel?.i,S.sel?.step,S.q].join('|');if(k===dockKey)return;dockKey=k;const pr=$('#prompt'),st=document.querySelector('.stk'),y=pr.getBoundingClientRect().top+scrollY-st.offsetHeight-6;if(Math.abs(scrollY-y)>8&&S.phase!=='over')scrollTo({top:Math.max(0,y),behavior:document.body.classList.contains('noanim')?'auto':'smooth'})}
 
@@ -1202,7 +1282,7 @@ $('#prompt').addEventListener('click',e=>{const el=e.target.closest('[data-act]'
  else if(a==='summary'){S.endShut=false;render()}
  else if(a==='coach'){if(S.cl&&!S.seen.includes(S.cl))S.seen.push(S.cl);S.cl=null;render()}
  else if(a==='learn'){startLearn()}});
-$('#endov').addEventListener('click',e=>{const b=e.target.closest('[data-end]');if(!b)return;const a=b.dataset.end;if(a==='log'){showLog();return}if(a==='tour'){S.endShut=true;render();tourScreen();return}if(a==='again'){newGame(+$('#ql').value);render();next()}else if(a==='close'){S.endShut=true;render()}else if(a==='menu'){S.endShut=true;render();$('header').classList.add('open');$('#menubtn').setAttribute('aria-expanded','true');scrollTo({top:0,behavior:'smooth'})}});
+$('#endov').addEventListener('click',e=>{const b=e.target.closest('[data-end]');if(!b)return;const a=b.dataset.end;if(a==='log'){showLog();return}if(a==='tour'){S.endShut=true;render();tourScreen();return}if(a==='again'){newGame(+$('#ql').value);render();next()}else if(a==='close'){S.endShut=true;render()}else if(a==='menu'){S.endShut=true;render();showQM()}else if(a==='title'){S.endShut=true;render();showTitle()}});
 {const mq=matchMedia('(max-width:700px)'),hw=document.querySelector('.handwrap'),pad=()=>{document.body.style.paddingBottom=mq.matches&&!document.body.classList.contains('fit')?hw.offsetHeight+8+'px':''},set=()=>{document.body.classList.toggle('dock',mq.matches);pad()};mq.addEventListener?.('change',set);new ResizeObserver(pad).observe(hw);set()}
 document.querySelector('.cvt').addEventListener('click',e=>{const b=e.target.closest('[data-cv]');if(b)setCV(b.dataset.cv)});
 {const ib=$('#infobtn'),tog=on=>{document.body.classList.toggle('info',on);ib.setAttribute('aria-expanded',on)};ib.addEventListener('click',()=>{$('header').classList.remove('open');tog(!document.body.classList.contains('info'))});$('#infoclose').addEventListener('click',()=>tog(false));addEventListener('keydown',e=>{if(e.key==='Escape')tog(false)})}
@@ -1364,17 +1444,54 @@ async function svInit(){const ls=lsGet('kc_save'),lr=lsGet('kc_record');let sv=l
  try{if(SV.db&&SV.uid){const td=await SV.db.collection('data/users/'+SV.uid).doc('tour').get();if(td.exists&&td.data()?.s)TOUR=JSON.parse(td.data().s)}}catch(_){}if(rc?.r)SV.rec={...rc.r};if(rc?.p)SV.pl=rc.p;if(rc?.a)SV.ach={...rc.a};if(rc?.m)SV.meta={...rc.m};SV.ex=rc?.v>=2?(rc.x||0):rc&&(rc.p||Object.keys(rc.r||{}).length)?1:0/* saved before Core existed: keep the decks you had */;if(SV.ex&&rc?.v<2)recSave();deckMenu();
  let d=null;try{if(sv?.s)d=JSON.parse(sv.s)}catch(_){}
  const fresh=S.phase==='place'&&!S.stars.some(x=>x.t===0);
- if(fresh&&!MP&&!TOURM&&!S.learn&&(S.td[0]!==pickTD($('#td').value)||!S.setup!==!setupsOn())){newGame(S.ql);render()}/* your record has loaded: rebuild the opening match with the decks and setups you have */
- if(d&&d.score&&d.decks&&d.phase!=='over'&&fresh){SV.offer={d,t:sv.t||Date.now()};render()}else SV.ready=true}
+ if(fresh&&!MP&&!TOURM&&!S.learn&&(S.td[0]!==pickTD($('#td').value)||!S.setup!==!setupsOn())){titleQuiet=titleOn;newGame(S.ql);titleQuiet=false;render()}/* your record has loaded: rebuild the opening match with the decks and setups you have */
+ if(d&&d.score&&d.decks&&d.phase!=='over'&&fresh){SV.offer={d,t:sv.t||Date.now()};render()}else SV.ready=true;if(titleOn)titleRender()}
 $('#td').addEventListener('change',muMenu);$('#tdc').addEventListener('change',muMenu);deckMenu();
 $('#achbtn').addEventListener('click',()=>{$('header').classList.remove('open');showAch()});
 $('#recbtn').addEventListener('click',()=>{$('header').classList.remove('open');showRec()});
 $('#recov').addEventListener('click',e=>{const o=$('#recov');if(e.target===o||e.target.closest('[data-rc="close"]'))o.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#recov').hidden){$('#recov').hidden=true;e.stopImmediatePropagation()}});
 
+
+/* TITLE SCREEN AND QUICK MATCH */
+const TDS={core:'Plain cards only',balanced:'A bit of everything',rungun:'Carries and handballs',kicking:'Go long and mark',pressure:'Tackles and bumps',lockdown:'Own the air in defence',opp:'Feed off the loose ball'};
+var titleOn=false,titleQuiet=false,bootMatch=false;
+const closeMenu=()=>{$('header').classList.remove('open');$('#menubtn').setAttribute('aria-expanded','false')};
+const inMatch=()=>!!S&&S.phase!=='over'&&!bootMatch;
+function titleRender(){if(!$('#title'))return;const m=META(),u=unlocked(),n=played(),nx=UNL.find(q=>!u.includes(q[0])),t=recTot(),na=ACH.filter(a=>(SV.ach||{})[a[0]]).length,newbie=!(SV.ach||{}).learn&&n<2;
+ const c=[];if(SV.offer){const d=SV.offer.d;c.push(`<button class="btn hot" data-ti="resume">Continue your match<small>${TDK[d.td[0]]?.n||''} v ${TDK[d.td[1]]?.n||''}, ${d.phase==='brk'?QN[d.q-1]+' break':'Q'+d.q}: ${d.score[0][0]*6+d.score[0][1]} to ${d.score[1][0]*6+d.score[1][1]}</small></button>`)}
+ else if(inMatch()&&titleOn&&!bootMatch)c.push(`<button class="btn hot" data-ti="back">Back to your match<small>${S.tour?esc(S.tour.lab)+' · ':''}Q${S.q}: ${pts(0)} to ${pts(1)}</small></button>`);
+ if(TOUR&&TOUR.stage!=='done'&&!(S?.tour&&inMatch())){const nt=tNext();c.push(`<button class="btn" data-ti="tour">Continue your tournament<small>${esc(TOUR.teams[0].n)} · ${nt?nt.lab:''}${TOUR.lv?' · level '+TOUR.lv:''}</small></button>`)}
+ $('#tcont').innerHTML=c.join('');
+ $('#tourln').textContent=TOUR&&TOUR.stage!=='done'?'Run in progress: pick up where you left off':m.f?`Level ${m.lv} open · ${m.f} flag${m.f===1?'':'s'} won`:m.r?`${m.r} run${m.r===1?'':'s'} finished · win a flag for level 1`:'Eight teams, seven rounds, then finals';
+ $('#learnbtn').classList.toggle('pri',newbie);$('#qmbtn').classList.toggle('pri',!newbie);
+ $('#tprog').innerHTML=`<div><b>${u.length} of ${UNL.length}</b><span>${nx?`decks · next: ${TDK[nx[0]].n} in ${nx[1]-n} match${nx[1]-n===1?'':'es'}`:'decks · all unlocked'}</span></div><div><b>${na} of ${ACH.length}</b><span>achievements</span></div><div><b>${t.w}–${t.l}${t.d?'–'+t.d:''}</b><span>your record v the CPU</span></div><div><b>${m.f?'Level '+m.lv:m.r?m.r+' run'+(m.r===1?'':'s'):'No runs'}</b><span>${m.f?m.f+' flag'+(m.f===1?'':'s'):'tournament'}</span></div>`;
+ if(!$('#tfan').childElementCount){const cs=[{k:'bomb',c:0,s:2},{k:'scream',c:1,s:0,w:'s'},{k:'tackle',c:2,s:3},{k:'punt',c:1,s:1}];{const cv=CV;CV='live';$('#tfan').innerHTML=cs.map((c,i)=>cardHTML(c,i,'ok','')).join('');CV=cv}[...$('#tfan').children].forEach((el,i)=>{el.style.transform=`translateX(-50%) rotate(${(i-1.5)*11}deg) translateY(${Math.abs(i-1.5)*10}px)`;el.removeAttribute('data-i');el.tabIndex=-1});
+  let st='';for(let i=0;i<10;i++)if(i%2)st+=`<rect x="${20+i*60}" y="0" width="60" height="400"/>`;$('#tstripes').innerHTML=st}}
+function showTitle(quiet){closeMenu();document.body.classList.remove('info');if(quiet)bootMatch=true;titleOn=true;titleRender();$('#title').hidden=false;document.body.classList.add('titled');$('#title').scrollTop=0;setTimeout(()=>$('#title .tcont .btn, #title .mode.pri')?.focus({preventScroll:true}),30)}
+function hideTitle(){if(!titleOn)return;titleOn=false;$('#title').hidden=true;$('#fsub').hidden=true;$('#friendbtn').setAttribute('aria-expanded','false');document.body.classList.remove('titled')}
+/* quick match: deck tiles and settings write into the hidden selects the rest of the game reads */
+function qmPrefs(save){try{if(save)localStorage.setItem('kc_qm',JSON.stringify({td:$('#td').value,tdc:$('#tdc').value,diff:$('#diff').value,ql:$('#ql').value}));else{const q=JSON.parse(localStorage.getItem('kc_qm')||'null');if(q)for(const k of['td','tdc','diff','ql'])if(q[k]&&[...$('#'+k).options].some(o=>o.value===q[k]&&!o.disabled))$('#'+k).value=q[k]}}catch(_){}}
+function qmRender(){const o=$('#qmov'),u=unlocked(),n=played(),ys=$('#td').value,os=$('#tdc').value,keys=Object.keys(TDK);
+ const tile=(k,sel,side)=>{const lk=k!=='random'&&!u.includes(k),x=UNL.find(q=>q[0]===k),mu=side==='tdc'&&k!=='random'&&ys!=='random'&&!lk?muPct(ys,k):null;return`<button class="dt" data-qd="${side}" data-v="${k}" aria-pressed="${sel===k}" ${lk?'disabled':''} style="--tc:${TDC[k]||'#888'}"><b>${k==='random'?'Random':TDK[k].n}</b><span>${k==='random'?'Any unlocked deck':TDS[k]}</span>${lk?`<i>Locked · ${x[1]-n} more match${x[1]-n===1?'':'es'}</i>`:mu!=null?`<i>You win ${mu}% in tests</i>`:k!=='random'&&twn(k)?`<i>${esc(twn(k))}</i>`:''}</button>`};
+ const seg=(id,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-qs="${id}" data-v="${v}" aria-pressed="${$('#'+id).value===v}">${l}</button>`).join('')}</div>`;
+ const nx=UNL.find(q=>!u.includes(q[0])),vis=keys.filter(k=>u.includes(k)||(nx&&k===nx[0])),hid=keys.length-vis.length,more=hid?`<p class="qmmore">${hid} more deck${hid===1?'':'s'} unlock as you play.</p>`:'';
+ o.innerHTML=`<div class="endbox qmbox" role="dialog" aria-modal="true" aria-labelledby="qmh"><h2 class="th2" id="qmh">Quick match</h2><h3 class="th">Your deck</h3><div class="dtiles">${vis.map(k=>tile(k,ys,'td')).join('')}</div>${more}<h3 class="th">Opponent</h3><div class="dtiles">${vis.concat(u.length>1?['random']:[]).map(k=>tile(k,os,'tdc')).join('')}</div><p class="qmmu">${ys!=='random'&&os!=='random'?esc(muText(ys,os))+' in CPU-v-CPU tests.':'Matchup odds show when both decks are picked.'}${setupsOn()?'':` Defensive setups open after ${SETUP_AT-n} more match${SETUP_AT-n===1?'':'es'}.`}</p><div class="segrow"><span>CPU</span>${seg('diff',[['easy','Easy'],['normal','Normal'],['hard','Hard']])}</div><div class="segrow"><span>Quarters</span>${seg('ql',[['240','4 min'],['480','8 min'],['960','16 min'],['1200','20 min']])}</div><div class="btns"><button class="btn hot" data-qm="go">Start match</button><button class="btn ghost" data-qm="close">Back</button></div></div>`;o.hidden=false}
+function showQM(){closeMenu();qmRender();setTimeout(()=>$('#qmov [data-qm="go"]')?.focus({preventScroll:true}),30)}
+$('#qmov').addEventListener('click',e=>{const o=$('#qmov'),d=e.target.closest('[data-qd]'),g=e.target.closest('[data-qs]'),b=e.target.closest('[data-qm]');
+ if(d&&!d.disabled){$('#'+d.dataset.qd).value=d.dataset.v;muMenu();qmPrefs(true);qmRender();return}
+ if(g){$('#'+g.dataset.qs).value=g.dataset.v;qmPrefs(true);qmRender();return}
+ if(e.target===o||b?.dataset.qm==='close'){o.hidden=true;return}
+ if(b?.dataset.qm==='go'){o.hidden=true;mpEnd();newGame(+$('#ql').value);render();next()}});
+$('#title').addEventListener('click',e=>{const b=e.target.closest('[data-ti]');if(!b)return;const a=b.dataset.ti;if(a==='resume'){hideTitle();resumeMatch()}else if(a==='back')hideTitle();else if(a==='tour')tourScreen()});
+$('#qmbtn').addEventListener('click',showQM);
+$('#friendbtn').addEventListener('click',()=>{const f=$('#fsub'),o=f.hidden;f.hidden=!o;$('#friendbtn').setAttribute('aria-expanded',String(o))});
+$('#titlebtn').addEventListener('click',()=>showTitle());$('#quitbtn').addEventListener('click',()=>showTitle());$('#resbtn').addEventListener('click',closeMenu);
+if(/github\.io$/.test(location.hostname))$('#cardslink').href='cards.html';
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#qmov').hidden){$('#qmov').hidden=true;e.stopImmediatePropagation()}});
 window.claude?.hot?.snapshot?.(()=>S);
 const relink=(h,c)=>c&&c!=='R'?h.find(x=>x.k===c.k&&x.c===c.c&&x.s===c.s&&x.tw===c.tw)||c:c;
-const start=d=>{if(d&&d.score&&d.decks&&d.mk!==undefined){S=d;$('#ql').value=String(S.ql);$('#diff').value=S.diff||'normal';S.sel=null;if(S.cpuPlay)S.cpuPlay.card=relink(S.hands[1],S.cpuPlay.card)}else newGame(960);render();next()};
+const start=d=>{if(d&&d.score&&d.decks&&d.mk!==undefined){S=d;$('#ql').value=String(S.ql);$('#diff').value=S.diff||'normal';S.sel=null;if(S.cpuPlay)S.cpuPlay.card=relink(S.hands[1],S.cpuPlay.card)}else{qmPrefs();deckMenu();titleQuiet=true;newGame(+$('#ql').value);titleQuiet=false;showTitle(true)}render();next()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 svInit();
 window.__kc={get S(){return S},setPers(k){S.pers=[null,k]},aiPlay,flipEx,markGo,groundGo,ruck,cpuDefend,cpuAttack,cpuMarkPick,cpuGroundPick,after,shotSpec,mkRank,doAct,doAtk,mpWho,mirrorS,cix,mpPnp,mpHost,mpJoin,mpEnd,get MP(){return MP}};
