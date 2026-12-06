@@ -162,6 +162,7 @@ summary{cursor:pointer;font:600 18px Oswald,sans-serif;min-height:44px;display:f
 /* END OF MATCH */
 .endov{position:fixed;inset:0;z-index:20;background:#040a07cc;backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;overflow:auto}
 .endov[hidden]{display:none}
+.tps{margin:-4px 0 10px;font-size:14px;color:var(--mute)}.tps b{color:var(--ink)}
 .bg.risk{background:#e8363f;color:#fff}
 #achtoast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;display:grid;gap:8px;pointer-events:none;width:min(360px,92vw)}
 .acht{background:linear-gradient(135deg,#1d2b22,#13201a);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;box-shadow:0 12px 40px #000a;display:grid;gap:1px;animation:achin .35s ease-out;transition:opacity .5s,transform .5s}.acht small{color:var(--gold);font-size:12px;font-weight:700}.acht b{font-size:17px}.acht span{font-size:13px;color:var(--mute)}.acht.out{opacity:0;transform:translateY(-10px)}
@@ -580,7 +581,7 @@ const cname=c=>c==='R'?'Reload':c.tw?TW[c.tw].n:K[c.k].n;
 
 const DIFF=t=>window.__DF?.[t]??(t===1?S.diff||'normal':'normal');
 function newGame(ql,learn){clearTimeout(timer);if(MP&&MP.mode==='guest')return S;if(learn)mpEnd(1);const TD0=learn?['balanced','balanced']:TOURM?TOURM.td:MP?.td||window.__TDK||[pickTD($('#td')?.value),pickTD($('#tdc')?.value)];S={ql,q:1,clock:ql,score:[[0,0],[0,0]],ball:{c:2,r:1},centre:true,poss:null,lastPoss:null,set:false,mom:0,phase:'place',hands:[[],[]],td:TD0,decks:[mkDeck(TD0[0]),mkDeck(TD0[1])],disc:[[],[]],stars:[],log:[],sel:null,cpuPlay:null,mk:null,gb:null,exPoss:null,ex:[],st:[blank(),blank()],useHit:false,rb:0,zt:Array(18).fill(0),brk:null,fp:[0,0],setup:['man','man'],thr:false,hints:!(window.innerWidth<600),diff:learn?'easy':$('#diff')?.value||'normal',learn:!!learn,seen:[],tend:[{},{}],dt:[{},{}],prole:'gk'};
- if(TOURM){S.decks=TOURM.decks.map(d=>shuffle(d.map(c=>({...c}))));S.diff=TOURM.diff;S.tour=TOURM.tour}drawTo(0,HMAX);drawTo(1,HMAX);log(`Team decks: you ${TDK[TD0[0]].n}, CPU ${TDK[TD0[1]].n}.`,null);if(MP)mpInit();else{log('Teams named. Place your stars, CPU first.',null);cpuPlace()}
+ if(TOURM){S.decks=TOURM.decks.map(d=>shuffle(d.map(c=>({...c}))));S.diff=TOURM.diff;S.tour=TOURM.tour;S.pers=[null,TOURM.ps||null];if(TOURM.ps&&PERS[TOURM.ps].su)S.setup[1]=PERS[TOURM.ps].su}drawTo(0,HMAX);drawTo(1,HMAX);log(`Team decks: you ${TDK[TD0[0]].n}, CPU ${TDK[TD0[1]].n}.`,null);if(MP)mpInit();else{log('Teams named. Place your stars, CPU first.',null);cpuPlace()}
  if(learn){S.ql=ql=240;S.clock=240;S.hints=false;for(let i=0;i<5;i++){cpuPlace(0);cpuPlace(1)}log('Guided match: your stars are placed for you.',null);centre()}return S}
 
 /* rules */
@@ -848,19 +849,29 @@ function aiMoveStars(t){const n=moves(t),used=new Set();for(let i=0;i<n;i++){let
  for(const s0 of S.stars.filter(s=>s.t===t&&!used.has(s))){const cur=roleVal(s0.k,t,s0);for(let c=0;c<6;c++)for(let r=0;r<3;r++){const z={c,r};if(!canGo(t,s0.k,z))continue;const g=roleVal(s0.k,t,z)-cur;if(g>bg){bg=g;bm={s:s0,z}}}}
  if(!bm)return;const{s:st,z:best}=bm;log(`${T[t].n} move${T[t].v} ${t?'its':'your'} ${ROLES[st.k]?.n||"star"} from ${zname(st)} to ${zname(best)}${ownAt(1-t,best)?', on a '+T[1-t].s+' '+(ROLES[ownAt(1-t,best).k]?.n||"star"):''}.`,t);st.c=best.c;st.r=best.r;used.add(st)}}
 function cpuMove(){if(S.brk.cMoved)return;aiMoveStars(1);S.brk.cMoved=true;S.setup[1]=cpuSetup(1)}
-function cpuSetup(t){const o=1-t,st=S.st[o];if(comeback(t))return'press';if(st.m>st.t*2+3)return'zone';return['press','zone','man'][rand(3)]}
+function cpuSetup(t){const o=1-t,st=S.st[o];if(comeback(t))return'press';{const ps=persOf(t);if(ps?.su&&Math.random()<.75)return ps.su}if(st.m>st.t*2+3)return'zone';return['press','zone','man'][rand(3)]}
 /* side-generic AI: t is the side it plays for; it only uses what that side can see */
 /* how useful a card is to hold with the ball here: used to decide whether a poor hand is worth throwing away while it's safe (after a mark) */
 function cardQ(c,t,b){const f=fw(t,b.c);if(c.w)return 1.2;if(c.k==='ban')return f>=3?1:.35;if(KICKS.includes(c.k))return .9+(f>=3?.3:0);const ty=K[c.k].t;return ty==='atk'?.7:ty==='def'?.35:.3}
 let QREF=null;const avgQ=(t,b)=>{QREF=QREF||mkDeck();return QREF.reduce((x,c)=>x+cardQ(c,t,b),0)/QREF.length};
 /* Hard plays aggressively: pushes forward, shoots readily, plays on, reloads less, and commits its defensive cards */
-const HAG=t=>window.__HA?!!window.__HA[t]:DIFF(t)==='hard';
+/* CPU PERSONALITIES (tournament teams): nudges on top of the normal AI. a: attack biases by play kind, d: defence card weights, su: favourite setup, agg: aggressive or not, nz: extra randomness */
+const PERS={
+ air:{n:'Air raid',d0:'Goes long and marks: kicks over carries, sits back in a zone.',a:{kick:.6,punt:.6,bomb:.8,swit:.7,torp:.8,run:-.3,burst:-.3,hb:-.3,gng:-.3,c2c:-.2,side:-.2},su:'zone'},
+ run:{n:'Run and carry',d0:'Takes the game on by hand and foot: carries and handballs, rarely reloads.',a:{run:.6,burst:.6,c2c:.6,gng:.5,side:.45,darg:.45,hb:.35,quick:.35,reload:-.4,bomb:-.3,swit:-.3,punt:-.2},su:'man'},
+ shoot:{n:'Shoot on sight',d0:'Has a go from anywhere and plays aggressively.',a:{shot:1.4},agg:true},
+ patient:{n:'Possession game',d0:'Keeps the ball: reloads for a better hand and waits for a clean shot.',a:{reload:.8,shot:-.6,hb:.2,quick:.2},agg:false},
+ press:{n:'Tackle pressure',d0:'Hunts the ball carrier: tackles, bumps and pressure, presses up.',d:{tackle:2.6,bump:2.4,press:2.2,smoth:.6,R:.6},su:'press'},
+ wall:{n:'Defensive wall',d0:'Protects the goal: smothers, spoils and stands the mark, plays man on man.',d:{smoth:2.4,stand:2.4,rush:2,tag:2,tackle:.5},su:'man',agg:false},
+ chaos:{n:'Wildcards',d0:'Unpredictable: throws the game plan out and plays on instinct.',nz:1.8,agg:true}};
+const persOf=t=>PERS[S?.pers?.[t]]||null;
+const HAG=t=>window.__HA?!!window.__HA[t]:persOf(t)?.agg??DIFF(t)==='hard';
 function aggV(t,a,b,mk){if(!HAG(t))return 0;if(a.kind==='reload')return-.25;if(a.kind==='capt')return 0;if(a.kind==='shot')return .35;let v=(a.to?fw(t,a.to.c)-fw(t,b.c):0)*.12;if(mk&&PLAYON.includes(a.kind))v+=.25;return v}
 function aiPlay(t){const b=S.ball,h=S.hands[t],mk=S.set;
  let best=null;const nz=DIFF(t)==='easy'?1.2:.35,dt=DIFF(t)==='hard'&&!mk?S.dt?.[1-t]:null,dn=dt?Math.max(10,dt.n||0):1,ds=k=>(dt?.[k]||0)/dn;
  const risk=dt?{reload:ds('tackle'),run:ds('tackle')+ds('bump'),burst:ds('tackle')+ds('bump'),c2c:ds('tackle')+ds('bump'),hb:ds('tackle')+ds('bump')+ds('press'),gng:ds('tackle')+ds('bump')+ds('press'),quick:ds('bump'),side:ds('bump'),darg:ds('tackle'),kick:ds('smoth')+ds('press')*.5,punt:ds('smoth')+ds('press')*.5,bomb:ds('smoth')+ds('press')*.5,swit:ds('smoth')+ds('press')*.5,torp:ds('smoth')+ds('press')*.5,shot:ds('smoth')+ds('press')*.5}:{}/* hard: reads what your defence keeps playing */;
  const ptk=DIFF(t)==='hard'?((S.pot?.[1-t]?.dt||0)+1)/((S.pot?.[1-t]?.dn||0)+5):.2/* chance they tackle after a mark */;
- const consider=(a,v)=>{v+=aggV(t,a,b,mk);if(mk&&PLAYON.includes(a.kind))v+=.15-(['hb','gng','run','burst','darg','c2c'].includes(a.kind)?ptk*(V(t,b)+.5):0)/* playing on: +1, but a Tackle wins a free kick */;v+=Math.random()*nz-(risk[a.kind]||0)*1.2*(a.kind==='reload'?.6:V(t,b)+.3);if(!best||v>best.v)best={a,v}};
+ const PS=persOf(t),consider=(a,v)=>{v+=aggV(t,a,b,mk)+(PS?.a?.[a.kind]||0)+(PS?.nz?Math.random()*PS.nz:0);if(mk&&PLAYON.includes(a.kind))v+=.15-(['hb','gng','run','burst','darg','c2c'].includes(a.kind)?ptk*(V(t,b)+.5):0)/* playing on: +1, but a Tackle wins a free kick */;v+=Math.random()*nz-(risk[a.kind]||0)*1.2*(a.kind==='reload'?.6:V(t,b)+.3);if(!best||v>best.v)best={a,v}};
  const RW=3,hq=h.reduce((x,c)=>x+cardQ(c,t,b),0),rlq=mk&&h.length?RW*Math.max(0,h.length*avgQ(t,b)-hq-.5)*(shotSpec(t,b,true,0)?.35:1):0/* after a mark a Reload is safe but plays on: worth it only for a poor hand, and rarely when a set shot is on */;
  const rl=h.length===0?99:(h.length>=HMAX?.05*V(t,b):V(t,b)*(h.length<=1?1.4:h.length<=2?1.1:h.length<=3?.7:.3))+rlq-(mk?.2:0)+(!mk&&Math.random()<.08?1:0);
  consider({kind:'reload'},rl+(tdOf(t)==='rungun'?.15:tdOf(t)==='kicking'?.15:tdOf(t)==='pressure'&&mk?.2:0)+(tdOf(t)==='balanced'&&!mk?(risk.reload||.15)*1.2*.6:0)/* Steady Reload: no Tackle risk */);
@@ -889,7 +900,7 @@ function cpuDefend(t=1){const o=1-t,h=S.hands[t],hn=S.hands[o].length,mk=S.set,b
  if(ty.rush&&!mk&&canShot&&fw(t,b.c)<=1)w.push(['rush',2]);
  {const ac=h.filter(c=>K[c.k].t==='atk'&&!isStr(c)&&!KICKS.includes(c.k));if(ac.length){ty.churn=ac[0];w.push(['churn',.5+ac.length*.35+(Object.keys(ty).length<=1?.6:0)])}}
  if(ty.tag)w.push(['tag',.4+(danger?.8:0)+(canShot?1.2:0)]);
- const df=DIFF(t);if(df==='easy')w.forEach(x=>x[1]=1)/* easy: guesses at random */;
+ const df=DIFF(t);if(df==='easy')w.forEach(x=>x[1]=1)/* easy: guesses at random */;{const ps=persOf(t);if(ps?.d)w.forEach(x=>{if(ps.d[x[0]])x[1]*=ps.d[x[0]]})}
  if(df!=='easy'&&!mk){const hd=df==='hard',td=S.tend?.[o]||{},n=Math.max(8,td.n||0),sh=ks=>ks.reduce((x,k)=>x+(td[k]||0),0)/n/* reads what you've been playing */;
   const fac={tackle:sh(['reload','run','burst','darg','c2c','hb','gng']),smoth:sh(['kick','punt','bomb','swit','torp','shot','hb','gng']),bump:sh(['run','hb','quick','burst','gng','side','c2c']),press:sh(['hb','gng','kick','punt','bomb','swit','torp','shot'])};
   w.forEach(x=>{if(fac[x[0]]!=null)x[1]*=hd?.6+2.2*fac[x[0]]:.8+1.2*fac[x[0]];if(x[0]==='R')x[1]*=hd?.7:.85})}/* Normal reads your habits lightly, Hard strongly */
@@ -1228,8 +1239,8 @@ const DFB={easy:44,normal:50,hard:56};
 function tourSave(){svWrite('tour',TOUR?{v:1,s:JSON.stringify(TOUR)}:null)}
 const tCard=()=>{const ks=[...new Set(Object.values(TDK).flatMap(d=>Object.keys(d.c)))];if(Math.random()<.22){const tws=Object.keys(TW).filter(k=>unlocked().includes(TW[k].tm));const tw=tws[rand(tws.length)];return{k:TW[tw].k,c:rand(4),s:rand(4),w:TW[tw].w,tw,tm:TW[tw].tm}}return{k:ks[rand(ks.length)],c:rand(4),s:rand(4)}};
 const tCnm=c=>c.tw?TW[c.tw].n:K[c.k].n;
-function tourNew(name,td,ql){const u=unlocked(),ds=shuffle(['easy','easy','normal','normal','normal','hard','hard']);
- const teams=[{n:name,td,deck:mkDeck(td),upg:0,you:1}].concat(shuffle(TNAMES.slice()).map((n,i)=>{const t=u[rand(u.length)];return{n,td:t,deck:mkDeck(t),upg:0,df:ds[i]}}));
+function tourNew(name,td,ql){const u=unlocked(),ds=shuffle(['easy','easy','normal','normal','normal','hard','hard']),PK=shuffle(Object.keys(PERS));
+ const teams=[{n:name,td,deck:mkDeck(td),upg:0,you:1}].concat(shuffle(TNAMES.slice()).map((n,i)=>{const t=u[rand(u.length)];return{n,td:t,deck:mkDeck(t),upg:0,df:ds[i],ps:PK[i]}}));
  const ids=[0,1,2,3,4,5,6,7],fix=[];for(let r=0;r<7;r++){const a=[ids[0],...ids.slice(1).map((_,i)=>ids[1+((i+r)%7)])],pr=[];for(let i=0;i<4;i++)pr.push(r%2?[a[7-i],a[i]]:[a[i],a[7-i]]);fix.push(pr)}/* circle method */
  TOUR={v:1,id:Date.now().toString(36),ql,teams,fix,rd:0,res:[],stage:'season',fin:{},pend:null,done:[]};tourSave();tourScreen()}
 function ladder(){const L=TOUR.teams.map((t,i)=>({i,p:0,w:0,l:0,d:0,pf:0,pa:0}));TOUR.res.forEach(r=>r.forEach(g=>{const A=L[g.a],B=L[g.b];A.p++;B.p++;A.pf+=g.pa;A.pa+=g.pb;B.pf+=g.pb;B.pa+=g.pa;if(g.pa>g.pb){A.w++;B.l++}else if(g.pb>g.pa){B.w++;A.l++}else{A.d++;B.d++}}));
@@ -1240,8 +1251,8 @@ function tSim(a,b){const r=i=>TOUR.teams[i].you?52+2.5*TOUR.teams[i].upg:DFB[tDi
 function tNext(){if(TOUR.stage==='season'){const p=TOUR.fix[TOUR.rd].find(x=>x.includes(0));return{key:'r'+TOUR.rd,opp:p[0]===0?p[1]:p[0],lab:`Round ${TOUR.rd+1} of 7`}}
  if(TOUR.stage==='semi'){const p=TOUR.fin.semi.find(x=>x.includes(0));return{key:'semi',opp:p[0]===0?p[1]:p[0],lab:'Semi final'}}
  if(TOUR.stage==='gf')return{key:'gf',opp:TOUR.fin.gf.find(x=>x!==0),lab:'Grand final'};return null}
-function tourPlay(){const nx=tNext();if(!nx)return;const o=TOUR.teams[nx.opp],y=TOUR.teams[0];TOURM={td:[y.td,o.td],diff:tDiff(nx.opp),decks:[y.deck,o.deck],tour:{id:TOUR.id,key:nx.key,opp:nx.opp,on:o.n,yn:y.n,lab:nx.lab}};
- $('#tourov').hidden=true;newGame(TOUR.ql);TOURM=null;log(`${nx.lab}: ${y.n} v ${o.n} (${TDK[o.td].n}, ${DFN[S.diff]}, ${o.upg} upgrade${o.upg===1?'':'s'}).`,null);render();next()}
+function tourPlay(){const nx=tNext();if(!nx)return;const o=TOUR.teams[nx.opp],y=TOUR.teams[0];TOURM={ps:o.ps,td:[y.td,o.td],diff:tDiff(nx.opp),decks:[y.deck,o.deck],tour:{id:TOUR.id,key:nx.key,opp:nx.opp,on:o.n,yn:y.n,lab:nx.lab}};
+ $('#tourov').hidden=true;newGame(TOUR.ql);TOURM=null;log(`${nx.lab}: ${y.n} v ${o.n} (${TDK[o.td].n}, ${DFN[S.diff]}, ${o.upg} upgrade${o.upg===1?'':'s'}${o.ps?', '+PERS[o.ps].n+': '+PERS[o.ps].d0.charAt(0).toLowerCase()+PERS[o.ps].d0.slice(1).replace(/\.$/,''):''}).`,null);render();next()}
 /* your match is over: record it, play the rest of the round, line up the upgrade */
 function tourResult(){const tr=S.tour;if(!TOUR||!tr||tr.id!==TOUR.id||TOUR.done.includes(tr.key))return;TOUR.done.push(tr.key);const me={a:0,b:tr.opp,ga:S.score[0][0],ba:S.score[0][1],gb:S.score[1][0],bb:S.score[1][1],pa:pts(0),pb:pts(1)};TOUR.last={me,others:[]};
  const rank=()=>ladder().map(x=>x.i),won=me.pa>me.pb||me.pa===me.pb&&rank().indexOf(0)<rank().indexOf(tr.opp);
@@ -1258,14 +1269,14 @@ function tOffers(){const d=TOUR.teams[0].deck,o=[{t:'add',c:tCard()},{t:'add',c:
 function tPick(i){const p=TOUR.pend&&TOUR.pend[i],d=TOUR.teams[0].deck;if(p){if(p.t==='add')d.push(p.c);else if(p.t==='holo'&&d[p.i]){d[p.i].w='c';award('holo')}else if(p.t==='cut'&&d.length>30)d.splice(p.i,1);TOUR.teams[0].upg++}TOUR.pend=null;tourSave();tourScreen()}
 const tGame=(g,bold)=>{const T_=TOUR.teams,n=i=>T_[i].you?`<b>${esc(T_[i].n)}</b>`:esc(T_[i].n);return`<li>${n(g.a)} ${g.ga}.${g.ba} (${g.pa}) v ${n(g.b)} ${g.gb}.${g.bb} (${g.pb})</li>`};
 function tDeckList(){const m={};TOUR.teams[0].deck.forEach(c=>{const k=tCnm(c)+(c.w&&!c.tw&&!['torp','tag','c2c','scream','capt'].includes(c.k)?' (holo)':'');m[k]=(m[k]||0)+1});return Object.keys(m).sort().map(k=>`${esc(k)}${m[k]>1?' ×'+m[k]:''}`).join(' · ')}
-function tourScreen(){const o=$('#tourov');if(!TOUR){tourSetup();return}const y=TOUR.teams[0];let h='';
+function tourScreen(){const o=$('#tourov');if(!TOUR){tourSetup();return}if(TOUR.teams.some(t=>!t.you&&!t.ps)){const pk=shuffle(Object.keys(PERS));TOUR.teams.filter(t=>!t.you).forEach((t,i)=>t.ps=t.ps||pk[i%pk.length]);tourSave()}const y=TOUR.teams[0];let h='';
  if(TOUR.last){const L=TOUR.last;h+=`<p class="ek">Last result</p><ul class="tres">${tGame(L.me)}${L.others.map(g=>tGame(g)).join('')}</ul>`}
  if(TOUR.pend){h+=`<h3 class="th">Pick an upgrade</h3><p class="mute">One card for your deck (${y.deck.length} cards). The other teams strengthen too.</p><div class="tup">${TOUR.pend.map((p,i)=>`<div class="tupo" data-up="${i}"><span class="tul">${p.t==='add'?'Sign':p.t==='holo'?'Holo upgrade: becomes a wild colour':'Cut from your deck'}</span>${printHTML(p.c,i,'ok','')}</div>`).join('')}</div><div class="btns"><button class="btn ghost" data-tu="skip">Skip</button></div>`;o.innerHTML=`<div class="endbox tourbox">${h}</div>`;o.hidden=false;return}
  const L=ladder(),nx=tNext(),top=TOUR.stage==='season'||!TOUR.final?L.map(x=>x.i):TOUR.final;
  h+=`<h2 class="th2">${TOUR.stage==='done'?(TOUR.champ?'Premiers!':'Tournament over'):nx.lab}</h2>`;
  if(TOUR.stage==='done')h+=`<p class="erec"><b>${esc(TOUR.out)}</b> ${y.upg} upgrades, ${y.deck.length}-card deck.</p>`;
- else{const op=TOUR.teams[nx.opp];h+=`<p class="erec">Next: <b>${esc(y.n)}</b> v <b>${esc(op.n)}</b> · ${TDK[op.td].n} deck · ${DFN[tDiff(nx.opp)]} · ${op.upg} upgrade${op.upg===1?'':'s'}</p>`}
- h+=`<table class="rect lad"><thead><tr><th></th><th>Team</th><th>W</th><th>L</th><th>D</th><th>Pts</th><th>%</th></tr></thead><tbody>${L.map((x,k)=>`<tr class="${TOUR.teams[x.i].you?'me':''}${k===3?' cut':''}"><td>${k+1}</td><td>${esc(TOUR.teams[x.i].n)} <small>${TDK[TOUR.teams[x.i].td].s||TDK[TOUR.teams[x.i].td].n}</small></td><td>${x.w}</td><td>${x.l}</td><td>${x.d}</td><td>${x.pts}</td><td>${x.p?x.pc.toFixed(0):'–'}</td></tr>`).join('')}</tbody></table><p class="mute" style="font-size:13px;margin:6px 0">Top 4 make the finals: 1st v 4th and 2nd v 3rd, winners meet in the grand final. A drawn final goes to the higher-ranked team.</p>`;
+ else{const op=TOUR.teams[nx.opp];h+=`<p class="erec">Next: <b>${esc(y.n)}</b> v <b>${esc(op.n)}</b> · ${TDK[op.td].n} deck · ${DFN[tDiff(nx.opp)]} · ${op.upg} upgrade${op.upg===1?'':'s'}</p>${op.ps?`<p class="tps"><b>${PERS[op.ps].n}:</b> ${PERS[op.ps].d0}</p>`:''}`}
+ h+=`<table class="rect lad"><thead><tr><th></th><th>Team</th><th>W</th><th>L</th><th>D</th><th>Pts</th><th>%</th></tr></thead><tbody>${L.map((x,k)=>`<tr class="${TOUR.teams[x.i].you?'me':''}${k===3?' cut':''}"><td>${k+1}</td><td>${esc(TOUR.teams[x.i].n)} <small>${TDK[TOUR.teams[x.i].td].s||TDK[TOUR.teams[x.i].td].n}${TOUR.teams[x.i].ps?' · '+PERS[TOUR.teams[x.i].ps].n:''}</small></td><td>${x.w}</td><td>${x.l}</td><td>${x.d}</td><td>${x.pts}</td><td>${x.p?x.pc.toFixed(0):'–'}</td></tr>`).join('')}</tbody></table><p class="mute" style="font-size:13px;margin:6px 0">Top 4 make the finals: 1st v 4th and 2nd v 3rd, winners meet in the grand final. A drawn final goes to the higher-ranked team.</p>`;
  h+=`<details class="tdd"><summary>Your deck: ${y.deck.length} cards, ${y.upg} upgrade${y.upg===1?'':'s'}</summary><p class="mute" style="font-size:14px">${tDeckList()}</p></details>`;
  h+=`<div class="btns">${TOUR.stage==='done'?`<button class="btn hot" data-tu="new">New tournament</button>`:`<button class="btn hot" data-tu="play">Play ${nx.lab.toLowerCase().replace(/ of 7/,'')}</button>`}<button class="btn ghost" data-tu="close">Close</button>${TOUR.stage!=='done'?'<button class="btn ghost" data-tu="quit">Abandon</button>':''}</div>`;
  o.innerHTML=`<div class="endbox tourbox">${h}</div>`;o.hidden=false}
@@ -1327,7 +1338,7 @@ const relink=(h,c)=>c&&c!=='R'?h.find(x=>x.k===c.k&&x.c===c.c&&x.s===c.s&&x.tw==
 const start=d=>{if(d&&d.score&&d.decks&&d.mk!==undefined){S=d;$('#ql').value=String(S.ql);$('#diff').value=S.diff||'normal';S.sel=null;if(S.cpuPlay)S.cpuPlay.card=relink(S.hands[1],S.cpuPlay.card)}else newGame(960);render();next()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 svInit();
-window.__kc={get S(){return S},aiPlay,flipEx,markGo,groundGo,ruck,cpuDefend,cpuAttack,cpuMarkPick,cpuGroundPick,after,shotSpec,mkRank,doAct,doAtk,mpWho,mirrorS,cix,mpPnp,mpHost,mpJoin,mpEnd,get MP(){return MP}};
+window.__kc={get S(){return S},setPers(k){S.pers=[null,k]},aiPlay,flipEx,markGo,groundGo,ruck,cpuDefend,cpuAttack,cpuMarkPick,cpuGroundPick,after,shotSpec,mkRank,doAct,doAtk,mpWho,mirrorS,cix,mpPnp,mpHost,mpJoin,mpEnd,get MP(){return MP}};
 }
 </script>
 </body>
