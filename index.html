@@ -162,6 +162,7 @@ summary{cursor:pointer;font:600 18px Oswald,sans-serif;min-height:44px;display:f
 /* END OF MATCH */
 .endov{position:fixed;inset:0;z-index:20;background:#040a07cc;backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;overflow:auto}
 .endov[hidden]{display:none}
+.bg.risk{background:#e8363f;color:#fff}
 #achtoast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;display:grid;gap:8px;pointer-events:none;width:min(360px,92vw)}
 .acht{background:linear-gradient(135deg,#1d2b22,#13201a);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;box-shadow:0 12px 40px #000a;display:grid;gap:1px;animation:achin .35s ease-out;transition:opacity .5s,transform .5s}.acht small{color:var(--gold);font-size:12px;font-weight:700}.acht b{font-size:17px}.acht span{font-size:13px;color:var(--mute)}.acht.out{opacity:0;transform:translateY(-10px)}
 @keyframes achin{from{opacity:0;transform:translateY(-12px)}}
@@ -941,7 +942,7 @@ function rHand(){const h=S.hands[0],P=S.phase,sel=S.sel,mine=P==='play'&&S.poss=
  out+=cardHTML('R',-1,rc,rbd);
  h.forEach((c,i)=>{let cls='',badge='';
   if(mine){if(!sel||sel.step==='action')cls=sel&&c===sel.card?'sel':'ok';else if(c===sel.card)cls='sel';if(!sel&&KICKS.includes(c.k)&&shotSpec(0,S.ball,S.set,0,c.k))badge=`<span class="bg w">Can shoot</span>`}
-  else if(P==='def'){if(FLIPDEF.includes(c.k)){cls='ok';badge=`<span class="bg w">${c.k==='rush'?(fw(0,S.ball.c)<=1?(S.set?'Can\'t rush a set shot':DHINT.rush):'Only in your defensive 50'):S.set&&c.k==='tackle'?'After a mark: free kick if they play on, 50 m if they kick':S.set&&c.k==='bump'?'After a mark: only if they play on':S.set&&c.k!=='stand'?'No effect after a mark':!S.set&&c.k==='stand'?'Only after a mark':DHINT[c.k]}</span>`}else if(K[c.k].t==='atk'){cls='ok';badge=`<span class="bg l0">Discard, draw 1</span>`}}
+  else if(P==='def'){if(FLIPDEF.includes(c.k)){cls='ok';badge=`<span class="bg ${S.set&&c.k==='tackle'?'risk':'w'}">${c.k==='rush'?(fw(0,S.ball.c)<=1?(S.set?'Can\'t rush a set shot':DHINT.rush):'Only in your defensive 50'):S.set&&c.k==='tackle'?(fw(1,S.ball.c)===5&&S.ball.r===1?'Risky: 50 m = certain goal':'Risky: 50 m if they kick'):S.set&&c.k==='bump'?'After a mark: only if they play on':S.set&&c.k!=='stand'?'No effect after a mark':!S.set&&c.k==='stand'?'Only after a mark':DHINT[c.k]}</span>`}else if(K[c.k].t==='atk'){cls='ok';badge=`<span class="bg l0">Discard, draw 1</span>`}}
   else if(P==='mark'){cls='ok';badge=rb(mkRank(0,c),c,S.mk.k)+(c.k==='scream'?'<span class="bg sp">Takes it outright</span>':c.k==='rush'&&S.mk.t===1&&fw(0,S.mk.to.c)<=1?'<span class="bg sp">Rush: 1 point</span>':c.k==='icm'&&S.mk.t===1&&fw(0,S.mk.to.c)<=1?'<span class="bg sp">Wins it</span>':c.k==='spoil'&&S.mk.t===1?'<span class="bg sp">Spoil</span>':c.k==='shep'&&S.mk.t===0?'<span class="bg sp">Beats Spoil</span>':'')}
   else if(P==='ground'){cls='ok';badge=rb(gbRank(0,c),c,S.gb.k)}
   else if(P==='ruck'){if(c.k==='hit')cls='ok'+(S.useHit?' sel':'')}
