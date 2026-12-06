@@ -361,7 +361,7 @@ body.fit .card.pr{min-height:196px}body.fit .card.pr .ptx{-webkit-line-clamp:4;f
 <div class="pitch">
   <div class="fx" id="fx" aria-hidden="true"></div>
   <div class="dir"><span>CPU kicks this way <b>&larr;</b></span><span><b>&rarr;</b> You kick this way</span></div>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="wildc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8363f"/><stop offset=".35" stop-color="#ffcc1f"/><stop offset=".65" stop-color="#2f7bff"/><stop offset="1" stop-color="#f4f4f0"/></linearGradient></defs></svg>
+  <svg id="gdefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="wildc" x1="0" y1="0" x2=".55" y2=".55" spreadMethod="reflect"><stop offset="0" stop-color="#ff5fa2"/><stop offset=".2" stop-color="#ffd84a"/><stop offset=".4" stop-color="#6dffb0"/><stop offset=".6" stop-color="#4cc3ff"/><stop offset=".8" stop-color="#a77bff"/><stop offset="1" stop-color="#ff7ae0"/><animateTransform attributeName="gradientTransform" type="translate" values="0 0;.55 .55;0 0" dur="6s" repeatCount="indefinite"/></linearGradient><linearGradient id="wildsh" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".47" stop-color="#fff" stop-opacity=".75"/><stop offset=".53" stop-color="#fff" stop-opacity=".75"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="-1 -1;-1 -1;1 1" keyTimes="0;.55;1" dur="4.5s" repeatCount="indefinite"/></linearGradient></defs></svg>
   <svg id="field" viewBox="0 0 1240 600" role="img" aria-label="The oval, split into 6 by 3 zones">
     <defs>
       <clipPath id="ov"><ellipse cx="620" cy="300" rx="590" ry="286"/></clipPath>
@@ -536,7 +536,7 @@ function mkDeck(td){const ks=[],tc=TDK[td||'balanced'].c;for(const k in BASE)if(
  out.push({k:'torp',c:0,s:sh[0],w:'c'},{k:'torp',c:0,s:sh[1],w:'c'},{k:'tag',c:0,s:sh[2],w:'c'},{k:'tag',c:0,s:sh[3],w:'c'},{k:'c2c',c:co[0],s:0,w:'s'},{k:'c2c',c:co[1],s:0,w:'s'},{k:'scream',c:co[2],s:0,w:'s'},{k:'scream',c:co[3],s:0,w:'s'},{k:'capt',c:0,s:0,w:'cs'});
  for(const tw in TW)if(TW[tw].tm===(td||'balanced'))out.push({k:TW[tw].k,c:rand(4),s:rand(4),w:TW[tw].w,tw,tm:td||'balanced'})/* the team's 3 wilds */;return shuffle(out)}
 function sym(c,sz){const wc=/c/.test(c.w||''),ws=/s/.test(c.w||''),f=wc?'url(#wildc)':COLS[c.c][1];let s;if(ws)s='<path d="M12 1.8L14.6 8.6L21.8 9L16.2 13.6L18.1 20.8L12 16.8L5.9 20.8L7.8 13.6L2.2 9L9.4 8.6Z"/>';else switch(c.s){case 0:s='<circle cx="12" cy="12" r="9"/>';break;case 1:s='<rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/>';break;case 2:s='<path d="M12 2.5L21.5 20.5H2.5Z"/>';break;default:s='<path d="M12 1.5L22 12L12 22.5L2 12Z"/>'}
- return`<svg class="sym" width="${sz}" height="${sz}" viewBox="0 0 24 24" role="img" aria-label="${symName(c)}"><g fill="${f}" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round">${s}</g></svg>`}
+ return`<svg class="sym" width="${sz}" height="${sz}" viewBox="0 0 24 24" role="img" aria-label="${symName(c)}"><g fill="${f}" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round">${s}</g>${wc?`<g fill="url(#wildsh)" class="holo">${s}</g>`:''}</svg>`}
 const RSYM=sz=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 3v6h-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const symName=c=>c.w==='cs'?'full wild':(/c/.test(c.w||'')?'any colour':COLS[c.c][0])+' '+(/s/.test(c.w||'')?'any shape':SHP[c.s]);
 const blank=()=>({rb:0,g:0,b:0,d:0,m:0,i:0,t:0,f:0,sm:0,h:0,i5:0});
@@ -973,7 +973,7 @@ const LESSONS=[
  {id:'def',w:()=>S.phase==='def',h:'Defend',t:'The CPU has played face down. Guess what it\'s doing: Tackle beats Reload and carries, Smother beats kicks and handballs, Bump beats carries. Only attack cards? Discard one to draw a fresh card. Reload here is a feint: you keep your cards.'},
  {id:'mc',w:()=>S.phase==='mark',h:'Mark contest',t:'Play the card that best matches the kicked card. Exact match ranks 4, partial 3, no match 2, Reload 1; the badge on each card shows its rank. The kicker wins ties, so a defender must beat them to intercept.'},
  {id:'gb',w:()=>S.phase==='ground',h:'Ground ball',t:'The ball\'s loose. It works like a mark contest: highest rank against the last card wins, and a tie is a ball-up.'},
- {id:'wild',w:()=>idle()&&S.hands[0].some(c=>c.w),h:'Wild cards',t:'A card with a rainbow fill or a star symbol is wild: it matches any colour, any shape, or both. Play it for its effect, or keep it as a sure match in a contest.'},
+ {id:'wild',w:()=>idle()&&S.hands[0].some(c=>c.w),h:'Wild cards',t:'A card with a shimmering holographic fill or a star symbol is wild: it matches any colour, any shape, or both. Play it for its effect, or keep it as a sure match in a contest.'},
  {id:'rl',w:()=>idle()&&S.hands[0].length<=2,h:'Running low',t:'Reload throws away your hand and draws 5. Normally a Tackle catches a Reload for a free kick, unless you\'ve just marked; your Balanced deck\'s Steady Reload can\'t be tackled at all.'},
  {id:'goal',w:()=>S.score[0][0]+S.score[1][0]>0&&!['over','brk'].includes(S.phase),h:'Scoring',t:'A goal is 6 points, a behind 1. Scores read goals.behinds (total). After a goal, it\'s back to a centre bounce.'},
  {id:'brk',w:()=>S.phase==='brk',h:'Quarter break',t:'Everyone\'s cards are shuffled back and you draw a fresh 5. You can move one star: tap it, then a new zone. Then start the next quarter.'}];
@@ -1190,7 +1190,8 @@ $('#mpov').addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if
  else if(a==='pnpgo'){const n1=v('mpn1')||'Player 1',n2=v('mpn2')||'Player 2';keep(n1);mpPnp(n1,n2===n1?n2+' 2':n2)}
  else if(a==='host'){const n=v('mpn1')||'Host';keep(n);mpHost(n)}
  else if(a==='join'){const n=v('mpn1')||'Guest',c=v('mpcode');if(c.length<4){$('#mpcode').focus();return}keep(n);mpJoin(c,n)}});
-$('#anim').addEventListener('change',e=>document.body.classList.toggle('noanim',!e.target.checked));
+$('#anim').addEventListener('change',e=>{document.body.classList.toggle('noanim',!e.target.checked);holoAnim()});
+function holoAnim(){const g=document.getElementById('gdefs');if(!g||!g.pauseAnimations)return;if(document.body.classList.contains('noanim')||matchMedia('(prefers-reduced-motion: reduce)').matches)g.pauseAnimations();else g.unpauseAnimations()}holoAnim();
 $('#menubtn').addEventListener('click',()=>{const o=$('header').classList.toggle('open');$('#menubtn').setAttribute('aria-expanded',String(o))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sel&&S.phase==='play'){S.sel=null;render()}});
 

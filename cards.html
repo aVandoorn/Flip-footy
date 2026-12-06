@@ -84,7 +84,7 @@ h2{font:600 24px/1.2 Oswald,sans-serif;margin:40px 0 0}
   <h1>Card design, third proof</h1>
   <p class="lede">Poker size, 63 × 88 mm. Each card now splits into labelled sections, one for each way you can use it: its own play, a shot at goal if it's a kick, and the handball any card can make. The symbol sits in two corners so it can be read with cards fanned in your hand, because the symbol is what decides every contest.</p>
 
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="wildc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8363f"/><stop offset=".36" stop-color="#ffcc1f"/><stop offset=".68" stop-color="#2f7bff"/><stop offset="1" stop-color="#f8f8f2"/></linearGradient></defs></svg>
+  <svg id="gdefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="wildc" x1="0" y1="0" x2=".55" y2=".55" spreadMethod="reflect"><stop offset="0" stop-color="#ff5fa2"/><stop offset=".2" stop-color="#ffd84a"/><stop offset=".4" stop-color="#6dffb0"/><stop offset=".6" stop-color="#4cc3ff"/><stop offset=".8" stop-color="#a77bff"/><stop offset="1" stop-color="#ff7ae0"/><animateTransform attributeName="gradientTransform" type="translate" values="0 0;.55 .55;0 0" dur="6s" repeatCount="indefinite"/></linearGradient><linearGradient id="wildsh" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".47" stop-color="#fff" stop-opacity=".75"/><stop offset=".53" stop-color="#fff" stop-opacity=".75"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="-1 -1;-1 -1;1 1" keyTimes="0;.55;1" dur="4.5s" repeatCount="indefinite"/></linearGradient></defs></svg>
   <section class="hero">
     <div style="position:relative" id="herobox"></div>
     <ol class="notes">
@@ -115,9 +115,10 @@ h2{font:600 24px/1.2 Oswald,sans-serif;margin:40px 0 0}
 
 <script>
 {
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('gdefs').pauseAnimations?.();
 const COL={red:'#e8363f',blue:'#2f7bff',yellow:'#ffcc1f',white:'#f8f8f2',wild:'url(#wildc)'};
 const NM={red:'red',blue:'blue',yellow:'yellow',white:'white',wild:'any colour'};
-const shape=(s,c,extra)=>{const g=`fill="${COL[c]}" stroke="#16211b" stroke-width="1.7" stroke-linejoin="round"`;const p={circle:`<circle cx="12" cy="12" r="9.2" ${g}/>`,square:`<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="1.6" ${g}/>`,triangle:`<path d="M12 2.3L21.8 20.7H2.2Z" ${g}/>`,diamond:`<path d="M12 1.3L22.4 12L12 22.7L1.6 12Z" ${g}/>`,star:`<path d="M12 1.2l3.1 6.9 7.5.8-5.6 5.1 1.6 7.4L12 17.6l-6.6 3.8 1.6-7.4L1.4 8.9l7.5-.8Z" ${g}/>`}[s];return`<svg viewBox="0 0 24 24" ${extra||''} role="img" aria-label="${NM[c]} ${s==='star'?'any shape':s}">${p}</svg>`};
+const shape=(s,c,extra)=>{const g=`fill="${COL[c]}" stroke="#16211b" stroke-width="1.7" stroke-linejoin="round"`;const p={circle:`<circle cx="12" cy="12" r="9.2" ${g}/>`,square:`<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="1.6" ${g}/>`,triangle:`<path d="M12 2.3L21.8 20.7H2.2Z" ${g}/>`,diamond:`<path d="M12 1.3L22.4 12L12 22.7L1.6 12Z" ${g}/>`,star:`<path d="M12 1.2l3.1 6.9 7.5.8-5.6 5.1 1.6 7.4L12 17.6l-6.6 3.8 1.6-7.4L1.4 8.9l7.5-.8Z" ${g}/>`}[s];const sh=c==='wild'?p.replace(g,'fill="url(#wildsh)" stroke="none"'):'';return`<svg viewBox="0 0 24 24" ${extra||''} role="img" aria-label="${NM[c]} ${s==='star'?'any shape':s}">${p}${sh}</svg>`};
 function targets(k,b){const out=[];for(let c=0;c<6;c++)for(let r=0;r<3;r++){const df=c-b[0],dr=Math.abs(r-b[1]),d=Math.abs(df)+dr;let ok=false;
  if(k==='kick'||k==='punt')ok=df>=1&&df+dr<=2;else if(k==='bomb')ok=df>=2&&df+dr<=3;else if(k==='swit')ok=dr>=1&&d<=2;
  else if(k==='run')ok=df===1&&dr===0;else if(k==='burst')ok=df===2&&dr===0;else if(k==='torp')ok=df>=3&&df<=4&&dr===0;else if(k==='c2c')ok=df>=1&&d<=3;else if(k==='gng')ok=d>=1&&d<=2;else if(k==='side')ok=d===1&&df>=0;else if(k==='quick')ok=d===1;
