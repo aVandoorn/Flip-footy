@@ -162,6 +162,10 @@ summary{cursor:pointer;font:600 18px Oswald,sans-serif;min-height:44px;display:f
 /* END OF MATCH */
 .endov{position:fixed;inset:0;z-index:20;background:#040a07cc;backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;overflow:auto}
 .endov[hidden]{display:none}
+#achtoast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;display:grid;gap:8px;pointer-events:none;width:min(360px,92vw)}
+.acht{background:linear-gradient(135deg,#1d2b22,#13201a);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;box-shadow:0 12px 40px #000a;display:grid;gap:1px;animation:achin .35s ease-out;transition:opacity .5s,transform .5s}.acht small{color:var(--gold);font-size:12px;font-weight:700}.acht b{font-size:17px}.acht span{font-size:13px;color:var(--mute)}.acht.out{opacity:0;transform:translateY(-10px)}
+@keyframes achin{from{opacity:0;transform:translateY(-12px)}}
+.achl{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;max-height:60vh;overflow:auto}.achl li{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:2px;opacity:.5}.achl li.got{opacity:1;border-color:var(--gold)}.achl li b{font-size:15px}.achl li span{font-size:13px;color:var(--mute)}.achl li small{font-size:11px;color:var(--gold)}
 .tourbox{width:min(720px,100%)}.th2{font-size:30px;margin:0 0 6px}.th{font-size:22px;margin:4px 0}.tres{margin:4px 0 12px;padding-left:18px;font-size:14px;color:var(--mute)}.tres b{color:var(--ink)}
 .lad td,.lad th{padding:5px 6px;text-align:right}.lad td:nth-child(2),.lad th:nth-child(2){text-align:left}.lad small{color:var(--mute);font-size:12px}.lad tr.me td{color:var(--gold);font-weight:700}.lad tr.cut td{border-bottom:2px solid var(--gold)}
 .tup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}.tupo{display:flex;flex-direction:column;gap:6px;cursor:pointer}.tupo .card{width:100%;height:auto;min-height:220px;flex:none}.tul{font-size:13px;color:var(--gold);font-weight:700;min-height:2.4em}
@@ -350,6 +354,7 @@ body.fit .card.pr{min-height:196px}body.fit .card.pr .ptx{-webkit-line-clamp:4;f
     <select id="tdc"><option value="balanced" title="One of each specialist card. The standard game.">Balanced</option><option value="rungun" title="Carries and handballs">Run &amp; Gun</option><option value="kicking" title="Go long and mark">Long Kicking</option><option value="pressure" title="Win it back with tackles and bumps">Pressure</option><option value="lockdown" title="Own the air in defence">Lockdown</option><option value="opp" title="Feed off the loose ball">Opportunist</option><option value="random" selected>Random</option></select>
     <p class="mute muline" id="muline"></p><p class="mute muline" id="unl"></p>
     <label class="mute anim"><input type="checkbox" id="anim" checked> Animations</label>
+    <button class="btn" id="achbtn">Achievements<small id="achn"></small></button>
     <button class="btn" id="recbtn">Your record<small>Wins by deck</small></button>
     <button class="btn" id="logbtn">Match log<small>Copy for Claude</small></button>
     <button class="btn" id="newbtn">New match</button>
@@ -400,7 +405,7 @@ body.fit .card.pr{min-height:196px}body.fit .card.pr .ptx{-webkit-line-clamp:4;f
   <div class="cols"><span>Deep D50</span><span>Outer D50</span><span>Back centre</span><span>Fwd centre</span><span>Outer F50</span><span>Deep F50</span></div>
 </div>
 </div>
-<div class="endov" id="endov" hidden></div><div class="endov" id="recov" hidden style="z-index:30"></div><div class="endov" id="logov" hidden style="z-index:30"></div><div class="endov passov" id="passov" hidden style="z-index:40"></div><div class="endov" id="mpov" hidden style="z-index:35"></div><div class="endov" id="tourov" hidden style="z-index:25"></div>
+<div class="endov" id="endov" hidden></div><div class="endov" id="recov" hidden style="z-index:30"></div><div class="endov" id="logov" hidden style="z-index:30"></div><div class="endov passov" id="passov" hidden style="z-index:40"></div><div class="endov" id="mpov" hidden style="z-index:35"></div><div class="endov" id="tourov" hidden style="z-index:25"></div><div id="achtoast" aria-live="polite"></div>
 
 <div class="bar" id="prompt" aria-live="polite"></div>
 
@@ -538,9 +543,9 @@ const pickTD=v=>{const u=unlocked();return u.includes(v)?v:v==='random'||!v?u[ra
 const UNL=[['balanced',0],['kicking',1],['pressure',2],['rungun',3],['lockdown',5],['opp',7]];
 const played=()=>{const t=recTot();return Math.max(SV.pl||0,t.w+t.l+t.d)},unlocked=()=>UNL.filter(u=>played()>=u[1]).map(u=>u[0]);
 let endCounted=false,newUnl=[];
-function countPlay(before){SV.pl=Math.max((SV.pl||0)+1,recTot().w+recTot().l+recTot().d);newUnl=unlocked().filter(k=>!before.includes(k));svWrite('record',{v:1,r:SV.rec,p:SV.pl});deckMenu()}
+function countPlay(before){SV.pl=Math.max((SV.pl||0)+1,recTot().w+recTot().l+recTot().d);newUnl=unlocked().filter(k=>!before.includes(k));recSave();deckMenu()}
 function deckMenu(){const u=unlocked(),n=played();for(const id of['td','tdc']){const el=$('#'+id);if(!el)continue;[...el.options].forEach(o=>{const x=UNL.find(q=>q[0]===o.value);if(!x)return;const lk=!u.includes(o.value);o.disabled=lk;o.textContent=TDK[o.value].n+(lk?` (locked: ${x[1]-n} more match${x[1]-n===1?'':'es'})`:'')});if(el.selectedOptions[0]?.disabled)el.value=id==='td'?'balanced':'random'}
- const nx=UNL.find(q=>!u.includes(q[0])),el=$('#unl');if(el)el.textContent=`Decks unlocked: ${u.length} of ${UNL.length}.`+(nx?` Next: ${TDK[nx[0]].n} after ${nx[1]-n} more finished match${nx[1]-n===1?'':'es'}.`:' All unlocked.');if(typeof muMenu==='function')muMenu()}
+ const nx=UNL.find(q=>!u.includes(q[0])),el=$('#unl');if(el)el.textContent=`Decks unlocked: ${u.length} of ${UNL.length}.`+(nx?` Next: ${TDK[nx[0]].n} after ${nx[1]-n} more finished match${nx[1]-n===1?'':'es'}.`:' All unlocked.');if(typeof muMenu==='function')muMenu();const an=$('#achn');if(an)an.textContent=`${ACH.filter(a=>(SV.ach||{})[a[0]]).length} of ${ACH.length}`}
 function mkDeck(td){const ks=[],tc=TDK[td||'balanced'].c;for(const k in BASE)if(k!=='ban')for(let i=0;i<BASE[k];i++)ks.push(k);const nb=ks.length;for(const k in tc)for(let i=0;i<tc[k];i++)ks.push(k);if(ks.length+BASE.ban!==48)throw new Error('deck size '+(ks.length+BASE.ban));
  const bs=shuffle([0,1,2,3]),out=[];for(let c=0;c<4;c++)out.push({k:'ban',c,s:bs[c]})/* the base deck's Bananas: one per colour, one per shape */;
  const sy=[];for(let c=0;c<4;c++)for(let s=0;s<4;s++)for(let i=0;i<3;i++)if(!out.some(b=>b.c===c&&b.s===s&&i===0))sy.push([c,s])/* 16 symbols x3, less the Bananas' */;shuffle(sy);
@@ -785,7 +790,7 @@ function endNotes(){const n=[],m=pts(0)-pts(1),w=m>0?0:m<0?1:null,st=S.st,nm=t=>
  if(E&&E.r>1.25)n.push(`${E.a>E.b?'You':'The CPU'} won the ${E.l} ${Math.max(E.a,E.b)}–${Math.min(E.a,E.b)}.`);
  if(S.qs?.length){let bq=-1,bv=-1e9;S.qs.forEach((q,i)=>{const p0=i?S.qs[i-1]:[0,0],v=(q[0]-p0[0])-(q[1]-p0[1]);if(v>bv){bv=v;bq=i}});if(bv>0)n.push(`Your best quarter: the ${QN[bq]}, ${bv>0?'+':''}${bv}.`)}
  n.splice(4);if(S.learn)n.push('That\'s the guided match done. Next: try a Normal CPU, pick a team deck, and place your own stars.');return n}
-function rEnd(){const o=$('#endov');if(S.phase!=='over'){endCounted=false;newUnl=[]}else if(!endCounted){endCounted=true;if(S.tour)tourResult();const bf=unlocked();if(!MP&&SV.ready&&!SV.offer&&!S.recd){S.recd=true;recResult()}countPlay(bf)}if(S.phase!=='over'||S.endShut){o.hidden=true;return}if(!MP&&SV.ready&&!SV.offer&&!S.recd){S.recd=true;recResult()}o.hidden=false;const m=pts(0)-pts(1),st=S.st,sc=t=>`${S.score[t][0]}.${S.score[t][1]} <span>(${pts(t)})</span>`;
+function rEnd(){const o=$('#endov');if(S.phase!=='over'){endCounted=false;newUnl=[];newAch=[]}else if(!endCounted){endCounted=true;if(S.tour)tourResult();const bf=unlocked();if(!MP&&SV.ready&&!SV.offer&&!S.recd){S.recd=true;recResult()}countPlay(bf);achCheck()}if(S.phase!=='over'||S.endShut){o.hidden=true;return}if(!MP&&SV.ready&&!SV.offer&&!S.recd){S.recd=true;recResult()}o.hidden=false;const m=pts(0)-pts(1),st=S.st,sc=t=>`${S.score[t][0]}.${S.score[t][1]} <span>(${pts(t)})</span>`;
  const acc=t=>{const g=st[t].g,b=st[t].b;return g+b?Math.round(100*g/(g+b))+'%':'–'};
  const rows=[['Disposals','d'],['Marks','m'],['Tackles','t'],['Inside 50s','i5'],['Intercepts','i'],['Shots at goal','sh']].map(([l,k])=>{const a=st[0][k]||0,b=st[1][k]||0,f=a+b?a/(a+b):.5;return`<div class="er"><b>${a}</b><span>${l}<i class="eb"><i style="width:${(f*100).toFixed(0)}%"></i></i></span><b>${b}</b></div>`}).join('')+`<div class="er"><b>${acc(0)}</b><span>Goal accuracy</span><b>${acc(1)}</b></div>`;
  const qs=(S.qs||[]).map((q,i)=>`<td>${q[2][0]}.${q[2][1]} <small>${q[0]}</small></td>`).join(''),qc=(S.qs||[]).map((q,i)=>`<td>${q[3][0]}.${q[3][1]} <small>${q[1]}</small></td>`).join('');
@@ -793,7 +798,7 @@ function rEnd(){const o=$('#endov');if(S.phase!=='over'){endCounted=false;newUnl
  o.innerHTML=`<div class="endbox" role="dialog" aria-modal="true" aria-labelledby="endh"><p class="ek">Full time · ${TDK[S.td[0]].n} v ${TDK[S.td[1]].n}</p><h2 id="endh">${m>0?'You win by '+m:m<0?'CPU wins by '+(-m):'A draw'}</h2>
  <div class="esc"><div class="t0"><em>You</em>${sc(0)}</div><div class="t1"><em>CPU</em>${sc(1)}</div></div>
  ${qs?`<table class="eq"><thead><tr><th></th>${(S.qs||[]).map((q,i)=>`<th>Q${i+1}</th>`).join('')}</tr></thead><tbody><tr><th>You</th>${qs}</tr><tr><th>CPU</th>${qc}</tr></tbody></table>`:''}
- <div class="ewm">${worm(500,130,true)}</div><div class="es">${rows}</div>${notes.length?`<ul class="en">${notes.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<div id="erec">${recLine()}${newUnl.length?`<p class="erec unl"><b>New deck unlocked: ${newUnl.map(k=>TDK[k].n).join(', ')}.</b> Pick it from the menu for your team or your opponents.</p>`:''}</div>
+ <div class="ewm">${worm(500,130,true)}</div><div class="es">${rows}</div>${notes.length?`<ul class="en">${notes.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<div id="erec">${recLine()}${newAch.length?`<p class="erec unl"><b>Achievement${newAch.length>1?'s':''}: ${newAch.map(k=>ACH.find(a=>a[0]===k)[1]).join(', ')}.</b></p>`:''}${newUnl.length?`<p class="erec unl"><b>New deck unlocked: ${newUnl.map(k=>TDK[k].n).join(', ')}.</b> Pick it from the menu for your team or your opponents.</p>`:''}</div>
  <div class="btns">${S.tour?`<button class="btn hot" data-end="tour">Continue tournament</button>`:`<button class="btn hot" data-end="again">Rematch<small>Same settings</small></button>`}<button class="btn" data-end="menu">Change settings</button><button class="btn ghost" data-end="close">See the board</button><button class="btn ghost" data-end="log">Copy match log</button></div></div>`;
  o.querySelector('[data-end="again"],[data-end="tour"]').focus({preventScroll:true})}
 /* ---- animations ---- */
@@ -1213,7 +1218,7 @@ $('#menubtn').addEventListener('click',()=>{const o=$('header').classList.toggle
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sel&&S.phase==='play'){S.sel=null;render()}});
 
 /* save/resume and record: kept in the viewer's own private db area, with local storage as a fallback */
-const SV={db:null,uid:null,ready:false,offer:null,last:'',chain:Promise.resolve(),rec:{}};
+const SV={db:null,uid:null,ready:false,offer:null,last:'',chain:Promise.resolve(),rec:{},ach:{}};
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 /* TOURNAMENT (roguelite): 8 teams, 7 rounds, top 4 play finals. After every match you take one upgrade; the CPU teams upgrade too */
 let TOUR=lsGet('kc_tour')?.s?(()=>{try{return JSON.parse(lsGet('kc_tour').s)}catch(_){return null}})():null,TOURM=null;
@@ -1240,16 +1245,16 @@ function tourPlay(){const nx=tNext();if(!nx)return;const o=TOUR.teams[nx.opp],y=
 function tourResult(){const tr=S.tour;if(!TOUR||!tr||tr.id!==TOUR.id||TOUR.done.includes(tr.key))return;TOUR.done.push(tr.key);const me={a:0,b:tr.opp,ga:S.score[0][0],ba:S.score[0][1],gb:S.score[1][0],bb:S.score[1][1],pa:pts(0),pb:pts(1)};TOUR.last={me,others:[]};
  const rank=()=>ladder().map(x=>x.i),won=me.pa>me.pb||me.pa===me.pb&&rank().indexOf(0)<rank().indexOf(tr.opp);
  if(TOUR.stage==='season'){const others=TOUR.fix[TOUR.rd].filter(p=>!p.includes(0)).map(p=>tSim(p[0],p[1]));TOUR.res[TOUR.rd]=[me,...others];TOUR.last.others=others;TOUR.rd++;
-  if(TOUR.rd>=7){const L=ladder().map(x=>x.i);TOUR.final=L;if(L.indexOf(0)>3){TOUR.stage='done';TOUR.out=`Finished ${ord(L.indexOf(0)+1)} on the ladder: missed the finals.`}else{TOUR.stage='semi';TOUR.fin.semi=[[L[0],L[3]],[L[1],L[2]]]}}}
+  if(TOUR.rd>=7){const L=ladder().map(x=>x.i);TOUR.final=L;if(L.indexOf(0)<=3)award('finals');if(L.indexOf(0)>3){TOUR.stage='done';TOUR.out=`Finished ${ord(L.indexOf(0)+1)} on the ladder: missed the finals.`}else{TOUR.stage='semi';TOUR.fin.semi=[[L[0],L[3]],[L[1],L[2]]]}}}
  else if(TOUR.stage==='semi'){const L=TOUR.final,op=TOUR.fin.semi.find(p=>!p.includes(0)),g=tSim(op[0],op[1]);TOUR.last.others=[g];const ow=g.pa>g.pb||g.pa===g.pb&&L.indexOf(g.a)<L.indexOf(g.b)?g.a:g.b;TOUR.fin.res=[me,g];
   const iw=me.pa>me.pb||me.pa===me.pb&&L.indexOf(0)<L.indexOf(tr.opp);if(iw){TOUR.stage='gf';TOUR.fin.gf=[0,ow]}else{TOUR.stage='done';TOUR.out=`Knocked out in the semi final by ${TOUR.teams[tr.opp].n}.`}}
- else if(TOUR.stage==='gf'){const L=TOUR.final,iw=me.pa>me.pb||me.pa===me.pb&&L.indexOf(0)<L.indexOf(tr.opp);TOUR.stage='done';TOUR.champ=iw;TOUR.out=iw?`Premiers! ${TOUR.teams[0].n} win the grand final.`:`Runners-up: ${TOUR.teams[tr.opp].n} win the grand final.`}
+ else if(TOUR.stage==='gf'){const L=TOUR.final,iw=me.pa>me.pb||me.pa===me.pb&&L.indexOf(0)<L.indexOf(tr.opp);TOUR.stage='done';TOUR.champ=iw;if(iw){award('flag');if(!TOUR.res.flat().concat(TOUR.fin.res||[],[me]).some(g=>g.a===0&&g.pa<g.pb||g.b===0&&g.pb<g.pa))award('unbeaten')}TOUR.out=iw?`Premiers! ${TOUR.teams[0].n} win the grand final.`:`Runners-up: ${TOUR.teams[tr.opp].n} win the grand final.`}
  if(TOUR.stage!=='done'){TOUR.pend=tOffers();TOUR.teams.forEach(t=>{if(t.you)return;t.upg++;t.deck.push(tCard());if(Math.random()<.35){const r=t.deck.filter(c=>!c.w);if(r.length)r[rand(r.length)].w='c'}})}
  tourSave()}
 const ord=n=>n+(['th','st','nd','rd'][n%10>3||Math.floor(n/10)===1?0:n%10]);
 function tOffers(){const d=TOUR.teams[0].deck,o=[{t:'add',c:tCard()},{t:'add',c:tCard()}],reg=d.filter(c=>!c.w);
  if(Math.random()<.5&&reg.length){const c=reg[rand(reg.length)];o.push({t:'holo',i:d.indexOf(c),c:{...c,w:'c'}})}else{const c=reg[rand(reg.length)]||d[0];o.push({t:'cut',i:d.indexOf(c),c})}return o}
-function tPick(i){const p=TOUR.pend&&TOUR.pend[i],d=TOUR.teams[0].deck;if(p){if(p.t==='add')d.push(p.c);else if(p.t==='holo'&&d[p.i])d[p.i].w='c';else if(p.t==='cut'&&d.length>30)d.splice(p.i,1);TOUR.teams[0].upg++}TOUR.pend=null;tourSave();tourScreen()}
+function tPick(i){const p=TOUR.pend&&TOUR.pend[i],d=TOUR.teams[0].deck;if(p){if(p.t==='add')d.push(p.c);else if(p.t==='holo'&&d[p.i]){d[p.i].w='c';award('holo')}else if(p.t==='cut'&&d.length>30)d.splice(p.i,1);TOUR.teams[0].upg++}TOUR.pend=null;tourSave();tourScreen()}
 const tGame=(g,bold)=>{const T_=TOUR.teams,n=i=>T_[i].you?`<b>${esc(T_[i].n)}</b>`:esc(T_[i].n);return`<li>${n(g.a)} ${g.ga}.${g.ba} (${g.pa}) v ${n(g.b)} ${g.gb}.${g.bb} (${g.pb})</li>`};
 function tDeckList(){const m={};TOUR.teams[0].deck.forEach(c=>{const k=tCnm(c)+(c.w&&!c.tw&&!['torp','tag','c2c','scream','capt'].includes(c.k)?' (holo)':'');m[k]=(m[k]||0)+1});return Object.keys(m).sort().map(k=>`${esc(k)}${m[k]>1?' ×'+m[k]:''}`).join(' · ')}
 function tourScreen(){const o=$('#tourov');if(!TOUR){tourSetup();return}const y=TOUR.teams[0];let h='';
@@ -1265,6 +1270,28 @@ function tourScreen(){const o=$('#tourov');if(!TOUR){tourSetup();return}const y=
  o.innerHTML=`<div class="endbox tourbox">${h}</div>`;o.hidden=false}
 function tourSetup(){const o=$('#tourov'),u=unlocked(),nm=(()=>{try{return localStorage.getItem('kc_tname')||''}catch(_){return''}})();
  o.innerHTML=`<div class="endbox tourbox"><h2 class="th2">Tournament</h2><p>Eight teams, seven rounds, then finals for the top four. After every match you add a card, make one holographic or cut one; the CPU teams get stronger each round too. Lose in the finals and the run is over.</p><div class="mpf"><label>Team name <input id="tnm" maxlength="22" value="${esc(nm||'Flip Footy FC')}"></label><label>Starting deck <select id="ttd">${u.map(k=>`<option value="${k}">${TDK[k].n}</option>`).join('')}</select></label><label>Quarters <select id="tql"><option value="240" selected>4 min</option><option value="480">8 min</option></select></label></div><div class="btns"><button class="btn ghost" data-tu="close">Cancel</button><button class="btn hot" data-tu="start">Start</button></div></div>`;o.hidden=false}
+/* ACHIEVEMENTS: checked at full time (a few during the run of a tournament); kept with your record */
+const ACH=[
+ ['first','Off the mark','Finish a match.'],['learn','Rookie camp','Finish the guided first match.'],['win','First win','Beat the CPU.'],
+ ['hard','Giant killer','Beat the CPU on Hard.'],['big','Belting','Win by 30 points or more.'],['close','Thriller','Win by less than a goal.'],
+ ['back','Comeback kings','Win after trailing by 18 points or more.'],['nil','Lockout','Keep your opponent goalless.'],['straight','Straight shooters','Kick 4 or more goals with no behinds.'],
+ ['tack','Tackling machine','Lay 10 tackles in a match.'],['icpt','Ball magnet','Take 5 intercepts in a match.'],['p50','Fifty to the line','Score a certain goal from a 50 m penalty.'],
+ ['ten','Season ticket','Finish 10 matches.'],['decks','Full list','Unlock every deck.'],['four','Versatile','Win with 4 different decks.'],
+ ['pnp','Couch rivals','Finish a pass-and-play match.'],['online','Long distance','Finish an online match.'],
+ ['finals','September footy','Make the finals in a tournament.'],['flag','Premiers','Win a tournament.'],['unbeaten','Invincibles','Win a tournament without losing a match.'],['holo','Shiny','Take a holo upgrade in a tournament.']];
+let newAch=[];
+function recSave(){svWrite('record',{v:1,r:SV.rec,p:SV.pl,a:SV.ach||{}})}
+function award(id){SV.ach=SV.ach||{};if(SV.ach[id]||!ACH.some(a=>a[0]===id))return;SV.ach[id]=Date.now();newAch.push(id);recSave();achToast(id);deckMenu()}
+let achQ=[];function achToast(id){achQ.push(id);if(achQ.length===1)setTimeout(achShow,0)}
+function achShow(){const t=$('#achtoast'),q=achQ.map(id=>ACH.find(x=>x[0]===id)).filter(Boolean);achQ=[];if(!t||!q.length)return;const mk=h=>{const el=document.createElement('div');el.className='acht';el.innerHTML=h;t.appendChild(el);setTimeout(()=>el.classList.add('out'),3600);setTimeout(()=>el.remove(),4200)};
+ if(q.length<=2)q.forEach(a=>mk(`<small>Achievement</small><b>${a[1]}</b><span>${a[2]}</span>`));else mk(`<small>${q.length} achievements</small><b>${q.map(a=>a[1]).join(' · ')}</b><span>See them all in the menu.</span>`)}
+function achCheck(){const st=S.st[0],m=pts(0)-pts(1),solo=!MP;award('first');if(S.learn)award('learn');if(played()>=10)award('ten');if(unlocked().length===UNL.length)award('decks');
+ if(MP){award(MP.mode==='pnp'?'pnp':'online');return}
+ if(m>0){award('win');if((S.diff||'normal')==='hard')award('hard');if(m>=30)award('big');if(m<6)award('close');if((S.mx?.[0]||0)>=18)award('back');
+  const ds=new Set(Object.entries(SV.rec).filter(([k,r])=>r.w>0).map(([k])=>k.split('|')[0]));if(ds.size>=4)award('four')}
+ if(S.score[1][0]===0)award('nil');if(S.score[0][0]>=4&&S.score[0][1]===0)award('straight');if((st.t||0)>=10)award('tack');if((st.i||0)>=5)award('icpt');if((st.p50||0)>=1)award('p50')}
+function showAch(){const o=$('#recov'),A=SV.ach||{},n=ACH.filter(a=>A[a[0]]).length;
+ o.innerHTML=`<div class="endbox" role="dialog" aria-modal="true" aria-labelledby="achh"><h2 id="achh" style="font-size:28px">Achievements</h2><p class="mute" style="margin:0 0 10px">${n} of ${ACH.length} earned.</p><ul class="achl">${ACH.map(a=>`<li class="${A[a[0]]?'got':''}"><b>${a[1]}</b><span>${a[2]}</span>${A[a[0]]?`<small>${new Date(A[a[0]]).toLocaleDateString()}</small>`:''}</li>`).join('')}</ul><div class="btns"><button class="btn ghost" data-rc="close">Close</button></div></div>`;o.hidden=false;o.querySelector('[data-rc]').focus({preventScroll:true})}
 function svWrite(name,val){lsSet('kc_'+name,val);if(!SV.db||!SV.uid)return;SV.chain=SV.chain.then(async()=>{const d=SV.db.collection('data/users/'+SV.uid).doc(name);try{val==null?await d.delete():await d.set(val)}catch(e){if(e?.code==='unavailable'){await new Promise(r=>setTimeout(r,400+Math.random()*600));try{val==null?await d.delete():await d.set(val)}catch(_){}}}})}
 let svT=null;
 function svQueue(){if(MP||!SV.ready||SV.offer||!S)return;
@@ -1272,7 +1299,7 @@ function svQueue(){if(MP||!SV.ready||SV.offer||!S)return;
  if(S.phase==='place'&&!S.stars.some(x=>x.t===0))return/* nothing worth keeping yet */;
  clearTimeout(svT);svT=setTimeout(()=>{const o={...S,sel:null,full:(S.full||[]).slice(-700),log:(S.log||[]).slice(0,60)},j=JSON.stringify(o);if(j===SV.last)return;SV.last=j;svWrite('save',{v:1,t:Date.now(),s:j})},1200)}
 function recKey(){return`${S.td[0]}|${S.diff||'normal'}`}
-function recResult(){if(S.learn)return;const m=pts(0)-pts(1),k=recKey(),r=SV.rec[k]||{w:0,l:0,d:0,pf:0,pa:0};r[m>0?'w':m<0?'l':'d']++;r.pf+=pts(0);r.pa+=pts(1);r.last=m>0?'W':m<0?'L':'D';SV.rec[k]=r;svWrite('record',{v:1,r:SV.rec,p:SV.pl})}
+function recResult(){if(S.learn)return;const m=pts(0)-pts(1),k=recKey(),r=SV.rec[k]||{w:0,l:0,d:0,pf:0,pa:0};r[m>0?'w':m<0?'l':'d']++;r.pf+=pts(0);r.pa+=pts(1);r.last=m>0?'W':m<0?'L':'D';SV.rec[k]=r;recSave()}
 const wld=r=>`${r.w}–${r.l}${r.d?'–'+r.d:''}`,recTot=()=>Object.values(SV.rec).reduce((a,r)=>({w:a.w+r.w,l:a.l+r.l,d:a.d+r.d}),{w:0,l:0,d:0});
 const DFN={easy:'Easy',normal:'Normal',hard:'Hard'};
 function recLine(){if(S.learn||!Object.keys(SV.rec).length)return'';const r=SV.rec[recKey()],t=recTot();return`<p class="erec">Your record with ${TDK[S.td[0]].n} on ${DFN[S.diff||'normal']}: <b>${r?wld(r):'0–0'}</b> · All matches: <b>${wld(t)}</b></p>`}
@@ -1284,11 +1311,12 @@ function resumeHTML(){const o=SV.offer,d=o.d,p=t=>`${d.score[t][0]}.${d.score[t]
 function resumeMatch(){const d=SV.offer?.d;SV.offer=null;SV.ready=true;if(!d)return render();clearTimeout(timer);S=d;S.sel=null;S.endShut=false;$('#ql').value=String(S.ql);$('#diff').value=S.diff||'normal';if(S.cpuPlay)S.cpuPlay.card=relink(S.hands[1],S.cpuPlay.card);dockKey='';SV.last='';log('Match resumed.',null);render();next()}
 async function svInit(){const ls=lsGet('kc_save'),lr=lsGet('kc_record');let sv=ls,rc=lr;
  try{const use=window.claude?.use;if(use){const [db,user]=await Promise.all([use('db'),use('user')]);const uid=db&&user?await user.id():null;if(db&&uid){SV.db=db;SV.uid=uid;const c=db.collection('data/users/'+uid),to=new Promise(r=>setTimeout(()=>r(null),10000)),got=await Promise.race([Promise.all([c.doc('save').get(),c.doc('record').get()]),to]);if(got){const[a,b]=got;if(a.exists)sv=a.data();else if(ls)sv=ls;if(b.exists)rc=b.data()}}}}catch(_){}
- try{if(SV.db&&SV.uid){const td=await SV.db.collection('data/users/'+SV.uid).doc('tour').get();if(td.exists&&td.data()?.s)TOUR=JSON.parse(td.data().s)}}catch(_){}if(rc?.r)SV.rec={...rc.r};if(rc?.p)SV.pl=rc.p;deckMenu();
+ try{if(SV.db&&SV.uid){const td=await SV.db.collection('data/users/'+SV.uid).doc('tour').get();if(td.exists&&td.data()?.s)TOUR=JSON.parse(td.data().s)}}catch(_){}if(rc?.r)SV.rec={...rc.r};if(rc?.p)SV.pl=rc.p;if(rc?.a)SV.ach={...rc.a};deckMenu();
  let d=null;try{if(sv?.s)d=JSON.parse(sv.s)}catch(_){}
  const fresh=S.phase==='place'&&!S.stars.some(x=>x.t===0);
  if(d&&d.score&&d.decks&&d.phase!=='over'&&fresh){SV.offer={d,t:sv.t||Date.now()};render()}else SV.ready=true}
 $('#td').addEventListener('change',muMenu);$('#tdc').addEventListener('change',muMenu);deckMenu();
+$('#achbtn').addEventListener('click',()=>{$('header').classList.remove('open');showAch()});
 $('#recbtn').addEventListener('click',()=>{$('header').classList.remove('open');showRec()});
 $('#recov').addEventListener('click',e=>{const o=$('#recov');if(e.target===o||e.target.closest('[data-rc="close"]'))o.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#recov').hidden){$('#recov').hidden=true;e.stopImmediatePropagation()}});
