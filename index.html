@@ -569,7 +569,7 @@ const K={
  spoil:{n:'Spoil',t:'def',q:3,d:'Mark contest: grounds the ball, even against an exact match.'},
  press:{n:'Pressure',t:'def',q:3,d:'Kicker\'s mark card −1, a snap turns 1 fewer card, or a handball goes to ground.'},
  icm:{n:'Intercept Mark',t:'def',q:2,d:'In your defensive 50: you take the mark, whatever they play.'},
- rush:{n:'Rushed Behind',t:'def',q:2,d:'In your defensive 50, v a snap or in a mark contest: concede a behind, take the kick-in.'},
+ rush:{n:'Rushed Behind',t:'def',q:2,d:'In your defensive 50, v a snap, a kick landing there, or in a mark contest: knock it through. Concede a behind, take the kick-in.'},
  smoth:{n:'Smother',t:'def',q:3,d:'Blocks a kick, snap or handball. Ground ball where it was played, with you +1.'},
  bump:{n:'Bump',t:'def',q:2,d:'Spills any carry or handball.'},
  stand:{n:'Stand the Mark',t:'def',q:1,d:'After a mark: as Pressure on the set kick, and a handball off the mark goes to ground.'},
@@ -583,7 +583,7 @@ const KICKS=['kick','punt','ban','bomb','swit','torp'],FLIPDEF=['tackle','smoth'
 const RKN=['—','Reload','No match','Partial','Exact'];
 const RT={tap:{n:'Tap to advantage',d:'Win: a zone forward at ball-ups. Beats palm down.',beats:'palm'},palm:{n:'Palm down',d:'Win: +1 in your next contest. Beats third man up.',beats:'third'},third:{n:'Third man up',d:'Win: steal it at the stoppage. Beats tap.',beats:'tap'}};
 const REQN={any:'colour or shape',col:'colour',exact:'exact match'},REQQ={any:33/60,col:20.25/60,exact:7.5/60}/* chance one turned card qualifies, 60-card deck: 48 regular (each symbol x3) + 9 base wilds + 3 team wilds */;
-const DHINT={tackle:'Beats Reload, Run, Burst, handballs (free kick on a 3rd in a row); rushes kicks',smoth:'Beats kicks, snaps and handballs; +1 in the ground ball',bump:'Beats carries and handballs',press:'Kick −1, snap −1 card, handballs to ground',stand:'After a mark: kick −1, shot −1 card, handballs to ground',tag:'Cancels any play; on the mark, ends their protection',rush:'In your D50: rushes a snap through'};
+const DHINT={tackle:'Beats Reload, Run, Burst, handballs (free kick on a 3rd in a row); rushes kicks',smoth:'Beats kicks, snaps and handballs; +1 in the ground ball',bump:'Beats carries and handballs',press:'Kick −1, snap −1 card, handballs to ground',stand:'After a mark: kick −1, shot −1 card, handballs to ground',tag:'Cancels any play; on the mark, ends their protection',rush:'In your D50: knocks a snap or kick through'};
 const fw=(t,c)=>t===0?c:5-c,col=(t,f)=>t===0?f:5-f;
 const fwd=(z,t)=>({c:col(t,Math.min(5,fw(t,z.c)+1)),r:z.r});
 const cm=(a,b)=>a.c===b.c||/c/.test(a.w||'')||/c/.test(b.w||''),sm=(a,b)=>a.s===b.s||/s/.test(a.w||'')||/s/.test(b.w||'');
@@ -750,6 +750,7 @@ function flipEx(a,d){const t=S.poss,o=1-t,b={...S.ball},k=a.card,po=S.set&&PLAYO
  if(!mk&&!unt&&dk==='tackle'&&(a.kind==='run'||a.kind==='burst'||a.kind==='darg'||a.kind==='c2c')){read();show('Holding the ball');S.st[o].t++;S.st[o].f++;log('Run down from behind! Holding the ball, free kick.',o);give(o,b,true);return endEx(true)}
  if(!mk&&dk==='tackle'&&(a.kind==='hb'||a.kind==='gng')){read();S.st[o].t++;if(S.hc>=3){show('Held up: free kick');S.st[o].f++;S.st[o].hu=(S.st[o].hu||0)+1;log('Too many handballs: held up and pinged. Free kick!',o);give(o,b,true);return endEx(true)}if(dw==='bull'){show('Bull: free kick');S.st[o].f++;log('The Bull wraps them up: holding the ball, free kick!',o);give(o,b,true);return endEx(true)}show('Wrapped up: ball-up');log('Wrapped up before the handball gets away.',o);return ballUp(b)}
  if(dk==='rush'&&snap&&fw(o,b.c)<=1){read();show('Rushed through');S.st[o].rb++;rushed(t,o);return}
+ if(dk==='rush'&&kick&&a.to&&fw(o,a.to.c)<=1){read();show('Knocked through');S.st[o].rb++;rushed(t,o);return}/* a kick into your D50: knock it through before the contest */
  if(!mk&&dk==='smoth'&&['hb','gng'].includes(a.kind)){read();show('Handball smothered');S.st[o].sm++;log('Smothered at the hands! They\'re first to it: +1 in the ground ball.',o);return startGround(b,k,'Smothered handball',{t:o,why:'Smother +1'})}
  if(!mk&&dk==='smoth'&&(kick||snap)){read();show('Smothered');S.st[o].sm++;log('Smothered off the boot! They\'re first to it: +1 in the ground ball.',o);return startGround(b,k,'Smothered',{t:o,why:'Smother +1'})}
  if(!mk&&dk==='press'&&(a.kind==='hb'||a.kind==='gng')){read();show('Rushed handball');log('Under pressure, the handball goes to ground.',o);return startGround(a.to,k,'Rushed handball')}
@@ -1020,6 +1021,7 @@ function cpuDefend(t=1){const o=1-t,h=S.hands[t],hn=S.hands[o].length,mk=S.set,b
  if(ty.press&&!mk)w.push(['press',1+(danger?.6:0)+(canShot?.6:0)]);
  if(ty.stand&&mk)w.push(['stand',1.6+(canShot?1.2:0)]);
  if(ty.rush&&!mk&&canShot&&fw(t,b.c)<=1)w.push(['rush',2]);
+ else if(ty.rush&&fw(t,b.c)>=2&&fw(t,b.c)<=3)w.push(['rush',fw(t,b.c)===2?1.1:.7])/* a kick from here may land in its D50: knock it through */;
  {const ac=h.filter(c=>K[c.k].t==='atk'&&!isStr(c)&&!KICKS.includes(c.k));if(ac.length){ty.churn=ac[0];w.push(['churn',.5+ac.length*.35+(Object.keys(ty).length<=1?.6:0)])}}
  if(ty.tag)w.push(['tag',.4+(danger?.8:0)+(canShot?1.2:0)]);
  const df=DIFF(t);if(df==='easy')w.forEach(x=>x[1]=1)/* easy: guesses at random */;{const ps=persOf(t);if(ps?.d)w.forEach(x=>{if(ps.d[x[0]])x[1]*=ps.d[x[0]]})}
@@ -1087,7 +1089,7 @@ let lastHandP='';function rHand(){const h=S.hands[0],P=S.phase,sel=S.sel,mine=P=
  let rel=cardHTML('R',-1,rc,rbd);if(P!=='ruck')out+=rel;
  ord.forEach(i=>{const c=h[i];let cls='',badge='';
   if(mine){if(!sel||sel.step==='action')cls=sel&&c===sel.card?'sel':'ok';else if(c===sel.card)cls='sel';if(!sel&&KICKS.includes(c.k)&&shotSpec(0,S.ball,S.set,0,c.k))badge=`<span class="bg w">Can shoot</span>`}
-  else if(P==='def'){if(FLIPDEF.includes(c.k)){cls='ok';badge=`<span class="bg ${S.set&&c.k==='tackle'?'risk':'w'}">${c.k==='rush'?(fw(0,S.ball.c)<=1?(S.set?'Can\'t rush a set shot':DHINT.rush):'Only in your defensive 50'):S.set&&c.k==='tackle'?(fw(1,S.ball.c)===5&&S.ball.r===1?'Gamble: 50 m = certain goal':'Gamble: 50 m if they kick'):S.set&&c.k==='bump'?'After a mark: only if they play on':S.set&&c.k!=='stand'?'No effect after a mark':!S.set&&c.k==='stand'?'Only after a mark':DHINT[c.k]}</span>`}else if(K[c.k].t==='atk'){cls='ok';badge=`<span class="bg l0">Discard, draw 1</span>`}}
+  else if(P==='def'){if(FLIPDEF.includes(c.k)){cls='ok';badge=`<span class="bg ${S.set&&c.k==='tackle'?'risk':'w'}">${c.k==='rush'?(fw(0,S.ball.c)<=1?(S.set?'Not a set shot; knocks a kick through':DHINT.rush):fw(0,S.ball.c)<=3?'Knocks a kick into your D50 through':'Only in your defensive 50'):S.set&&c.k==='tackle'?(fw(1,S.ball.c)===5&&S.ball.r===1?'Gamble: 50 m = certain goal':'Gamble: 50 m if they kick'):S.set&&c.k==='bump'?'After a mark: only if they play on':S.set&&c.k!=='stand'?'No effect after a mark':!S.set&&c.k==='stand'?'Only after a mark':DHINT[c.k]}</span>`}else if(K[c.k].t==='atk'){cls='ok';badge=`<span class="bg l0">Discard, draw 1</span>`}}
   else if(P==='mark'){cls='ok';badge=rb(mkRank(0,c),c,S.mk.k)+(c.k==='scream'?'<span class="bg sp">Takes it outright</span>':c.k==='rush'&&S.mk.t===1&&fw(0,S.mk.to.c)<=1?'<span class="bg sp">Rush: 1 point</span>':c.k==='icm'&&S.mk.t===1&&fw(0,S.mk.to.c)<=(c.tw==='sticky'?3:c.tw==='fb'?2:1)?'<span class="bg sp">Wins it</span>':c.k==='spoil'&&S.mk.t===1?'<span class="bg sp">Spoil</span>':c.k==='shep'&&S.mk.t===0?'<span class="bg sp">Beats Spoil</span>':'')}
   else if(P==='ground'){cls='ok';badge=rb(gbRank(0,c),c,S.gb.k)}
   else if(P==='ruck'){if(c.k==='hit'){cls='ok'+(S.useHit?' sel':'');badge=`<span class="bg w">${c.tw==='ruckm'?'Wins a tie; a loss spills':'Wins a tie'}</span>`}}
@@ -1097,7 +1099,7 @@ let lastHandP='';function rHand(){const h=S.hands[0],P=S.phase,sel=S.sel,mine=P=
  $('#oppinfo').innerHTML=`<span class="chip c1">CPU</span> ${P==='def'?`${S.hands[1].length} in hand, 1 face down`:`holds ${S.hands[1].length} + Reload`} · ${TDK[S.td?.[1]||'balanced'].n} deck ${S.decks[1].length}`}
 function btn(act,label,sub,cls,extra){return`<button class="btn ${cls||''}" data-act="${act}"${extra||''}>${label}${sub?`<small>${sub}</small>`:''}</button>`}
 /* matchup odds: share of CPU-v-CPU games the first deck wins against the second (3,000 games a pairing, half from each end) */
-const MU={"balanced":{"rungun":48,"kicking":45,"pressure":52,"lockdown":44,"opp":50,"mids":51,"core":58},"rungun":{"balanced":52,"kicking":52,"pressure":49,"lockdown":55,"opp":50,"mids":50},"kicking":{"balanced":55,"rungun":48,"pressure":49,"lockdown":46,"opp":52,"mids":48},"pressure":{"balanced":48,"rungun":51,"kicking":51,"lockdown":56,"opp":48,"mids":50},"lockdown":{"balanced":56,"rungun":45,"kicking":54,"pressure":44,"opp":51,"mids":45},"opp":{"balanced":50,"rungun":50,"kicking":48,"pressure":52,"lockdown":49,"mids":49},"mids":{"balanced":49,"rungun":50,"kicking":52,"pressure":50,"lockdown":55,"opp":51},"core":{"balanced":42}};
+const MU={"balanced":{"rungun":49,"kicking":45,"pressure":51,"lockdown":45,"opp":48,"mids":51,"core":59},"rungun":{"balanced":51,"kicking":52,"pressure":50,"lockdown":58,"opp":52,"mids":50},"kicking":{"balanced":55,"rungun":48,"pressure":50,"lockdown":47,"opp":51,"mids":51},"pressure":{"balanced":49,"rungun":50,"kicking":50,"lockdown":55,"opp":49,"mids":51},"lockdown":{"balanced":55,"rungun":42,"kicking":53,"pressure":45,"opp":49,"mids":46},"opp":{"balanced":52,"rungun":48,"kicking":49,"pressure":51,"lockdown":51,"mids":48},"mids":{"balanced":49,"rungun":50,"kicking":49,"pressure":49,"lockdown":54,"opp":52},"core":{"balanced":41}};
 const muPct=(a,b)=>a===b?50:MU[a]?.[b];
 function muText(a,b){if(!TDK[a]||!TDK[b])return'';const p=muPct(a,b);if(p==null)return`${TDK[a].n} v ${TDK[b].n}: ${a==='core'?'Core is the starter deck, weaker than every team deck':b==='core'?'Core is the starter deck, so expect to win more':'not tested'}`;return`${TDK[a].n} v ${TDK[b].n}: ${p}%${p>=53?' (a good matchup)':p<=47?' (a tough matchup)':''}`}
 function muMenu(){const a=$('#td').value,b=$('#tdc').value,el=$('#muline');if(!el)return;el.textContent=a==='random'||b==='random'?'Matchup odds show when both decks are picked.':'Matchup: '+muText(a,b)+' in CPU-v-CPU tests.'}
