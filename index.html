@@ -399,6 +399,39 @@ body.titled{overflow:hidden}
 #hand.ruckon .card.ruck{outline:3px solid var(--gold);outline-offset:2px;margin:3px 2px;box-shadow:0 0 0 3px #ffd23f40,0 8px 22px #0007;transform:translateY(-4px)}#hand.ruckon .card.ruck:hover{transform:translateY(-8px)}#hand.ruckon .card.ruck .hd{background:#a8651a}#hand.ruckon .card:not(.ruck):not(.ok){opacity:.3}@media(prefers-reduced-motion:no-preference){#hand.ruckon .card.ruck{animation:rpulse 1.6s ease-in-out 2}}@keyframes rpulse{50%{box-shadow:0 0 0 7px #ffd23f55,0 8px 22px #0007}}
 .pstat{display:inline-flex;align-items:baseline;gap:7px;padding:3px 11px;border-radius:999px;border:1.5px solid currentColor;background:#0b1a10d9;color:#e8efe9;line-height:1.2;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}.pstat b{font:600 15px/1.1 Oswald,sans-serif;letter-spacing:.03em;text-transform:uppercase}.pstat small{font-size:12px;opacity:.85}.pstat small.sh{display:none}.pstat.st-stop{color:#f0b35a}.pstat.st-prot{color:#7dd3fc}.pstat.st-open{color:#ff8a65}.pstat.st-con{color:var(--gold)}.pstat.st-line{color:#c4cdc6}.pstat b,.pstat small{color:#f3f6f3}.pstat.st-open b{color:#ffb199}.pstat.st-prot b{color:#bfe9ff}.pstat.st-con b{color:var(--gold)}.pstat.st-stop b{color:#ffd39a}
 @media (max-width:700px){.pstat{padding:2px 8px;gap:5px;max-width:64%}.pstat b{font-size:12.5px}.pstat small.lg{display:none}.pstat small.sh{display:inline;font-size:10.5px}}
+
+/* UX pass */
+.dir i{font-style:normal}.dir .ds{display:none}
+@media (max-width:700px){.dir .dl{display:none}.dir .ds{display:inline}}
+body.fit .card .bg,body.fit .card .bg.w,body.fit .card .bg.sp{position:static;display:block;margin:auto 6px 6px;text-align:center;font-size:11.5px;line-height:1.15;padding:4px 5px;border-radius:6px}
+body.fit .card .bg+.bg{margin-top:0}
+body.fit #prompt{display:flex;flex-direction:column}
+body.fit #prompt>p{flex:none}
+.feed{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.feed h4{font:600 14px Oswald,sans-serif;margin:0 0 6px;color:var(--mute);letter-spacing:.01em}
+.feed ol{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.feed li{display:flex;gap:8px;font-size:13.5px;line-height:1.35;color:var(--ink)}
+.feed li:first-child{font-weight:600}
+.feed li:not(:first-child){opacity:.78}
+.feed .lt{width:38px;font-size:12px}
+.feed .chip{font-size:11px;padding:2px 5px;vertical-align:1px}
+@media (max-width:700px),(max-height:560px){.feed{display:none}}
+.qmgo{position:sticky;bottom:-20px;margin:12px -22px -20px;padding:12px 22px;background:var(--panel);border-top:1px solid var(--line);border-radius:0 0 18px 18px;align-items:center;z-index:2}
+.qmsum{margin-left:auto;font-size:14px;color:var(--mute)}
+@media (max-width:600px){.qmsum{display:none}}
+.qmbox .segrow{display:inline-flex;margin-right:28px;vertical-align:middle}
+@media (min-width:1000px){#achtoast{left:auto;right:16px;transform:none;top:16px}}
+.endbox>.btns{position:sticky;bottom:-20px;margin:14px -22px -20px;padding:12px 22px;background:var(--panel);border-top:1px solid var(--line);border-radius:0 0 18px 18px;z-index:2}
+/* phone: the prompt takes what it needs, the hand gets the rest */
+@media (max-width:700px){
+ body.fit .game{grid-template-rows:auto auto minmax(0,1fr)}
+ body.fit #prompt{max-height:32dvh}
+ body.fit .handwrap{display:flex;flex-direction:column;min-height:0}
+ body.fit .hand{flex:1;min-height:0;align-items:stretch}
+ body.fit .card{min-height:150px;max-height:300px}
+ body.fit .card .bd{padding-left:6px;padding-right:6px}
+ body.fit .card .bd{-webkit-line-clamp:unset;display:block;flex:1 1 auto;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 12px),transparent);mask-image:linear-gradient(#000 calc(100% - 12px),transparent)}
+}
 </style>
 </head>
 <body class="fit">
@@ -461,7 +494,7 @@ body.titled{overflow:hidden}
 
 <div class="pitch">
   <div class="fx" id="fx" aria-hidden="true"></div>
-  <div class="dir"><span>CPU kicks this way <b>&larr;</b></span><span class="pstat" id="pstat" role="status" aria-live="polite"></span><span><b>&rarr;</b> You kick this way</span></div>
+  <div class="dir"><span><i class="dl">CPU kicks this way </i><i class="ds">CPU </i><b>&larr;</b></span><span class="pstat" id="pstat" role="status" aria-live="polite"></span><span><b>&rarr;</b><i class="dl"> You kick this way</i><i class="ds"> You</i></span></div>
   <svg id="gdefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="wildc" x1="0" y1="0" x2=".55" y2=".55" spreadMethod="reflect"><stop offset="0" stop-color="#ff5fa2"/><stop offset=".2" stop-color="#ffd84a"/><stop offset=".4" stop-color="#6dffb0"/><stop offset=".6" stop-color="#4cc3ff"/><stop offset=".8" stop-color="#a77bff"/><stop offset="1" stop-color="#ff7ae0"/><animateTransform attributeName="gradientTransform" type="translate" values="0 0;.55 .55;0 0" dur="6s" repeatCount="indefinite"/></linearGradient><linearGradient id="wildsh" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".47" stop-color="#fff" stop-opacity=".75"/><stop offset=".53" stop-color="#fff" stop-opacity=".75"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="-1 -1;-1 -1;1 1" keyTimes="0;.55;1" dur="4.5s" repeatCount="indefinite"/></linearGradient></defs></svg>
   <svg id="field" viewBox="0 0 1240 600" role="img" aria-label="The oval, split into 6 by 3 zones">
     <defs>
@@ -584,7 +617,7 @@ const KICKS=['kick','punt','ban','bomb','swit','torp'],FLIPDEF=['tackle','smoth'
 const RKN=['—','Reload','No match','Partial','Exact'];
 const RT={tap:{n:'Tap to advantage',d:'Win: a zone forward at ball-ups. Beats palm down.',beats:'palm'},palm:{n:'Palm down',d:'Win: +1 in your next contest. Beats third man up.',beats:'third'},third:{n:'Third man up',d:'Win: steal it at the stoppage. Beats tap.',beats:'tap'}};
 const REQN={any:'colour or shape',col:'colour',exact:'exact match'},REQQ={any:33/60,col:20.25/60,exact:7.5/60}/* chance one turned card qualifies, 60-card deck: 48 regular (each symbol x3) + 9 base wilds + 3 team wilds */;
-const DHINT={tackle:'Beats Reload, Run, Burst, handballs (free kick on a 3rd in a row); rushes kicks',smoth:'Beats kicks, snaps and handballs; +1 in the ground ball',bump:'Beats carries and handballs',press:'Kick −1, snap −1 card, handballs to ground',stand:'After a mark: kick −1, shot −1 card, handballs to ground',tag:'Cancels any play; on the mark, ends their protection',rush:'In your D50: knocks a snap or kick through'};
+const DHINT={tackle:'Beats Reload, carries, handballs; rushes kicks',smoth:'Beats kicks, snaps, handballs',bump:'Beats carries and handballs',press:'Kick −1, snap −1 card, handballs to ground',stand:'After a mark: kick −1, shot −1 card, handballs to ground',tag:'Cancels any play; on the mark, ends their protection',rush:'In your D50: knocks a snap or kick through'};
 const fw=(t,c)=>t===0?c:5-c,col=(t,f)=>t===0?f:5-f;
 const fwd=(z,t)=>({c:col(t,Math.min(5,fw(t,z.c)+1)),r:z.r});
 const cm=(a,b)=>a.c===b.c||/c/.test(a.w||'')||/c/.test(b.w||''),sm=(a,b)=>a.s===b.s||/s/.test(a.w||'')||/s/.test(b.w||'');
@@ -1065,7 +1098,7 @@ function roleCards(){const cur=curRole();return rolesLeft(0).map(k=>{const r=ROL
 const chipRow=(lab,act,o,cur)=>`<div class="chips"><span class="mute">${lab}</span>${Object.keys(o).map(k=>`<button class="hmc${k===cur?' hot':''}" data-act="${act}" data-k="${k}" aria-pressed="${k===cur}" title="${o[k].d}">${o[k].n}</button>`).join('')}</div><p class="hmkey hmx">${o[cur].n}: ${o[cur].d}.</p>`;
 function ruckCards(){return Object.keys(RT).map(k=>{const r=RT[k],win=(S.thr&&k==='tap'?'Knock it into the corridor.':r.d.replace(/^Win: /,'').replace(/ Beats .*$/,''));
  return`<button class="card ruck ok" data-act="tac" data-k="${k}"><span class="hd"><small>Ruck</small><b>${r.n}</b></span><span class="sy"><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${RICON[k]}</svg></span><span class="bd"><i class="ul">If you win</i>${win}</span><span class="rbt">Beats ${RT[r.beats].n}</span></button>`}).join('')}
-function cardHTML(c,i,cls,badge){if(CV==='print')return printHTML(c,i,cls,badge);if(c==='R'){const td=S?.td?.[0]||'balanced',rl=RLT[td],tm=true;return`<button class="card rel ${cls}${tm?' tmc':''}" data-i="R"${tm?` style="--tc:${TDC[td]}"`:''}><span class="hd"><small>${tm?'Reload':'Always in hand'}${tm?`<em class="tmb${(TDK[td].s||TDK[td].n).length>9?' lg':''}">${TDK[td].s||TDK[td].n}</em>`:''}</small><b>${rl.n}</b></span><span class="sy rsy">${RSYM(44)}</span>${S&&S.poss!==0&&S.phase!=='ruck'||S&&['def','mark','ground'].includes(S.phase)?`<span class="bd"><i class="ul" style="color:#111">Without the ball</i>${rl.f||'Chase: no card spent. Strips their momentum; Burst or Coast to Coast goes 1 zone short. Rank 1 in contests.'}</span>`:`<span class="bd"><i class="ul" style="color:#111">With the ball</i>${rl.d}${td==='balanced'?'':' A Tackle catches you, except after a mark.'}</span>`}${badge||''}</button>`}
+function cardHTML(c,i,cls,badge){if(CV==='print')return printHTML(c,i,cls,badge);if(c==='R'){const td=S?.td?.[0]||'balanced',rl=RLT[td],tm=true;return`<button class="card rel ${cls}${tm?' tmc':''}" data-i="R"${tm?` style="--tc:${TDC[td]}"`:''}><span class="hd"><small>${tm?'Reload':'Always in hand'}${tm?`<em class="tmb${(TDK[td].s||TDK[td].n).length>9?' lg':''}">${TDK[td].s||TDK[td].n}</em>`:''}</small><b>${rl.n}</b></span><span class="sy rsy">${RSYM(44)}</span>${S&&S.poss!==0&&S.phase!=='ruck'||S&&['def','mark','ground'].includes(S.phase)?`<span class="bd"><i class="ul" style="color:#111">Without the ball</i>${rl.f||'Chase: free. Kills their momentum and cuts a Burst short.'}</span>`:`<span class="bd"><i class="ul" style="color:#111">With the ball</i>${rl.d}${td==='balanced'?'':' A Tackle catches you, except after a mark.'}</span>`}${badge||''}</button>`}
  const d=c.tw?{...K[c.k],...TW[c.tw],sh:TW[c.tw].sh||K[c.k].sh}:K[c.k],tm=c.tm&&TDK[c.tm];return`<button class="card ${d.t} ${cls}${tm?' tmc':''}${c.gold?' gold':''}${c.tw&&TW[c.tw].tour?' tourc':''}" data-i="${i}"${tm?` style="--tc:${TDC[c.tm]}"`:''}><span class="hd"><small>${TY[d.t]}${tm?`<em class="tmb${(tm.s||tm.n).length>9?' lg':''}">${tm.s||tm.n}</em>`:''}</small><b>${d.n}</b></span><span class="sy">${sym(c,44)}</span><span class="bd"><i class="ul">${d.u?d.u:d.so?'Shot only':c.k==='hit'?'Ruck':c.k==='hard'?'Ground ball':c.k==='shep'||c.k==='scream'?'Mark contest':d.t==='def'?'Defending':'With the ball'}</i>${d.d}</span>${d.sh?`<span class="cs"><i class="ul">Shot</i>${d.sh}</span>`:''}${['quick','gng'].includes(c.k)?'':'<span class="chb">or handball 1 zone</span>'}${badge||''}</button>`}
 const rb=(r,c,k)=>{const raw=rk(c,k);return`<span class="bg l${raw>=4?2:raw===3?1:0}">${RKN[raw]} · ${r}</span>`};
 /* PLAY STATUS: one badge that says what kind of play this is */
@@ -1129,7 +1162,7 @@ function rPrompt(){let h='',b='';const P=S.phase,sel=S.sel;const rof=SV.offer&&P
  else if(P==='over'){const m=pts(0)-pts(1);h=`<b>${m>0?'You win by '+m+'.':m<0?'CPU wins by '+(-m)+'.':'A draw!'}</b> You ${S.score[0][0]}.${S.score[0][1]} (${pts(0)}), CPU ${S.score[1][0]}.${S.score[1][1]} (${pts(1)}).`+hmCtl();b=btn('new','Play again')+btn('summary','Match summary')}
  if(S.hints&&P!=='over'){const key=P==='play'?(S.poss===0?(S.set?'set':'play'):''):P==='def'?'def':P;if(TIPS[key])h+=`<span class="tip">Tip: ${TIPS[key]}</span>`}
  if(!S.learn)b+=btn('hints',S.hints?'Hide tips':'Show tips','','ghost');
- $('#prompt').innerHTML=`${rof}${coach()}<p>${h}</p><div class="btns">${b}</div>`}
+ $('#prompt').innerHTML=`${rof}${coach()}<p>${h}</p><div class="btns">${b}</div>${P!=='place'&&S.log.length?`<div class="feed"><h4>Recent plays</h4><ol>${S.log.slice(0,5).map(l=>`<li><span class="lt">${l.tm}</span><span>${l.t==null?'':`<span class="chip c${l.t}">${T[l.t].s}</span> `}${l.x}</span></li>`).join('')}</ol></div>`:''}`}
 /* GUIDED FIRST MATCH: one lesson the first time each situation comes up */
 const mine=()=>S.phase==='play'&&S.poss===0,idle=()=>mine()&&!S.sel;
 const LESSONS=[
@@ -1150,7 +1183,7 @@ function coach(){if(!S.learn)return'';const seen=S.seen;if(S.cl){const L=LESSONS
  const L=LESSONS.find(x=>!seen.includes(x.id)&&x.w());S.cl=L?L.id:null;if(!L)return'';
  return`<div class="coach"><small>Coach · ${seen.length+1} of ${LESSONS.length}</small><b>${L.h}</b><span>${L.t}</span><button class="btn ghost" data-act="coach">Got it</button></div>`}
 const TIPS={place:'put each player where their bonus counts: a Goal Kicker where you take set shots, a Crumber where the ball spills in your forward 50, a Lockdown on their Goal Kicker, a Midfielder where the ball hits the ground. A Key Marker works at either end: intercept in defence or mark up forward.',
- ruck:'tap beats palm, palm beats third man up, third man up beats tap.',
+ 
  play:'a kick needs a card in hand that matches it for the mark contest. Handball with a card you don\'t need. Only kick cards can shoot: Drop Punt is the accurate one, Banana the pocket specialist. A third handball in a row can be held up by a Tackle. Long kicks to a boundary row with no match go out on the full.',
  set:'going back protects you from Tackle, Bump and Smother and gives set-shot odds, but the defence draws a card. It\'s also the one time a Reload is safe, so it\'s the moment to throw away a poor hand. A handball or carry plays on: +1 in your next contest, but a Tackle or Bump can catch you.',
  def:'guess their play. Tackle beats Reload and carries, Smother beats kicks and handballs, Bump beats carries and handballs. After a mark, a Tackle catches a player who plays on (handball or carry) but gives away 50 m if they kick. Discard an attack card you don\'t need for a fresh one. A defence card that works draws you a card.',
@@ -1536,7 +1569,7 @@ function qmRender(){const o=$('#qmov'),u=unlocked(),n=played(),ys=$('#td').value
  const tile=(k,sel,side)=>{const lk=k!=='random'&&!u.includes(k),x=UNL.find(q=>q[0]===k),mu=side==='tdc'&&k!=='random'&&ys!=='random'&&!lk?muPct(ys,k):null;return`<button class="dt" data-qd="${side}" data-v="${k}" aria-pressed="${sel===k}" ${lk?'disabled':''} style="--tc:${TDC[k]||'#888'}"><b>${k==='random'?'Random':TDK[k].n}</b><span>${k==='random'?'Any unlocked deck':TDS[k]}</span>${lk?`<i>Locked · ${x[1]-n} more match${x[1]-n===1?'':'es'}</i>`:mu!=null?`<i>You win ${mu}% in tests</i>`:k!=='random'&&twn(k)?`<i>${esc(twn(k))}</i>`:''}</button>`};
  const seg=(id,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-qs="${id}" data-v="${v}" aria-pressed="${$('#'+id).value===v}">${l}</button>`).join('')}</div>`;
  const nx=UNL.find(q=>!u.includes(q[0])),vis=keys.filter(k=>u.includes(k)||(nx&&k===nx[0])),hid=keys.length-vis.length,more=hid?`<p class="qmmore">${hid} more deck${hid===1?'':'s'} unlock as you play.</p>`:'';
- o.innerHTML=`<div class="endbox qmbox" role="dialog" aria-modal="true" aria-labelledby="qmh"><h2 class="th2" id="qmh">Quick match</h2><h3 class="th">Your deck</h3><div class="dtiles">${vis.map(k=>tile(k,ys,'td')).join('')}</div>${more}<h3 class="th">Opponent</h3><div class="dtiles">${vis.concat(u.length>1?['random']:[]).map(k=>tile(k,os,'tdc')).join('')}</div><p class="qmmu">${ys!=='random'&&os!=='random'?esc(muText(ys,os))+' in CPU-v-CPU tests.':'Matchup odds show when both decks are picked.'}${setupsOn()?'':` Defensive setups open after ${SETUP_AT-n} more match${SETUP_AT-n===1?'':'es'}.`}</p><div class="segrow"><span>CPU</span>${seg('diff',[['easy','Easy'],['normal','Normal'],['hard','Hard']])}</div><div class="segrow"><span>Quarters</span>${seg('ql',[['240','4 min'],['480','8 min'],['960','16 min'],['1200','20 min']])}</div><div class="btns"><button class="btn hot" data-qm="go">Start match</button><button class="btn ghost" data-qm="close">Back</button></div></div>`;o.hidden=false}
+ o.innerHTML=`<div class="endbox qmbox" role="dialog" aria-modal="true" aria-labelledby="qmh"><h2 class="th2" id="qmh">Quick match</h2><h3 class="th">Your deck</h3><div class="dtiles">${vis.map(k=>tile(k,ys,'td')).join('')}</div>${more}<h3 class="th">Opponent</h3><div class="dtiles">${vis.concat(u.length>1?['random']:[]).map(k=>tile(k,os,'tdc')).join('')}</div><p class="qmmu">${ys!=='random'&&os!=='random'?esc(muText(ys,os))+' in CPU-v-CPU tests.':'Matchup odds show when both decks are picked.'}${setupsOn()?'':` Defensive setups open after ${SETUP_AT-n} more match${SETUP_AT-n===1?'':'es'}.`}</p><div class="segrow"><span>CPU</span>${seg('diff',[['easy','Easy'],['normal','Normal'],['hard','Hard']])}</div><div class="segrow"><span>Quarters</span>${seg('ql',[['240','4 min'],['480','8 min'],['960','16 min'],['1200','20 min']])}</div><div class="btns qmgo"><button class="btn hot" data-qm="go">Start match</button><button class="btn ghost" data-qm="close">Back</button><span class="qmsum">${esc(TDK[ys]?.n||'Random')} v ${esc(TDK[os]?.n||'Random')}</span></div></div>`;o.hidden=false}
 function showQM(){closeMenu();qmRender();setTimeout(()=>$('#qmov [data-qm="go"]')?.focus({preventScroll:true}),30)}
 $('#qmov').addEventListener('click',e=>{const o=$('#qmov'),d=e.target.closest('[data-qd]'),g=e.target.closest('[data-qs]'),b=e.target.closest('[data-qm]');
  if(d&&!d.disabled){$('#'+d.dataset.qd).value=d.dataset.v;muMenu();qmPrefs(true);qmRender();return}
