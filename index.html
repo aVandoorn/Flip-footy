@@ -502,6 +502,14 @@ body.fit .card.pr .ptx{-webkit-mask-image:linear-gradient(#000 calc(100% - 13px)
 .card.pr .part{box-shadow:inset 0 1px 3px #0003}
 .pcs{box-shadow:0 1px 3px #0005,inset 0 0 0 1.5px #13201a1f}
 .card.pr .part{min-height:0;padding:4px 2px}.card.pr .part .mm{max-height:38px}.card.pr .part>svg:not(.mm){width:36px;height:36px}
+.clk{position:relative;border-radius:10px;transition:background .3s}
+.clk.l30{background:#dc262618;box-shadow:inset 0 0 0 2px #dc2626}
+.clk.l30 b{color:#f87171;animation:l30p 1s ease-in-out infinite}
+.clk.l30 i{display:block;font:700 10px/1.1 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#dc2626;border-radius:4px;padding:2px 5px;margin-top:2px;font-style:normal}
+.clk.hit{animation:l30h .6s ease-out 2}
+@keyframes l30p{50%{opacity:.45}}
+@keyframes l30h{0%{transform:scale(1)}30%{transform:scale(1.18)}100%{transform:scale(1)}}
+.noanim .clk.l30 b,.noanim .clk.hit{animation:none}@media (prefers-reduced-motion:reduce){.clk.l30 b,.clk.hit{animation:none}}
 </style>
 </head>
 <body class="fit">
@@ -1193,7 +1201,8 @@ const SFX=(()=>{let ac=null,on=(()=>{try{return localStorage.getItem('kc_snd')!=
   goal:a=>{hiss(a,{lo:250,hi:2200,at:.35,peak:.32,dec:1.8});hiss(a,{lo:900,hi:4000,at:.3,peak:.12,dec:1.4,dl:.1});[523,659,784].forEach((f,i)=>tone(a,{f,type:'triangle',peak:.12,dec:.25,dl:.15+i*.11}))},
   siren:a=>{const t0=a.currentTime,o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain();o.type='sawtooth';o.frequency.value=480;l.frequency.value=5;lg.gain.value=14;l.connect(lg).connect(o.frequency);const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(.12,t0+.15);g.gain.setValueAtTime(.12,t0+1.3);g.gain.exponentialRampToValueAtTime(0.0001,t0+1.8);o.connect(f).connect(g).connect(a.destination);o.start(t0);l.start(t0);o.stop(t0+1.9);l.stop(t0+1.9)},
   win:a=>{hiss(a,{lo:250,hi:2600,at:.4,peak:.3,dec:2.4});[523,659,784,1047].forEach((f,i)=>tone(a,{f,type:'triangle',peak:.13,dec:.35,dl:i*.13}))},
-  pick:a=>[880,1320].forEach((f,i)=>tone(a,{f,type:'triangle',peak:.1,dec:.18,dl:i*.08}))};
+  warn:a=>[1046,1046,1046].forEach((f,i)=>tone(a,{f,type:'square',peak:.07,dec:.12,dl:i*.2})),
+pick:a=>[880,1320].forEach((f,i)=>tone(a,{f,type:'triangle',peak:.1,dec:.18,dl:i*.08}))};
  const play=n=>{const a=ctx();if(a&&P[n])try{P[n](a)}catch(_){}};
  return{play,get on(){return on},set on(v){on=!!v;try{localStorage.setItem('kc_snd',v?'1':'0')}catch(_){}if(v)play('pick')}}})();
 let sndPh=null;
@@ -1506,7 +1515,8 @@ function rStats(){const L=[['Goals','g'],['Behinds','b'],['Shots at goal','sh'],
  $('#stats').innerHTML=L.map(([n,k])=>`<tr><td>${n}</td><td>${k==='xg'?(S.st[0].xg||0).toFixed(1):S.st[0][k]??0}</td><td>${k==='xg'?(S.st[1].xg||0).toFixed(1):S.st[1][k]??0}</td></tr>`).join('')}
 function rLog(){$('#log').innerHTML=S.log.map(l=>`<li><span class="lt">Q${l.q} ${l.tm}</span><span>${l.t==null?'':`<span class="chip c${l.t}">${T[l.t].s}</span> `}${l.x}</span></li>`).join('')}
 function rScore(){const hb=t=>S.poss===t&&S.phase!=='over',tm=t=>`<div class="tm t${t}${hb(t)?' has':''}"><span class="nm">${S.tour?esc(t?S.tour.on:S.tour.yn):T[t].n}<i>${hb(t)?'has the ball':'&nbsp;'}</i><span class="mtr"><span class="pp${tk(t)?' on':''}" title="Momentum (up to 5): earned by playing on, Run &amp; Bounce, Give &amp; Go, breaking a Tackle or Bump, a palm-down ruck win, a Long Bomb or Torpedo into the 50, and some cards. Kept through turnovers; a Chase knocks one off. Spend one for +1 in a mark contest or ground ball.">${[0,1,2,3,4].map(i=>`<b class="${tk(t)>i?'on':''}"></b>`).join('')}<em>Momentum</em></span></span></span></span><span class="sc">${S.score[t][0]}.${S.score[t][1]} <span>(${pts(t)})</span></span></div>`;
- $('#sb').innerHTML=tm(0)+`<div class="clk">${S.phase==='over'?'Full time':'Q'+S.q}<b>${clockStr()}</b></div>`+tm(1)}
+ const l30=S.phase!=='over'&&S.clock>0&&S.clock<=30,f30=l30&&S.q30!==S.q;if(f30){S.q30=S.q;log('⏱ Last 30 seconds of the quarter!');if(!window.__quiet)SFX.play('warn')}
+ $('#sb').innerHTML=tm(0)+`<div class="clk${l30?' l30':''}${f30?' hit':''}">${S.phase==='over'?'Full time':'Q'+S.q}<b>${clockStr()}</b>${l30?'<i>Last 30 s</i>':''}</div>`+tm(1)}
 function render(){if(titleOn&&MP&&MP.live&&MP.mode==='guest')hideTitle();if(MP&&MP.busy)return;document.body.classList.toggle('nohand',S.phase==='brk'||S.phase==='over');rScore();rStat();rField();rPrompt();rHand();rEx();rStats();rWorm();rLog();rEnd();fxScan();dockScroll();svQueue();mpPost()}
 /* phone: when the choice changes, bring the prompt up under the pinned board */
 let dockKey='';function dockScroll(){if(!document.body.classList.contains('dock')||document.body.classList.contains('fit'))return;const k=[S.phase,S.poss,S.sel?.i,S.sel?.step,S.q].join('|');if(k===dockKey)return;dockKey=k;const pr=$('#prompt'),st=document.querySelector('.stk'),y=pr.getBoundingClientRect().top+scrollY-st.offsetHeight-6;if(Math.abs(scrollY-y)>8&&S.phase!=='over')scrollTo({top:Math.max(0,y),behavior:document.body.classList.contains('noanim')?'auto':'smooth'})}
