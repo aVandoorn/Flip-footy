@@ -526,6 +526,8 @@ body.fit .card.pr .ptx{-webkit-mask-image:linear-gradient(#000 calc(100% - 13px)
     <div id="cfg" hidden>
     <label for="ql" class="mute">Quarters</label>
     <select id="ql"><option value="240" selected>4 min</option><option value="480">8 min</option><option value="960">16 min</option><option value="1200">20 min</option></select>
+    <label for="ncol" class="mute">Ground</label>
+    <select id="ncol"><option value="6" selected>6 columns</option><option value="7">7 columns (centre)</option></select>
     <label for="diff" class="mute">CPU</label>
     <select id="diff"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select>
     <label for="td" class="mute">Your deck</label>
@@ -585,7 +587,7 @@ body.fit .card.pr .ptx{-webkit-mask-image:linear-gradient(#000 calc(100% - 13px)
       <ellipse cx="620" cy="300" rx="590" ry="286"/>
       <rect x="555" y="235" width="130" height="130" stroke-opacity=".7"/>
       <circle cx="620" cy="300" r="64"/><circle cx="620" cy="300" r="14"/>
-      <g clip-path="url(#ov)"><circle cx="30" cy="300" r="393"/><circle cx="1210" cy="300" r="393"/></g>
+      <g clip-path="url(#ov)"><circle class="a50" cx="30" cy="300" r="393"/><circle class="a50" cx="1210" cy="300" r="393"/></g>
       <rect x="30" y="278" width="34" height="44"/><rect x="1176" y="278" width="34" height="44"/>
     </g>
     <g stroke="#fff" stroke-linecap="round">
@@ -652,11 +654,15 @@ body.fit .card.pr .ptx{-webkit-mask-image:linear-gradient(#000 calc(100% - 13px)
 {
 const $=s=>document.querySelector(s);
 const rand=n=>Math.floor(Math.random()*n);
-const CX=620,CY=300,RX=590,RY=286,W=RX*2/6,U=[-1,-1/3,1/3,1];
+const CX=620,CY=300,RX=590,RY=286,U=[-1,-1/3,1/3,1];
 const hgt=x=>RY*Math.sqrt(Math.max(0,1-((x-CX)/RX)**2));
+let NC=6,FC=5,W=RX*2/6,VB=[.3,.5,.8,1.2,2,3.1],CN=[];
+const CN6=['deep defensive 50','outer defensive 50','back centre','forward centre','outer forward 50','deep forward 50'],CN7=['deep defensive 50','outer defensive 50','half-back','centre','half-forward','outer forward 50','deep forward 50'];
+function setNC(n){n=n===7?7:6;NC=n;FC=n-1;W=RX*2/n;VB=n===7?[.3,.5,.8,1,1.3,2,3.1]:[.3,.5,.8,1.2,2,3.1];CN=n===7?CN7:CN6;const a=document.querySelectorAll('#field .a50');a.forEach(e=>e.setAttribute('r',(2*W).toFixed(1)));const f=document.getElementById('field');if(f)f.setAttribute('aria-label','The oval, split into '+n+' by 3 zones');const cl=document.querySelector('.cols');if(cl){cl.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))';cl.innerHTML=(n===7?['Deep D50','Outer D50','Half-back','Centre','Half-fwd','Outer F50','Deep F50']:['Deep D50','Outer D50','Back centre','Fwd centre','Outer F50','Deep F50']).map(x=>'<span>'+x+'</span>').join('')}}
+setNC(6);
 const yAt=(x,u)=>CY+u*hgt(x),colX=c=>CX-RX+c*W;
 const T=[{n:'You',s:'YOU',v:''},{n:'CPU',s:'CPU',v:'s'}];
-const CN=['deep defensive 50','outer defensive 50','back centre','forward centre','outer forward 50','deep forward 50']/* both 50s are two columns */;
+/* CN: column names, set by setNC; both 50s are two columns */
 const QN=['first quarter','second quarter','third quarter','last quarter'],BRK=['Quarter time','Half time','Three-quarter time'];
 const COLS=[['red','#e8363f'],['blue','#2f7bff'],['yellow','#ffcc1f'],['white','#f4f4f0']],SHP=['circle','square','triangle','diamond'];
 const K={
@@ -781,8 +787,8 @@ const RKN=['—','Reload','No match','Partial','Exact'];
 const RT={tap:{n:'Tap to advantage',d:'Win: a zone forward at ball-ups. Beats palm down.',beats:'palm'},palm:{n:'Palm down',d:'Win: gain 1 momentum. Beats third man up.',beats:'third'},third:{n:'Third man up',d:'Win: steal it at the stoppage. Beats tap.',beats:'tap'}};
 const REQN={any:'colour or shape',col:'colour',exact:'exact match'},REQQ={any:33/60,col:20.25/60,exact:7.5/60}/* chance one turned card qualifies, 60-card deck: 48 regular (each symbol x3) + 9 base wilds + 3 team wilds */;
 const DHINT={tackle:'Beats Reload, carries, handballs; rushes kicks',smoth:'Beats kicks, snaps, handballs',bump:'Beats carries and handballs',press:'Kick −1, snap −1 card, handballs to ground',stand:'After a mark: kick −1, shot −1 card, handballs to ground',tag:'Cancels any play; on the mark, ends their protection',rush:'In your D50: knocks a snap or kick through'};
-const fw=(t,c)=>t===0?c:5-c,col=(t,f)=>t===0?f:5-f;
-const fwd=(z,t)=>({c:col(t,Math.min(5,fw(t,z.c)+1)),r:z.r});
+const fw=(t,c)=>t===0?c:FC-c,col=(t,f)=>t===0?f:FC-f;
+const fwd=(z,t)=>({c:col(t,Math.min(FC,fw(t,z.c)+1)),r:z.r});
 const cm=(a,b)=>a.c===b.c||/c/.test(a.w||'')||/c/.test(b.w||''),sm=(a,b)=>a.s===b.s||/s/.test(a.w||'')||/s/.test(b.w||'');
 const lv=(a,b)=>{const c=cm(a,b),s=sm(a,b);return c&&s?2:c||s?1:0};
 const STRONG=['torp','c2c','scream','tag','capt'];
@@ -790,8 +796,8 @@ const rk=(c,k)=>c==='R'?1:2+lv(c,k);
 const same=(a,b)=>a.c===b.c&&a.r===b.r;
 let S,timer=null;
 
-function zname(z){const c=z.c,side=c<=1||c>=4?'pocket':'wing';return (MP?T[0].n+'’s ':'your ')+CN[c]+' '+(z.r===1?'corridor':(z.r===0?'top ':'bottom ')+side)}
-function ctr(c,r){let x=colX(c)+W/2;if(c===0)x+=W*.14;if(c===5)x-=W*.14;return[x,yAt(x,(U[r]+U[r+1])/2)]}
+function zname(z){const c=z.c,side=c<=1||c>=FC-1?'pocket':'wing';return (MP?T[0].n+'’s ':'your ')+CN[c]+' '+(z.r===1?'corridor':(z.r===0?'top ':'bottom ')+side)}
+function ctr(c,r){let x=colX(c)+W/2;if(c===0)x+=W*.14;if(c===FC)x-=W*.14;return[x,yAt(x,(U[r]+U[r+1])/2)]}
 function cellPath(c,r){const x0=colX(c),p=[];for(let i=0;i<=14;i++){const x=x0+W*i/14;p.push(x.toFixed(1)+','+yAt(x,U[r]).toFixed(1))}for(let i=14;i>=0;i--){const x=x0+W*i/14;p.push(x.toFixed(1)+','+yAt(x,U[r+1]).toFixed(1))}return'M'+p.join('L')+'Z'}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 /* 48 regular cards share the 16 symbols x3; 9 wilds on top: a wild colour for each shape, a wild shape for each colour, one full wild */
@@ -900,27 +906,27 @@ const myStar=(t,z)=>ownAt(t,z)||null;
 /* star roles: each star is a type of player whose bonus works wherever it stands */
 const ROLES={mark:{n:'Key Marker',a:'M',d:'+1 in mark contests in its zone, at either end'},gk:{n:'Goal Kicker',a:'G',d:'Forward 50 only. Set shots from its zone turn 1 extra card'},crumb:{n:'Crumber',a:'C',d:'Forward 50 only. A snap from its zone straight after winning a ground ball, or a loose-ball soccer, turns 1 extra card'},lock:{n:'Lockdown',a:'L',d:'Defending a mark contest in its zone: wins ties'},mid:{n:'Midfielder',a:'Mi',d:'+1 in ground balls in its zone and the zones beside it; breaks ties in its zone'},run:{n:'Runner',a:'Ru',d:'Draw 1 when your side wins the ball in its zone'}},RMAX=2;
 const midNear=(t,z)=>S.stars.some(s=>s.t===t&&s.k==='mid'&&Math.abs(s.c-z.c)+Math.abs(s.r-z.r)<=1);
-const canGo=(t,k,z)=>!ownAt(t,z)&&((k!=='gk'&&k!=='crumb')||fw(t,z.c)>=4)/* Goal Kickers and Crumbers stay in the forward 50 */,curRole=()=>rolesLeft(0).includes(S.prole)?S.prole:rolesLeft(0)[0];
+const canGo=(t,k,z)=>!ownAt(t,z)&&((k!=='gk'&&k!=='crumb')||fw(t,z.c)>=FC-1)/* Goal Kickers and Crumbers stay in the forward 50 */,curRole=()=>rolesLeft(0).includes(S.prole)?S.prole:rolesLeft(0)[0];
 const roleAt=(t,z,k)=>{const s=ownAt(t,z);return s&&s.k===k?s:null},loneRole=(z,k)=>{const a=starsIn(z).filter(s=>s.k===k);return a.length===1?a[0]:null},rolesLeft=t=>Object.keys(ROLES).filter(k=>S.stars.filter(s=>s.t===t&&s.k===k).length<RMAX);
 let EXID=0;function ex(e){e.id=++EXID;S.ex.push(e)}
 const cname=c=>c==='R'?'Reload':c.tw?TW[c.tw].n:K[c.k].n;
 
 const DIFF=t=>window.__DF?.[t]??(t===1?S.diff||'normal':'normal');
-function newGame(ql,learn){clearTimeout(timer);if(typeof hideTitle==='function'&&!titleQuiet){hideTitle();bootMatch=false;if(SV.offer){SV.offer=null;SV.ready=true}}if(MP&&MP.mode==='guest')return S;if(learn)mpEnd(1);const TD0=learn?['core','core']:TOURM?TOURM.td:MP?.td||window.__TDK||[pickTD($('#td')?.value),pickTD($('#tdc')?.value)];S={ql,q:1,clock:ql,score:[[0,0],[0,0]],tok:[0,0],ball:{c:2,r:1},centre:true,poss:null,lastPoss:null,set:false,mom:0,phase:'place',hands:[[],[]],td:TD0,decks:[mkDeck(TD0[0]),mkDeck(TD0[1])],disc:[[],[]],stars:[],log:[],sel:null,cpuPlay:null,mk:null,gb:null,exPoss:null,ex:[],st:[blank(),blank()],useHit:false,rb:0,zt:Array(18).fill(0),brk:null,fp:[0,0],setup:setupsOn()&&!learn?['man','man']:null,thr:false,hints:!(window.innerWidth<600),diff:learn?'easy':$('#diff')?.value||'normal',learn:!!learn,seen:[],tend:[{},{}],dt:[{},{}],prole:'gk'};
+function newGame(ql,learn){clearTimeout(timer);if(typeof hideTitle==='function'&&!titleQuiet){hideTitle();bootMatch=false;if(SV.offer){SV.offer=null;SV.ready=true}}if(MP&&MP.mode==='guest')return S;if(learn)mpEnd(1);const TD0=learn?['core','core']:TOURM?TOURM.td:MP?.td||window.__TDK||[pickTD($('#td')?.value),pickTD($('#tdc')?.value)];setNC(window.__NC??(+($('#ncol')?.value||6)));S={ql,nc:NC,q:1,clock:ql,score:[[0,0],[0,0]],tok:[0,0],ball:{c:2,r:1},centre:true,poss:null,lastPoss:null,set:false,mom:0,phase:'place',hands:[[],[]],td:TD0,decks:[mkDeck(TD0[0]),mkDeck(TD0[1])],disc:[[],[]],stars:[],log:[],sel:null,cpuPlay:null,mk:null,gb:null,exPoss:null,ex:[],st:[blank(),blank()],useHit:false,rb:0,zt:Array(NC*3).fill(0),brk:null,fp:[0,0],setup:setupsOn()&&!learn?['man','man']:null,thr:false,hints:!(window.innerWidth<600),diff:learn?'easy':$('#diff')?.value||'normal',learn:!!learn,seen:[],tend:[{},{}],dt:[{},{}],prole:'gk'};
  if(TOURM){S.decks=TOURM.decks.map(d=>shuffle(d.map(c=>({...c}))));S.diff=TOURM.diff;S.tour=TOURM.tour;S.perk=TOURM.perk||null;S.pers=[null,TOURM.ps||null];if(S.setup&&TOURM.ps&&PERS[TOURM.ps].su)S.setup[1]=PERS[TOURM.ps].su}drawTo(0,HMAX);drawTo(1,HMAX);log(`Team decks: you ${TDK[TD0[0]].n}, CPU ${TDK[TD0[1]].n}.`,null);if(MP)mpInit();else{log('Teams named. Place your stars, CPU first.',null);cpuPlace()}
  if(learn){S.ql=ql=240;S.clock=240;S.hints=false;for(let i=0;i<5;i++){cpuPlace(0);cpuPlace(1)}log('Guided match: your stars are placed for you.',null);centre()}return S}
 
 /* rules */
-function targets(k,t,b,cd,tb){const out=[],f=fw(t,b.c),tw=cd&&cd.k===k?cd.tw:null,lt=tb||cd&&cd.k===k&&cd.st==='light',x=tb?1:0/* 1 momentum: +1 zone of range */;for(let c=0;c<6;c++)for(let r=0;r<3;r++){const df=fw(t,c)-f,dr=Math.abs(r-b.r),d=Math.abs(df)+dr;let ok=false;
+function targets(k,t,b,cd,tb){const out=[],f=fw(t,b.c),tw=cd&&cd.k===k?cd.tw:null,lt=tb||cd&&cd.k===k&&cd.st==='light',x=tb?1:0/* 1 momentum: +1 zone of range */;for(let c=0;c<NC;c++)for(let r=0;r<3;r++){const df=fw(t,c)-f,dr=Math.abs(r-b.r),d=Math.abs(df)+dr;let ok=false;
  /* every row across costs one zone of range */
  if(tw==='keep'||tw==='chip')ok=d>=1&&d<=2+x;else if(k==='kick'||k==='punt')ok=df>=1&&df+dr<=2+x;else if(k==='bomb')ok=df>=2&&df+dr<=3+x;else if(k==='swit')ok=dr>=1&&d<=2+x;
  else if(k==='run')ok=(df===1||(tw==='bounce'||lt)&&df===2)&&dr===0;else if(k==='burst')ok=(df===2||lt&&df===3)&&dr===0;else if(k==='torp')ok=df>=3&&df<=4+x&&dr===0;else if(k==='c2c')ok=df>=1&&d<=(lt?4:3);else if(k==='gng')ok=d>=1&&d<=2+x;else if(k==='side'||k==='darg')ok=(d===1||lt&&d===2)&&df>=0;else if(k==='quick'||k==='hb')ok=d===1||x&&d===2&&(dr===0||df===0);
  if(ok)out.push({c,r})}return out}
 const shotDn=(c,mk)=>-(c.k==='kick'&&!c.tw?1:0)+(c.tw==='sharp'?2:c.tw==='clutch'?(S.q===4?2:1):c.tw==='chk'&&!mk?1:0)+(c.st==='boot'?1:0)/* extra cards a kick card turns when it shoots */,shotCk=(c,mk)=>(c.tw==='chk'||c.tw==='sneak'&&S.crb)&&!mk?'punt':c.k/* Checkside snaps, and a Goal Sneak's snap straight after a ground ball win, a level easier */;
-function shotBase(t,b,mk){const f=fw(t,b.c),cor=b.r===1;if(f===5)return cor?{n:1,req:mk?'any':'col'}:{n:1,req:'any'}/* F50: corridor snaps need colour; pocket snaps match set shots */;if(f===4)return cor?{n:1,req:mk?'any':'col'}:{n:1,req:mk?'col':'exact'}/* outer forward 50 */;return null}
+function shotBase(t,b,mk){const f=fw(t,b.c),cor=b.r===1;if(f===FC)return cor?{n:1,req:mk?'any':'col'}:{n:1,req:'any'}/* F50: corridor snaps need colour; pocket snaps match set shots */;if(f===FC-1)return cor?{n:1,req:mk?'any':'col'}:{n:1,req:mk?'col':'exact'}/* outer forward 50 */;return null}
 /* ck: the kick card's kind, when known. Banana: F50 pockets only, +1 card. Torpedo: the long bomb from just outside 50 in the corridor: set shot 2 cards, snap 1, shape only; a miss is a behind on its printed colour, else out on the full */
 const pkSpec=n=>({n:Math.max(1,n),req:'any',p:1-(1-REQQ.any)**Math.max(1,n)})/* Pressure Kick: 1 card per momentum, any match */;
-function shotSpec(t,b,mk,dn,ck,ez){if(ck==='chipk')return fw(t,b.c)===5&&b.r===1?{n:0,req:'any',p:1,auto:1}:null/* Chip Kick: right in front, always a goal */;const ban=ck==='ban',tp=ck==='torp';if(ban&&(fw(t,b.c)<4||b.r===1))return null;const lg=tp&&fw(t,b.c)===3&&b.r===1,s=shotBase(t,b,mk)||(lg?{n:mk?2:1,req:'any'}:null);if(!s)return null;let n=s.n+dn+(ban?2:0),req=s.req;/* Banana: +2 cards but one match level harder; Drop Punt: one level easier */if(ban)req=req==='any'?'col':'exact';if(ck==='punt')req=req==='exact'?'col':'any';for(let i=0;i<(ez||0);i++){if(req==='any')n++;else req=req==='exact'?'col':'any'}/* 1 momentum: one level easier */
+function shotSpec(t,b,mk,dn,ck,ez){if(ck==='chipk')return fw(t,b.c)===FC&&b.r===1?{n:0,req:'any',p:1,auto:1}:null/* Chip Kick: right in front, always a goal */;const ban=ck==='ban',tp=ck==='torp';if(ban&&(fw(t,b.c)<FC-1||b.r===1))return null;const lg=tp&&fw(t,b.c)===FC-2&&b.r===1,s=shotBase(t,b,mk)||(lg?{n:mk?2:1,req:'any'}:null);if(!s)return null;let n=s.n+dn+(ban?2:0),req=s.req;/* Banana: +2 cards but one match level harder; Drop Punt: one level easier */if(ban)req=req==='any'?'col':'exact';if(ck==='punt')req=req==='exact'?'col':'any';for(let i=0;i<(ez||0);i++){if(req==='any')n++;else req=req==='exact'?'col':'any'}/* 1 momentum: one level easier */
  if(mk?roleAt(t,b,'gk'):S.crb&&roleAt(t,b,'crumb'))n++/* Goal Kicker on set shots; Crumber on a snap straight after winning a ground ball */;
  const bb=!!(mk&&S.bm&&S.bm.c===b.c&&S.bm.r===b.r),lt=!!((ban||lg)&&S.q>=4&&pts(t)<pts(1-t));if(bb)n++/* Long Bomb marked inside 50 */;if(lt)n++/* chasing late: long shots turn 1 extra */;
  while(n<1){n++;req=req==='any'?'col':'exact'}return{n,req,p:1-(1-(tp?TQ:REQQ)[req])**n,long:lg,bb,lt}}
@@ -928,20 +934,20 @@ function shotSpec(t,b,mk,dn,ck,ez){if(ck==='chipk')return fw(t,b.c)===5&&b.r===1
 const TQ={any:20.25/60,col:7/60,exact:3.25/60};
 function meets(f,k,req){return req==='any'?lv(f,k)>=1:req==='col'?cm(f,k):lv(f,k)===2}
 /* heatmaps: per quarter, per zone (index c*3+r): p plays made there, w ball won there, s scoring shots, g goals */
-function hmQ(){if(!S.hm)S.hm=[];const q=S.q-1;return S.hm[q]||(S.hm[q]={p:[Array(18).fill(0),Array(18).fill(0)],w:[Array(18).fill(0),Array(18).fill(0)],s:[Array(18).fill(0),Array(18).fill(0)],g:[Array(18).fill(0),Array(18).fill(0)]})}
+function hmQ(){if(!S.hm)S.hm=[];const q=S.q-1;return S.hm[q]||(S.hm[q]={p:[Array(NC*3).fill(0),Array(NC*3).fill(0)],w:[Array(NC*3).fill(0),Array(NC*3).fill(0)],s:[Array(NC*3).fill(0),Array(NC*3).fill(0)],g:[Array(NC*3).fill(0),Array(NC*3).fill(0)]})}
 function hmAdd(k,t,z){if(!z||S.phase==='place')return;hmQ()[k][t][z.c*3+z.r]++}
 function give(t,z,mk){if(S.poss!==t&&!S.ki)hmAdd('w',t,z);S.kin=!!S.ki&&mk/* a kick-in, for the status badge */;S.ki=0;S.crb=false;S.bm=null;if(S.poss!==t)S.hc=0;S.poss=t;S.lastPoss=t;S.ball={...z};S.set=mk;S.centre=false;gain(t,z)}
 function gain(t,z){if(roleAt(t,z,'run')&&draw(t,1))log(`${T[t].n} Runner in ${zname(z)}: draw a card.`,t)}
 function throwIn(z,why){ballUp(z);S.thr=true;S.st[0].thr=(S.st[0].thr||0)+1;log(why||'Out of bounds: boundary throw-in.',null)}
 function ballUp(z){S.thr=false;S.ball={...z};S.poss=null;S.centre=false;S.phase='ruck';S.set=false;S.rb=0;log('Ball-up at '+zname(z)+'.',null)}
-function centre(){S.thr=false;S.ball={c:2,r:1};S.poss=null;S.centre=true;S.phase='ruck';S.set=false;S.rb=0;S.exPoss=null}
+function centre(){S.thr=false;S.ball={c:NC===7?3:2,r:1};S.poss=null;S.centre=true;S.phase='ruck';S.set=false;S.rb=0;S.exPoss=null}
 /* MOMENTUM: each side banks up to 5. Earned by playing on, carries and chains, breaking a Tackle or Bump, a palm-down ruck win, a Long Bomb or Torpedo into the 50, and some cards. Kept through turnovers; a Chase knocks 1 off. Spend 1 for +1 in a contest */
 const POOL=()=>window.__TP??0/* a shared pool: earn from the bank, and when it's empty take one from the other side (0 = each side banks its own, up to TMAX) */,TMAX=5,tk=t=>(S.tok||(S.tok=[0,0]))[t]||0,bankT=()=>POOL()?Math.max(0,POOL()-tk(0)-tk(1)):null,gainT=(t,n=1)=>{const a=S.tok||(S.tok=[0,0]),o=1-t,P=POOL();let g=0;
  for(let i=0;i<n;i++){if(!P){if((a[t]||0)<TMAX){a[t]=(a[t]||0)+1;g++}else S.st[t].tw=(S.st[t].tw||0)+1/* earned at the cap: wasted */;continue}if(P-a[0]-a[1]>0){a[t]++;g++}else if(a[o]>0){a[o]--;a[t]++;g++;S.st[t].tst=(S.st[t].tst||0)+1;if(!window.__quiet)log(`The bank is empty: ${T[t].n} take${T[t].v} 1 momentum from ${T[o].n==='You'?'you':T[o].n}.`,t)}}
  if(g)S.st[t].tk=(S.st[t].tk||0)+g;return g};
 const TSTY=t=>window.__TS?.[t]||'bal'/* CPU momentum habits: spend (use them fast), save (hold for big moments), bal */;
 let tokOn=false/* your +1 momentum switch for the contest you're about to pick */;
-function i50(t,a,b,n=0){if(fw(t,a.c)<4&&fw(t,b.c)>=4){S.st[t].i5++;if(n>=2&&gainT(t,1))log(`${T[t].n} go${t===0&&T[t].n==='You'?'':'es'} long into the 50: 1 momentum.`,t)}}
+function i50(t,a,b,n=0){if(fw(t,a.c)<FC-1&&fw(t,b.c)>=FC-1){S.st[t].i5++;if(n>=2&&gainT(t,1))log(`${T[t].n} go${t===0&&T[t].n==='You'?'':'es'} long into the 50: 1 momentum.`,t)}}
 
 const SETUP={press:{n:'Press',d:'+1 in ground balls, −1 defending mark contests'},zone:{n:'Zone',d:'+1 defending mark contests in your back half, −1 in ground balls'},man:{n:'Man on man',d:'+1 defending mark contests in zones where you have a star (other than a Lockdown)'}};
 function midStar(z){return loneRole(z,'mid')}
@@ -965,7 +971,7 @@ function flipEx(a,d,db){const t=S.poss,o=1-t;S.pileOn=null;flipEx0(a,d,db);if(S.
 function flipEx0(a,d,db){const t=S.poss,o=1-t,b={...S.ball},k=a.card,po=S.set&&PLAYON.includes(a.kind),mk=S.set&&!po;if(S.set){S.pot=S.pot||[{m:0,p:0},{m:0,p:0}];S.pot[t].m++;if(po){S.pot[t].p++;gainT(t,1);S.st[t].po=(S.st[t].po||0)+1}S.pot[o].dn=(S.pot[o].dn||0)+1;if(d!=='R'&&d.k==='tackle')S.pot[o].dt=(S.pot[o].dt||0)+1}const read=()=>{const eye=d!=='R'&&(d.st==='eye'||d.tw==='shadow'),n=draw(o,eye?2:1);S.st[o].rp=(S.st[o].rp||0)+1;log(`${T[o].n} read${T[o].v} the play${eye?(d.tw==='shadow'?' (Shadow)':' (Eye sticker)'):''}: draw${T[o].v} ${n>1?n+' cards':'a card'}.`,o);if(d!=='R'&&(d.tw==='sledge'||d.tw==='runw'||d.tw==='shadow')){const tl=tk(t)>0;if(tl)S.tok[t]--;let x=null;if(d.tw!=='shadow'&&S.hands[t].length){x=S.hands[t].splice(rand(S.hands[t].length),1)[0];S.disc[t].push(x)}if(x||tl)log(`${TW[d.tw].n}: ${T[t].n}${x?` discard${T[t].v} a ${cname(x)}`:''}${x&&tl?' and':''}${tl?` lose${T[t].v} 1 momentum`:''}.`,o)}if(d!=='R'&&d.tw==='sus'){const n=Math.min(tk(t),tk(o)>tk(t)?2:1);if(n){S.tok[t]-=n;S.st[o].sus=(S.st[o].sus||0)+n;log(`Sustained Pressure: ${T[t].n} lose${T[t].v} ${n>1?'2 momentum':'1 momentum'}.`,o)}}};S.exPoss=t;S.ex=[];if(S.tend){const T0=S.tend[t];T0[a.kind]=(T0[a.kind]||0)+1;T0.n=(T0.n||0)+1;const D0=S.dt[o],dkk=d==='R'||K[d.k].t==='atk'?'R':d.k;D0[dkk]=(D0[dkk]||0)+1;D0.n=(D0.n||0)+1}S.hc=['hb','quick','gng'].includes(a.kind)?(S.hc||0)+1:a.kind==='reload'?(S.hc||0):0;S.set=false;S.sel=null;S.cpuPlay=null;const swin=S.sw===t;S.sw=null;
  const dbRaw=db,alt=!!a.alt&&k&&k!=='R'&&tk(t)>0&&(k.k==='ban'&&a.kind==='kick'||k.k==='shep'&&a.kind==='quick');if(alt){S.tok[t]--;S.st[t].tks=(S.st[t].tks||0)+1;S.st[t].talt=(S.st[t].talt||0)+1;log(k.k==='ban'?`${T[t].n} spend${T[t].v} 1 momentum: the Banana is kicked like a Kick.`:`${T[t].n} spend${T[t].v} 1 momentum: the Shepherd clears the way, no Tackle or Bump can touch the handball.`,t)}
  const dalt=d!=='R'&&TALT[d.k]&&!(d.k==='stand'&&S.set)&&tk(o)>0&&(db===undefined?true:!!db);if(dalt){S.tok[o]--;S.st[o].tks=(S.st[o].tks||0)+1;S.st[o].talt=(S.st[o].talt||0)+1;db=false;log(`${T[o].n} spend${T[o].v} 1 momentum: the ${K[d.k].n} plays as a ${K[TALT[d.k]].n}.`,o)}
- const pkN=a.kind==='shot'&&a.pk&&k&&k!=='R'&&k.tw==='pk'&&fw(t,b.c)>=4?tk(t):0;if(pkN){S.tok[t]=0;S.st[t].tks=(S.st[t].tks||0)+pkN;S.st[t].pk=(S.st[t].pk||0)+1;log(`${T[t].n} spend${T[t].v} all ${pkN} momentum on the Pressure Kick: ${pkN} card${pkN>1?'s':''}, any match.`,t)}
+ const pkN=a.kind==='shot'&&a.pk&&k&&k!=='R'&&k.tw==='pk'&&fw(t,b.c)>=FC-1?tk(t):0;if(pkN){S.tok[t]=0;S.st[t].tks=(S.st[t].tks||0)+pkN;S.st[t].pk=(S.st[t].pk||0)+1;log(`${T[t].n} spend${T[t].v} all ${pkN} momentum on the Pressure Kick: ${pkN} card${pkN>1?'s':''}, any match.`,t)}
  const cash=a.kind==='shot'&&k&&k!=='R'&&k.tw==='cash'&&(a.cash===2||a.cash===4)&&tk(t)>=a.cash?a.cash:0;if(cash){S.tok[t]-=cash;S.st[t].tks=(S.st[t].tks||0)+cash;S.st[t].cash=(S.st[t].cash||0)+1;log(`${T[t].n} cash${T[t].v==='s'?'es':''} in ${cash} momentum: ${cash===4?'a goal unless it\'s smothered or rushed':'one level easier and 1 extra card'}.`,t)}
  const tb=!cash&&!pkN&&!!a.tb&&tk(t)>0&&a.kind!=='reload'&&a.kind!=='capt',CARRY=['run','burst','c2c','side','darg','hb','quick','gng'].includes(a.kind);if(tb){S.tok[t]--;S.st[t].tks=(S.st[t].tks||0)+1;S.st[t].tb=(S.st[t].tb||0)+1}
  if(!dalt){const dd=d!=='R'&&(d.tw==='swing'||d.tw==='brown'||d.tw==='coach'?'tackle':d.k);if(db===undefined)db=cpuDefTok(o,dd);db=!!db&&tk(o)>0&&TOKDEF.includes(dd);if(db){S.tok[o]--;S.st[o].tks=(S.st[o].tks||0)+1;S.st[o].tdb=(S.st[o].tdb||0)+1;if(d.tw==='pile')S.pileOn=o}}
@@ -986,8 +992,8 @@ function flipEx0(a,d,db){const t=S.poss,o=1-t,b={...S.ball},k=a.card,po=S.set&&P
   if(dk==='tackle'&&!mk){read();show('Caught holding the ball');S.st[o].t++;S.st[o].f++;log(`${T[t].n} reload${T[t].v} straight into a Tackle. Holding the ball, free kick!`,o);give(o,b,true);return endEx(true)}
   S.set=false/* a Reload after a mark counts as playing on: safe this time, but the mark is gone (no set shot, and a Tackle can catch the next play) */;if(mk)S.pot&&S.pot[t]&&S.pot[t].p++;const dn=S.hands[t].length;const kp=rlKeep(t,a,b);S.disc[t].push(...S.hands[t].filter(c=>c!==kp));S.hands[t]=kp?[kp]:[]/* Reload throws the hand away first (Run & Gun keeps 1) */;const n=rlDraw(t,mk,b),hit=rlHit(t,mk);show((dk?K[dk].n+' wasted':'Nothing to chase')+` · discards ${dn-(kp?1:0)}, draws ${n}`+(kp?' · keeps 1':'')+(hit?' · '+T[o].n+' discard'+T[o].v+' 1':''));log(`${T[t].n} reload${T[t].v}: ${kp?`keep${T[t].v} a ${cname(kp)}, `:''}discard${T[t].v} ${dn-(kp?1:0)} and draw${T[t].v} ${n} fresh.${hit?` Pressure: ${T[o].n} discard${T[o].v} a ${cname(hit)}.`:''}${dk?` ${T[o].n} wasted a ${K[dk].n}.`:churn?` ${T[o].n} cycled a ${K[d.k].n}.`:` ${T[o].n} chased, but there was no one to run down.`}${sx?` ${T[o].n} draw${T[o].v} a card while ${o?'it sets':'you set'} up (${S.hands[o].length} in hand).`:''}${mk?` That plays on: the mark is gone.`:''}`,t);return endEx(false)}
  if(mk&&dk==='tackle'){if(k){S.disc[t].pop();S.hands[t].push(k)}
-  if(fw(t,b.c)===5&&b.r===1){/* already in the deep corridor: the 50 takes them onto the goal line, a certain goal */S.st[t].f++;S.st[t].p50=(S.st[t].p50||0)+1;{const q=S.st[t];q.sh=(q.sh||0)+1;q.xg=(q.xg||0)+1}hmAdd('s',t,b);hmAdd('g',t,b);show('50 m penalty on the goal line · certain goal');S.score[t][0]++;S.st[t].g++;log(`${T[o].n} tackle${T[o].v} after the mark: 50 m penalty onto the goal line! GOAL! ${T[t].n} ${S.score[t][0]}.${S.score[t][1]} (${pts(t)}).`,t);S.clock-=4*TICK;endEx(true);centre();log('Centre bounce.',null);return}
-  const z=fw(t,b.c)===5?{c:b.c,r:1}/* deep pocket: the 50 brings them into the corridor */:fwd(b,t);i50(t,b,z,1);S.ball=z;S.set=true;S.st[t].f++;S.st[t].p50=(S.st[t].p50||0)+1;show('50 m penalty: card returned, 1 zone closer');log(`${T[o].n} tackle${T[o].v} after the mark: 50 m penalty! ${T[t].n} take${T[t].v} the kick from ${zname(z)}.`,t);return endEx(false)}
+  if(fw(t,b.c)===FC&&b.r===1){/* already in the deep corridor: the 50 takes them onto the goal line, a certain goal */S.st[t].f++;S.st[t].p50=(S.st[t].p50||0)+1;{const q=S.st[t];q.sh=(q.sh||0)+1;q.xg=(q.xg||0)+1}hmAdd('s',t,b);hmAdd('g',t,b);show('50 m penalty on the goal line · certain goal');S.score[t][0]++;S.st[t].g++;log(`${T[o].n} tackle${T[o].v} after the mark: 50 m penalty onto the goal line! GOAL! ${T[t].n} ${S.score[t][0]}.${S.score[t][1]} (${pts(t)}).`,t);S.clock-=4*TICK;endEx(true);centre();log('Centre bounce.',null);return}
+  const z=fw(t,b.c)===FC?{c:b.c,r:1}/* deep pocket: the 50 brings them into the corridor */:fwd(b,t);i50(t,b,z,1);S.ball=z;S.set=true;S.st[t].f++;S.st[t].p50=(S.st[t].p50||0)+1;show('50 m penalty: card returned, 1 zone closer');log(`${T[o].n} tackle${T[o].v} after the mark: 50 m penalty! ${T[t].n} take${T[t].v} the kick from ${zname(z)}.`,t);return endEx(false)}
  if(mk)draw(o,1)/* going back: the defence sets up */;
  log(`${T[t].n}: ${po?'plays on, ':''}${a.kind==='shot'?(mk?'set shot':'snap at goal'):a.kind==='hb'?'handball to '+zname(a.to):ACTN[a.kind]+' to '+zname(a.to)}.${dk?` ${T[o].n}: ${K[dk].n}.`:churn?` ${T[o].n} discard${T[o].v} a ${K[d.k].n} and draw${T[o].v} 1.`:` ${T[o].n} chase${T[o].v}${m0?`: ${T[t].n==='You'?'you lose':'it loses'} 1 momentum`:''}.`}`,t);
  if(!mk&&dk==='tackle'&&dw==='hunt'&&a.kind==='side'){read();show('Hunted down: free kick');S.st[o].t++;S.st[o].f++;log('The Hunter runs them down! Holding the ball, free kick.',o);give(o,b,true);return endEx(true)}
@@ -1022,7 +1028,7 @@ function flipEx0(a,d,db){const t=S.poss,o=1-t,b={...S.ball},k=a.card,po=S.set&&P
 /* momentum in a contest: each side commits its +1 face down with its card; the CPU decides by where the contest is */
 const TALT={spoil:'smoth',stand:'press',hard:'tackle'}/* with 1 momentum, these defend in general play as another card */,cpuChurnTok=o=>tk(o)>=3&&TSTY(o)!=='save',TOKDEF=['tackle','smoth','bump','press'],SAVE=t=>S.hands[t].some(c=>c.tw==='cash')&&tk(t)<4||S.hands[t].some(c=>c.tw==='pk')&&tk(t)<3&&fw(t,S.ball?.c??0)>=2/* holding Cash In or a Pressure Kick: bank for it */,TOKC=t=>SAVE(t)?9:TSTY(t)==='spend'?.12:TSTY(t)==='save'?.8-.06*tk(t):.42-.05*tk(t)/* what 1 momentum is worth to the CPU: less when it has plenty */;
 function cpuDefTok(o,dk){const n=tk(o);if(!n||!TOKDEF.includes(dk)||SAVE(o))return false;if(TSTY(o)==='spend')return true;if(TSTY(o)==='save')return n>=4&&fw(o,S.ball.c)<=1;if(dk==='tackle'&&S.hands[o].some(c=>c.tw==='pile'))return true;const f=fw(o,S.ball.c);return n>=4||n>=2&&f<=2||f<=1}
-function cpuTok(s,ctx){const n=tk(s);if(!n||SAVE(s))return false;const z=ctx==='mark'?S.mk.to:S.gb.z,f=fw(s,z.c);if(TSTY(s)==='spend')return true;if(TSTY(s)==='save')return n>=4||n>=3&&(f>=4||f<=1);if(n>=3)return true;if(ctx==='mark')return S.mk.t===s?f>=4:f<=1;return f>=4||f<=1||n>=2}
+function cpuTok(s,ctx){const n=tk(s);if(!n||SAVE(s))return false;const z=ctx==='mark'?S.mk.to:S.gb.z,f=fw(s,z.c);if(TSTY(s)==='spend')return true;if(TSTY(s)==='save')return n>=4||n>=3&&(f>=FC-1||f<=1);if(n>=3)return true;if(ctx==='mark')return S.mk.t===s?f>=FC-1:f<=1;return f>=FC-1||f<=1||n>=2}
 function tokWrap(ctx,hc,oc,uu,go){const u=[0,1].map(s=>{const v=uu&&uu[s]!=null?uu[s]:cpuTok(s,ctx);return!!v&&tk(s)>0});S.tu=u;u.forEach((v,s)=>{if(v){S.tok[s]--;S.st[s].tks=(S.st[s].tks||0)+1;log(`${T[s].n} spend${T[s].v} 1 momentum: +1.`,s)}});try{return go(hc,oc)}finally{S.tu=null}}
 function mkMods(side){const M=S.mk,z=M.to,st=ownAt(side,z),why=[];let m=0,pe=false;
  if(side===M.t){if(M.kind==='torp'){m++;why.push('Torpedo +1')}if(M.kind==='punt'&&M.tw!=='sharp'){m--;why.push('Drop Punt −1')}if(M.kind==='swit'){m++;why.push('Switch +1')}if(M.tw==='swing'||M.tw==='clr'||M.tw==='brown'){m++;why.push(TW[M.tw].n+' +1')}if(M.tw==='spear'){m+=2;why.push('Spearhead +2')}if(M.pr){m--;why.push((M.prk==='stand'?'Stand the Mark':M.prk==='tackle'?'Rushed kick':'Pressure')+' −1')}}if(S.tu&&S.tu[side]){m++;why.push('Momentum +1')}
@@ -1034,7 +1040,7 @@ function mkRank(side,c){const mm=mkMods(side);let r=(c!=='R'&&c?.tw==='crowd'?Ma
 function markGo(hc,oc,uu){return tokWrap('mark',hc,oc,uu,markGo0)}
 function markGo0(hc,oc){const M=S.mk,t=M.t,o=1-t,cc=oc!==undefined?oc:cpuMarkPick(),kc=t===0?hc:cc,dc=t===0?cc:hc;
  spend(t,kc);spend(o,dc);const A=mkRank(t,kc),D=mkRank(o,dc),spoil=dc!=='R'&&dc.k==='spoil',shep=kc!=='R'&&kc.k==='shep',icm=dc!=='R'&&dc.k==='icm'&&fw(o,M.to.c)<=(dc.tw==='sticky'?3:dc.tw==='fb'?2:1)+(S.tu&&S.tu[o]?1:0)/* 1 momentum reaches 1 zone further */,rsh=dc!=='R'&&dc.k==='rush'&&fw(o,M.to.c)<=1,ks=kc!=='R'&&kc.k==='scream',ds=dc!=='R'&&dc.k==='scream';
- const lk=!!roleAt(o,M.to,'lock');const kgen=ks&&kc.tw==='gen',dgen=ds&&dc.tw==='gen',kfw=ks&&kc.tw==='kf'&&fw(t,M.to.c)>=4;let out=rsh?'rush':icm?'icpt':ds&&(!ks||dgen&&!kgen)?'icpt':ks?(spoil&&!shep&&!kfw&&!(S.tu&&S.tu[t])?'spoil':'mark'):(lk?D>=A:D>A)?'icpt':spoil&&!shep?'spoil':'mark';
+ const lk=!!roleAt(o,M.to,'lock');const kgen=ks&&kc.tw==='gen',dgen=ds&&dc.tw==='gen',kfw=ks&&kc.tw==='kf'&&fw(t,M.to.c)>=FC-1;let out=rsh?'rush':icm?'icpt':ds&&(!ks||dgen&&!kgen)?'icpt':ks?(spoil&&!shep&&!kfw&&!(S.tu&&S.tu[t])?'spoil':'mark'):(lk?D>=A:D>A)?'icpt':spoil&&!shep?'spoil':'mark';
  /* a long kick to a boundary row with no match on the mark card goes out on the full */
  const oof=M.to.r!==1&&['bomb','swit','torp'].includes(M.kind)&&(kc==='R'||lv(kc,M.k)===0);if(oof&&(out==='mark'||out==='spoil'))out='full';
  if(ks)window.__su?.('scream','effect');if(ds)window.__su?.('scream','effect');[kc,dc].forEach(c=>{if(c!=='R'&&isStr(c)&&c.k!=='scream')window.__su?.(c.k,'wild')});
@@ -1042,7 +1048,7 @@ function markGo0(hc,oc){const M=S.mk,t=M.t,o=1-t,cc=oc!==undefined?oc:cpuMarkPic
  ex({l:'Mark contest · '+zname(M.to),cards:[{t,c:M.k,tag:'Kick card'},{t,c:kc,tag:ks?'Speckie: takes it':`${L(kc)} · rank ${A}`},{t:o,c:dc,tag:rsh?'Rushed Behind':icm?'Intercept Mark: wins it':ds?'Speckie: takes it':spoil&&!shep&&D<=A?'Spoil':`${L(dc)} · rank ${D}`+(spoil&&shep?' (Spoil cancelled)':'')}],res:{mark:'Mark',icpt:'Intercept mark',spoil:M.to.r!==1?'Spoiled out of bounds':'Spoiled to ground',rush:'Rushed behind',full:'Out on the full'}[out],note:`Kicker rank ${A}${mkMods(t).why.length?' ('+mkMods(t).why.join(', ')+')':''} v defender rank ${D}${mkMods(o).why.length?' ('+mkMods(o).why.join(', ')+')':''}. The defender must beat the kicker to intercept.`});
  if(out==='full'){S.st[o].f++;S.st[t].oof=(S.st[t].oof||0)+1;log(`Out on the full! Free kick to ${T[o].n} where it crossed the line.`,t);give(o,M.to,true);return endEx(true)}
  if(out==='rush'){S.st[o].rb++;return rushed(t,o)}
- if(out==='mark'){S.st[t].m++;give(t,M.to,true);if(ks&&kc.tw==='scr2'){gainT(t,1);log('What a screamer! 1 momentum.',t)}if(M.kind==='bomb'&&fw(t,M.to.c)>=4)S.bm={...M.to};draw(0,1);draw(1,1);let n=0;if(M.kind==='swit')n=draw(t,2);if(M.tw==='clr')n=draw(t,1);log(`Mark${A===D?' (kicker wins the tie)':''}!${n?` ${M.tw==='clr'?'Clearance':'Switch'} pays off: draw ${n}.`:''}`,t);return endEx(false)}
+ if(out==='mark'){S.st[t].m++;give(t,M.to,true);if(ks&&kc.tw==='scr2'){gainT(t,1);log('What a screamer! 1 momentum.',t)}if(M.kind==='bomb'&&fw(t,M.to.c)>=FC-1)S.bm={...M.to};draw(0,1);draw(1,1);let n=0;if(M.kind==='swit')n=draw(t,2);if(M.tw==='clr')n=draw(t,1);log(`Mark${A===D?' (kicker wins the tie)':''}!${n?` ${M.tw==='clr'?'Clearance':'Switch'} pays off: draw ${n}.`:''}`,t);return endEx(false)}
  if(out==='icpt'){S.st[o].m++;S.st[o].i++;const it=icm&&gainT(o,1);log(it?'Intercept mark! 1 momentum.':'Intercept mark!',o);give(o,M.to,true);if(ds&&dc.tw==='scr2'){gainT(o,1);log('What a screamer! 1 momentum.',o)}return endEx(true)}
  draw(0,1);draw(1,1);if(spoil&&!shep&&gainT(o,1))log(`${T[o].n} spoil${T[o].v} it: 1 momentum.`,o);if(M.to.r!==1){log('Spoiled over the boundary line!',o);return throwIn(M.to)}log('Spoiled! It hits the deck.',o);startGround(M.to,M.k,'Spoiled',spoil&&dc.tw==='spl'?{t:o,n:2,why:'Spoiler +2'}:M.kind==='bomb'?{t,why:'Crumb off the pack +1'}:null)}
 
@@ -1059,13 +1065,13 @@ function lbShot(t,z,k){const o=1-t,b=S.ball={...z},sb=shotBase(t,z,false);let n=
  if(res==='Behind'){S.score[t][1]++;S.st[t].b++;log('Behind. Kick-in.',t);S.clock-=TICK;S.ki=1;give(o,{c:col(o,0),r:1},true);return endEx(true)}
  log(`Out on the full. Free kick to ${T[o].n}.`,t);give(o,{c:col(o,0),r:b.r},true);return endEx(true)}
 function lbFlip(){if(S.lbd?.some(k=>!LB[k]))S.lbd=null/* a save from before the deck was cut down */;if(!S.lbd||!S.lbd.length){S.lbd=shuffle(Object.keys(LB).flatMap(k=>Array(LB[k].q).fill(k)));if(S.lbs)log('Loose ball deck reshuffled.',null);S.lbs=1}return S.lbd.pop()}
-function startGround(z,k,why,edge){const neutral=S.centre/* a spill at a centre bounce: nobody had it */;S.ball={...z};S.centre=false;S.mk=null;const t=S.exPoss??S.lastPoss??0,o=1-t,mid=fw(0,z.c)>=2&&fw(0,z.c)<=3;let c;
+function startGround(z,k,why,edge){const neutral=S.centre/* a spill at a centre bounce: nobody had it */;S.ball={...z};S.centre=false;S.mk=null;const t=S.exPoss??S.lastPoss??0,o=1-t,mid=fw(0,z.c)>=2&&fw(0,z.c)<=FC-2;let c;
  const skp=[];for(let g=0;g<40;g++){c=lbFlip();
   if(c==='soc'&&(mid||!k)){skp.push(LB[c].n);continue}
   if(neutral&&['keep','hold','fwd'].includes(c)){skp.push(LB[c].n);continue}
   break}if(skp.length){const u=[...new Set(skp)].map(n=>{const q=skp.filter(x=>x===n).length;return q>1?n+' ×'+q:n});log(`Loose ball: ${u.join(', ')} ${skp.length===1?'doesn\'t':'don\'t'} apply here, so ${skp.length===1?'it is':'they are'} skipped.`,null)}let zz={...z};S.lbc=(S.lbc||{});S.lbc[c]=(S.lbc[c]||0)+1;
  ex({l:'Loose ball · '+zname(z),lb:c,res:LB[c].n});log(`Loose ball: ${LB[c].n}.`,null);
- if(c==='soc'){S.gb=null;return lbShot(fw(0,z.c)>=4?0:1,z,k)}
+ if(c==='soc'){S.gb=null;return lbShot(fw(0,z.c)>=FC-1?0:1,z,k)}
  if(c==='hold'){S.gb=null;S.st[o].f++;log(`Holding the ball! Free kick to ${T[o].n}.`,o);give(o,z,true);return endEx(true)}
  if(c==='keep'){S.gb=null;log(`${T[t].n} gather${T[t].v} it.`,t);give(t,z,false);draw(0,1);draw(1,1);return endEx(false)}
  if(c==='held'){S.gb=null;draw(0,1);draw(1,1);return z.r!==1?throwIn(z,'Held in on the boundary: throw-in.'):ballUp(z)}
@@ -1106,7 +1112,7 @@ function ruck(pt,O){if(S.phase!=='ruck')return;
  log(`${S.centre?'Centre bounce':S.thr?'Throw-in':'Ball-up'}: you ${RT[pt].n.toLowerCase()}${ph?' + Big Hitout':''}, CPU ${RT[ct].n.toLowerCase()}${ch?' + Big Hitout':''}. ${T[w].n} win${T[w].v}.`,w);
  if(S.exPoss!=null){if(w!==S.exPoss){drawTo(0,HMAX);drawTo(1,HMAX);log('Turnover at the stoppage: both hands back to 5.',null)}}
  S.exPoss=null;
- const z=S.centre?{c:col(w,2),r:1}:(tac==='tap'?(S.thr?{c:S.ball.c,r:1}:fwd(S.ball,w)):{...S.ball});S.thr=false;
+ const z=S.centre?{c:col(w,NC===7?3:2),r:1}:(tac==='tap'?(S.thr?{c:S.ball.c,r:1}:fwd(S.ball,w)):{...S.ball});S.thr=false;
  S.st[w].h++;S.phase='play';S.clock-=2*TICK;give(w,z,false);S.sw=w/* Centre Square: the next play by the ruck winner */;if(tac==='palm')gainT(w,1);after()}
 
 function after(){track();
@@ -1128,7 +1134,7 @@ function matchLog(){const L=[],nm=t=>t?'CPU':'You',p=t=>`${S.score[t][0]}.${S.sc
  L.push('','Stats (You / CPU)');[['Disposals','d'],['Marks','m'],['Tackles','t'],['Inside 50s','i5'],['Intercepts','i'],['Goals','g'],['Behinds','b'],['Frees','f']].forEach(([l,k])=>L.push(`  ${l}: ${st[0][k]||0} / ${st[1][k]||0}`));
  L.push('','Stars');for(const t of[0,1])L.push(`  ${nm(t)}: `+(S.stars.filter(x=>x.t===t).map(x=>`${ROLES[x.k]?.n||x.k} @ c${x.c}r${x.r}`).join(', ')||'none'));
  L.push('',`Your hand now: ${S.hands[0].map(cnm).join(', ')||'empty'}`,`CPU hand size: ${S.hands[1].length}. Deck left: You ${S.decks[0].length}, CPU ${S.decks[1].length}`);
- if(S.hm?.length){const H=hmSum('all'),row=(k,r)=>[0,1,2,3,4,5].map(c=>`${H[k][0][c*3+r]}-${H[k][1][c*3+r]}`.padStart(6)).join('');L.push('','Heatmaps, whole game (You-CPU per zone; columns: deep D50, outer D50, back centre, fwd centre, outer F50, deep F50 from your end)');for(const[k,l]of[['w','Ball won'],['p','Plays made'],['s','Scoring shots']]){L.push('  '+l);['top','corridor','bottom'].forEach((n,r)=>L.push(`    ${n.padEnd(9)}${row(k,r)}`))}}
+ if(S.hm?.length){const H=hmSum('all'),row=(k,r)=>[...Array(NC).keys()].map(c=>`${H[k][0][c*3+r]}-${H[k][1][c*3+r]}`.padStart(6)).join('');L.push('','Heatmaps, whole game (You-CPU per zone; columns: deep D50, outer D50, back centre, fwd centre, outer F50, deep F50 from your end)');for(const[k,l]of[['w','Ball won'],['p','Plays made'],['s','Scoring shots']]){L.push('  '+l);['top','corridor','bottom'].forEach((n,r)=>L.push(`    ${n.padEnd(9)}${row(k,r)}`))}}
  if(S.worm?.length)L.push('','Margin over time (secs elapsed: margin, + = you ahead)','  '+S.worm.map(([t,m])=>`${t}:${m>0?'+':''}${m}`).join(' '));
  L.push('','Play by play');(S.full||[]).forEach(x=>L.push('  '+x));return L.join('\n')}
 function showLog(){const o=$('#logov'),txt=matchLog();o.hidden=false;o.innerHTML=`<div class="endbox" role="dialog" aria-modal="true" aria-labelledby="logh"><h2 id="logh" style="font-size:28px">Match log</h2><p class="mute" style="margin:0 0 10px">Copy this and paste it into a chat with Claude.</p><textarea id="logtx" readonly spellcheck="false">${txt.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea><p id="logmsg" class="mute" style="min-height:1.2em;margin:6px 0"></p><div class="btns"><button class="btn hot" data-lg="copy">Copy</button>${DL?'<button class="btn" data-lg="dl">Save as .txt</button>':''}<button class="btn ghost" data-lg="close">Close</button></div></div>`;o.querySelector('[data-lg="copy"]').focus({preventScroll:true})}
@@ -1228,26 +1234,26 @@ function next(){clearTimeout(timer);if(MP){mpCheck();return}if(S.phase==='play'&
  else if(S.phase==='place'&&S.stars.length%2===1&&S.stars.length<10){if(!S.form&&formAuto()&&!S.stars.some(x=>x.t===0))S.form=formRec();if(S.form)timer=setTimeout(formPlace,300)}}
 
 /* CPU: decides only from what it can see */
-const VB=[.3,.5,.8,1.2,2,3.1],V=(t,z)=>VB[fw(t,z.c)]*(fw(t,z.c)===5?1:z.r===1?1.15:.85)/* F50 pockets shoot as well as the corridor now */;
+const V=(t,z)=>VB[fw(t,z.c)]*(fw(t,z.c)===FC?1:z.r===1?1.15:.85)/* F50 pockets shoot as well as the corridor now */;
 const PW=[0,.12,.35,.65,.88,.96,.98];
 const cheapest=h0=>{const h=h0.filter(c=>!isStr(c));if(!h.length)return h0[0];return h.find(c=>K[c.k].t==='util')||h.find(c=>c.k==='spoil'||c.k==='stand')||h.find(c=>K[c.k].t==='def')||h[0]};
 /* role value of a zone for side t: where each kind of player earns its keep */
 function roleVal(k,t,z){const f=fw(t,z.c),co=z.r===1,u=1+(S.zt?.[z.c*3+z.r]||0)/12;
- if(k==='gk')return(f===5?(co?3:2.6):f===4?(co?2.2:1.2):0)*u;
- if(k==='crumb')return(f===5?(co?2.6:2.4):f===4?(co?2:1.2):0)*u;
- if(k==='mark')return(f===5?2:f===4?2.4:f<=1?(co?2:1.4):f===3?1:.6)*u+(ownAt(1-t,z)?.k==='mark'?.5:0);
+ if(k==='gk')return(f===FC?(co?3:2.6):f===FC-1?(co?2.2:1.2):0)*u;
+ if(k==='crumb')return(f===FC?(co?2.6:2.4):f===FC-1?(co?2:1.2):0)*u;
+ if(k==='mark')return(f===FC?2:f===FC-1?2.4:f<=1?(co?2:1.4):f===FC-2?1:.6)*u+(ownAt(1-t,z)?.k==='mark'?.5:0);
  if(k==='lock'){const og=S.stars.find(x=>x.t!==t&&x.c===z.c&&x.r===z.r&&(x.k==='gk'||x.k==='crumb'||x.k==='mark'));return(f<=1?(co?2.2:1.8):.2)*u+(og&&f<=2?2.5:0)}
- if(k==='mid')return(f===2||f===3?2:1.2)*u;
- return(f===2||f===3?1.8:1.1)*u}
+ if(k==='mid')return(f>=2&&f<=FC-2?2:1.2)*u;
+ return(f>=2&&f<=FC-2?1.8:1.1)*u}
 const CPUSQUAD=['gk','crumb','mark','mid','lock'],EASYSQUAD=['mid','gk','mark','run','lock'];
 function cpuPlace(t=1){if(S.stars.length>=10||S.stars.length%2!==(t===1?0:1))return;const mine=S.stars.filter(s=>s.t===t),df=DIFF(t);let k=(window.__SQ?.[t]||(df==='easy'?EASYSQUAD:CPUSQUAD))[mine.length]||'mid';if(ROLES[k]&&mine.filter(s=>s.k===k).length>=RMAX)k=['mid','mark','gk','crumb','lock','run'].find(x=>mine.filter(s=>s.k===x).length<RMAX)/* at most 2 of a type */;
- let best=null,bv=-1;for(let c=0;c<6;c++)for(let r=0;r<3;r++){const z={c,r};if(!canGo(t,k,z))continue;let v=roleVal(k,t,z);if(k==='lock'&&df==='easy')v=fw(t,c)<=1&&r===1?3:0;v+=Math.random()*.3;if(v>bv){bv=v;best=z}}
+ let best=null,bv=-1;for(let c=0;c<NC;c++)for(let r=0;r<3;r++){const z={c,r};if(!canGo(t,k,z))continue;let v=roleVal(k,t,z);if(k==='lock'&&df==='easy')v=fw(t,c)<=1&&r===1?3:0;v+=Math.random()*.3;if(v>bv){bv=v;best=z}}
  S.stars.push({t,k,...best});if(t===1)log(`CPU places its ${ROLES[k]?.n||"star"} in ${zname(best)}${ownAt(0,best)?', on your '+(ROLES[ownAt(0,best).k]?.n||"star"):''}.`,1)}
 /* comeback: a side 12+ points down moves 2 stars at the break */
 const comeback=t=>pts(1-t)-pts(t)>=12,moves=t=>(comeback(t)?2:1)+(t===0&&S.perk==='star'?1:0);
 /* move a star from its least-used zone to the busiest zone it doesn't hold; covering an opposing star in its own half counts extra */
 function aiMoveStars(t){const n=moves(t),used=new Set();for(let i=0;i<n;i++){let bm=null,bg=.25;
- for(const s0 of S.stars.filter(s=>s.t===t&&!used.has(s))){const cur=roleVal(s0.k,t,s0);for(let c=0;c<6;c++)for(let r=0;r<3;r++){const z={c,r};if(!canGo(t,s0.k,z))continue;const g=roleVal(s0.k,t,z)-cur;if(g>bg){bg=g;bm={s:s0,z}}}}
+ for(const s0 of S.stars.filter(s=>s.t===t&&!used.has(s))){const cur=roleVal(s0.k,t,s0);for(let c=0;c<NC;c++)for(let r=0;r<3;r++){const z={c,r};if(!canGo(t,s0.k,z))continue;const g=roleVal(s0.k,t,z)-cur;if(g>bg){bg=g;bm={s:s0,z}}}}
  if(!bm)return;const{s:st,z:best}=bm;log(`${T[t].n} move${T[t].v} ${t?'its':'your'} ${ROLES[st.k]?.n||"star"} from ${zname(st)} to ${zname(best)}${ownAt(1-t,best)?', on a '+T[1-t].s+' '+(ROLES[ownAt(1-t,best).k]?.n||"star"):''}.`,t);st.c=best.c;st.r=best.r;used.add(st)}}
 /* LINE-UPS: preset star formations for your side. Zones are from your end: f 0 = deep D50 ... 5 = deep F50; r 0 top, 1 corridor, 2 bottom.
    Placed one star per turn, so the CPU still alternates. A Lockdown goes on the CPU's most dangerous forward in your D50 if there is one. */
@@ -1257,15 +1263,17 @@ const FORMS={
  fwd:{n:'Forward press',d:'Four in attack: lock it in and score',s:[['gk',4,1],['crumb',5,1],['mark',4,2],['mid',3,1],['crumb',5,0]]},
  mid:{n:'Midfield',d:'Win it in the middle and draw cards',s:[['mid',2,1],['mid',3,1],['run',3,2],['gk',4,1],['run',2,0]]},
  back:{n:'Back line',d:'Shut down their forwards',s:[['gk',4,1],['mid',2,1],['mark',1,1],['lock',0,1],['lock',1,0]]}};
+/* on a 7-column ground: the same shapes, with a true centre column (f 3) */
+const FORMS7={bal:[['gk',5,1],['crumb',6,1],['mid',3,1],['mark',1,1],['lock',0,1]],air:[['mark',5,1],['gk',6,1],['mid',3,1],['mark',1,1],['lock',0,1]],fwd:[['gk',5,1],['crumb',6,1],['mark',5,2],['mid',4,1],['crumb',6,0]],mid:[['mid',3,1],['mid',4,1],['run',3,2],['gk',5,1],['run',2,0]],back:[['gk',5,1],['mid',3,1],['mark',1,1],['lock',0,1],['lock',1,0]]};
 const FORMREC={core:'bal',balanced:'bal',kicking:'air',rungun:'mid',pressure:'fwd',lockdown:'back',mids:'mid',opp:'fwd'};
 const formRec=()=>FORMREC[S.td?.[0]]||'bal',formAuto=()=>{try{return localStorage.getItem('kc_auto')==='1'}catch(e){return false}};
 function formSpot(t,k,f,r){const fix={c:col(t,f),r};
  if(k==='lock'){const th=S.stars.filter(x=>x.t!==t&&['gk','crumb','mark'].includes(x.k)&&fw(t,x.c)<=1&&!S.stars.some(y=>y.t===t&&y.k==='lock'&&same(y,x))).sort((a,b)=>(b.k==='gk')-(a.k==='gk'));for(const x of th){const z={c:x.c,r:x.r};if(canGo(t,k,z))return z}}
- if(canGo(t,k,fix))return fix;let best=null,bv=-1;for(let c=0;c<6;c++)for(let rr=0;rr<3;rr++){const z={c,r:rr};if(!canGo(t,k,z))continue;const v=roleVal(k,t,z);if(v>bv){bv=v;best=z}}return best}
-function formPlace(){const F=FORMS[S.form],mine=S.stars.filter(x=>x.t===0);if(!F||mine.length>=5)return;const[k,f,r]=F.s[mine.length],z=formSpot(0,k,f,r);if(z)doAct({a:'place',k,z})}
+ if(canGo(t,k,fix))return fix;let best=null,bv=-1;for(let c=0;c<NC;c++)for(let rr=0;rr<3;rr++){const z={c,r:rr};if(!canGo(t,k,z))continue;const v=roleVal(k,t,z);if(v>bv){bv=v;best=z}}return best}
+function formPlace(){const F=FORMS[S.form],mine=S.stars.filter(x=>x.t===0);if(!F||mine.length>=5)return;const[k,f,r]=(NC===7?FORMS7[S.form]:F.s)[mine.length],z=formSpot(0,k,f,r);if(z)doAct({a:'place',k,z})}
 /* quarter-break advice: the moves the CPU's own logic would make for you, with a reason */
 function movePlan(t,n){const keep=S.stars.map(x=>[x.c,x.r]),used=new Set(),out=[];
- for(let i=0;i<n;i++){let bm=null,bg=.25;for(const s0 of S.stars.filter(x=>x.t===t&&!used.has(x)&&!x.down)){const cur=roleVal(s0.k,t,s0);for(let c=0;c<6;c++)for(let r=0;r<3;r++){const z={c,r};if(!canGo(t,s0.k,z))continue;const g=roleVal(s0.k,t,z)-cur;if(g>bg){bg=g;bm={s:s0,z}}}}
+ for(let i=0;i<n;i++){let bm=null,bg=.25;for(const s0 of S.stars.filter(x=>x.t===t&&!used.has(x)&&!x.down)){const cur=roleVal(s0.k,t,s0);for(let c=0;c<NC;c++)for(let r=0;r<3;r++){const z={c,r};if(!canGo(t,s0.k,z))continue;const g=roleVal(s0.k,t,z)-cur;if(g>bg){bg=g;bm={s:s0,z}}}}
   if(!bm)break;const{s:st,z}=bm,from={c:st.c,r:st.r},op=ownAt(1-t,z),zt=q=>S.zt?.[q.c*3+q.r]||0;
   const why=st.k==='lock'&&op&&['gk','crumb','mark'].includes(op.k)?`to pick up the ${T[1-t].s} ${ROLES[op.k].n}`:zt(z)>zt(from)+1?`the ball was there ${zt(from)?'more':'a lot'} last quarter`:st.k==='mark'&&op?.k==='mark'?`to match up on their Key Marker`:`a better spot for a ${ROLES[st.k].n}`;
   out.push({si:S.stars.indexOf(st),from,z,k:st.k,why});st.c=z.c;st.r=z.r;used.add(st)}
@@ -1277,7 +1285,7 @@ function cpuMove(){if(S.brk.cMoved)return;aiMoveStars(1);S.brk.cMoved=true;if(S.
 function cpuSetup(t){const o=1-t,st=S.st[o];if(comeback(t))return'press';{const ps=persOf(t);if(ps?.su&&Math.random()<.75)return ps.su}if(st.m>st.t*2+3)return'zone';return['press','zone','man'][rand(3)]}
 /* side-generic AI: t is the side it plays for; it only uses what that side can see */
 /* how useful a card is to hold with the ball here: used to decide whether a poor hand is worth throwing away while it's safe (after a mark) */
-function cardQ(c,t,b){const f=fw(t,b.c);if(c.w)return 1.2;if(c.k==='ban')return f>=3?1:.35;if(KICKS.includes(c.k))return .9+(f>=3?.3:0);const ty=K[c.k].t;return ty==='atk'?.7:ty==='def'?.35:.3}
+function cardQ(c,t,b){const f=fw(t,b.c);if(c.w)return 1.2;if(c.k==='ban')return f>=FC-2?1:.35;if(KICKS.includes(c.k))return .9+(f>=FC-2?.3:0);const ty=K[c.k].t;return ty==='atk'?.7:ty==='def'?.35:.3}
 let QREF=null;const avgQ=(t,b)=>{QREF=QREF||mkDeck();return QREF.reduce((x,c)=>x+cardQ(c,t,b),0)/QREF.length};
 /* Hard plays aggressively: pushes forward, shoots readily, plays on, reloads less, and commits its defensive cards */
 /* CPU PERSONALITIES (tournament teams): nudges on top of the normal AI. a: attack biases by play kind, d: defence card weights, su: favourite setup, agg: aggressive or not, nz: extra randomness */
@@ -1302,15 +1310,15 @@ function aiPlay(t){const b=S.ball,h=S.hands[t],mk=S.set;
  consider({kind:'reload'},rl);if(tk(t)>=5&&!SAVE(t))consider({kind:'reload',rl5:1},rl+.5+(mk?.5:0)-(h.length>=4?.6:0));
  const cap=h.find(c=>c.k==='capt');if(cap&&h.length<=3)consider({kind:'capt',card:cap,...(cap.tw==='speech'&&tk(t)>0&&!SAVE(t)?{spk:1}:{})},V(t,b)*(h.length<=1?1.6:h.length<=2?1.2:.8));
  if(h.length){const ch=cheapest(h);
-  h.filter(c=>KICKS.includes(c.k)).forEach(c=>{const sp=shotSpec(t,b,mk,shotDn(c,mk),shotCk(c,mk));if(sp){consider({kind:'shot',card:c},6*sp.p+(1-sp.p)*(sp.long?-.2:.9)-(mk?0:.3)-(c.k==='torp'?.15:0));if(c.tw==='cash'){if(tk(t)>=4)consider({kind:'shot',card:c,cash:4},6-4*.25);if(tk(t)>=2){const s3=shotSpec(t,b,mk,shotDn(c,mk)+1,shotCk(c,mk),1);consider({kind:'shot',card:c,cash:2},6*s3.p+(1-s3.p)*.9-(mk?0:.3)-2*.3)}}}if(c.tw==='pk'&&fw(t,b.c)>=4&&tk(t)>0){const s4=pkSpec(tk(t));consider({kind:'shot',card:c,pk:1},6*s4.p+(1-s4.p)*.9-(mk?0:.3)-tk(t)*.12)}})/* only kick cards can shoot; it picks the one with the best odds */;
+  h.filter(c=>KICKS.includes(c.k)).forEach(c=>{const sp=shotSpec(t,b,mk,shotDn(c,mk),shotCk(c,mk));if(sp){consider({kind:'shot',card:c},6*sp.p+(1-sp.p)*(sp.long?-.2:.9)-(mk?0:.3)-(c.k==='torp'?.15:0));if(c.tw==='cash'){if(tk(t)>=4)consider({kind:'shot',card:c,cash:4},6-4*.25);if(tk(t)>=2){const s3=shotSpec(t,b,mk,shotDn(c,mk)+1,shotCk(c,mk),1);consider({kind:'shot',card:c,cash:2},6*s3.p+(1-s3.p)*.9-(mk?0:.3)-2*.3)}}}if(c.tw==='pk'&&fw(t,b.c)>=FC-1&&tk(t)>0){const s4=pkSpec(tk(t));consider({kind:'shot',card:c,pk:1},6*s4.p+(1-s4.p)*.9-(mk?0:.3)-tk(t)*.12)}})/* only kick cards can shoot; it picks the one with the best odds */;
   targets('hb',t,b).forEach(z=>consider({kind:'hb',card:ch,to:z},.9*V(t,z)-(mk?0:.1)-(S.hc>=2?.3:0)))/* a third handball in a row risks being held up */;
   h.forEach(c=>{if(K[c.k].t!=='atk')return;targets(c.k,t,b,c).forEach(z=>{let v;
-   if(KICKS.includes(c.k)){const ent=fw(t,b.c)<4&&fw(t,z.c)>=4,tg=ent&&(c.k==='bomb'||c.k==='torp')&&tk(t)<TMAX;
-    let R=1;h.forEach(x=>{if(x!==c)R=Math.max(R,rk(x,c))});R+=(c.k==='punt'?-1:c.k==='swit'||c.k==='torp'?1:0)+(tk(t)>0&&fw(t,z.c)>=4?1:0)+(roleAt(t,z,'mark')?1:0)-(roleAt(1-t,z,'mark')?1:0)-(roleAt(1-t,z,'lock')?.5:0)-(fw(t,z.c)>=4?1:0);const p=PW[Math.max(1,Math.min(6,R))];
-    v=p*V(t,z)*1.15-(1-p)*.5*V(1-t,z)-.1+(c.k==='swit'?p*.5:0)+(c.k==='bomb'&&fw(t,z.c)>=4?p*.35:0)-(mk?0:.15)+(tg?.3:0)/* going long into the 50 earns 1 momentum, even if the contest is lost */}
+   if(KICKS.includes(c.k)){const ent=fw(t,b.c)<FC-1&&fw(t,z.c)>=FC-1,tg=ent&&(c.k==='bomb'||c.k==='torp')&&tk(t)<TMAX;
+    let R=1;h.forEach(x=>{if(x!==c)R=Math.max(R,rk(x,c))});R+=(c.k==='punt'?-1:c.k==='swit'||c.k==='torp'?1:0)+(tk(t)>0&&fw(t,z.c)>=FC-1?1:0)+(roleAt(t,z,'mark')?1:0)-(roleAt(1-t,z,'mark')?1:0)-(roleAt(1-t,z,'lock')?.5:0)-(fw(t,z.c)>=FC-1?1:0);const p=PW[Math.max(1,Math.min(6,R))];
+    v=p*V(t,z)*1.15-(1-p)*.5*V(1-t,z)-.1+(c.k==='swit'?p*.5:0)+(c.k==='bomb'&&fw(t,z.c)>=FC-1?p*.35:0)-(mk?0:.15)+(tg?.3:0)/* going long into the 50 earns 1 momentum, even if the contest is lost */}
    else v=c.k==='c2c'?.85*V(t,z)+.2-(mk?0:.2):c.k==='run'||c.k==='burst'?.85*V(t,z)+.15-(mk?0:.2):c.k==='gng'?.85*V(t,z)+.2-(mk?0:.15)-(S.hc>=2?.3:0):c.k==='side'?.9*V(t,z)+.15:c.k==='darg'?.9*V(t,z)+.15-(mk?0:.1):.95*V(t,z);
    consider({kind:c.k,card:c,to:z},v)})})}
- if(tk(t)>0&&!SAVE(t)&&h.length){const tc=TOKC(t);h.forEach(c=>{if(c.k==='ban'&&!c.tw)targets('kick',t,b,c).forEach(z=>{let R=1;h.forEach(x=>{if(x!==c)R=Math.max(R,rk(x,c))});R+=(roleAt(t,z,'mark')?1:0)-(roleAt(1-t,z,'mark')?1:0)-(fw(t,z.c)>=4?1:0);const p=PW[Math.max(1,Math.min(6,R))];consider({kind:'kick',card:c,to:z,alt:1},p*V(t,z)*1.15-(1-p)*.5*V(1-t,z)-.1-(mk?0:.15)-tc)});
+ if(tk(t)>0&&!SAVE(t)&&h.length){const tc=TOKC(t);h.forEach(c=>{if(c.k==='ban'&&!c.tw)targets('kick',t,b,c).forEach(z=>{let R=1;h.forEach(x=>{if(x!==c)R=Math.max(R,rk(x,c))});R+=(roleAt(t,z,'mark')?1:0)-(roleAt(1-t,z,'mark')?1:0)-(fw(t,z.c)>=FC-1?1:0);const p=PW[Math.max(1,Math.min(6,R))];consider({kind:'kick',card:c,to:z,alt:1},p*V(t,z)*1.15-(1-p)*.5*V(1-t,z)-.1-(mk?0:.15)-tc)});
    if(c.k==='shep'&&!c.tw)targets('quick',t,b).forEach(z=>consider({kind:'quick',card:c,to:z,alt:1},.95*V(t,z)+.1-tc));if(c.tw==='bank'&&tk(t)>=2&&h.length<=3)targets('quick',t,b).forEach(z=>consider({kind:'quick',card:c,to:z,alt:1},.95*V(t,z)+.25*(4-h.length)-2*tc))})}
  if(tk(t)>0&&best&&!best.a.alt&&!best.a.pk&&!best.a.rl5&&!['reload','capt'].includes(best.a.kind)){const a=best.a,c=a.card,tc=TOKC(t);let gain=0,to=null;
   if(a.kind==='shot'){const s0=shotSpec(t,b,mk,shotDn(c,mk),shotCk(c,mk)),s1=shotSpec(t,b,mk,shotDn(c,mk),shotCk(c,mk),1);if(s0&&s1)gain=6*(s1.p-s0.p)}
@@ -1320,13 +1328,13 @@ function aiPlay(t){const b=S.ball,h=S.hands[t],mk=S.set;
  return best.a}
 const PB=t=>{const w=window.__PB;return Array.isArray(w)?w[t]:w??.6};
 function cpuAttack(){if(S.phase!=='play'||S.poss!==1)return;S.cpuPlay=aiPlay(1);S.phase='def';log('CPU plays a card face down.',1);render();next()}
-function cpuDefend(t=1){const o=1-t,h=S.hands[t],hn=S.hands[o].length,mk=S.set,b=S.ball,danger=fw(o,b.c)>=3,canShot=!!shotSpec(o,b,mk,0);
+function cpuDefend(t=1){const o=1-t,h=S.hands[t],hn=S.hands[o].length,mk=S.set,b=S.ball,danger=fw(o,b.c)>=FC-2,canShot=!!shotSpec(o,b,mk,0);
  const ty={};h.forEach(c=>{if(FLIPDEF.includes(c.k)&&!ty[c.k])ty[c.k]=c});if(tk(t)>0&&!SAVE(t)){for(const[a,b]of Object.entries(TALT)){if(a==='stand'&&mk)continue;const x=h.find(c=>c.k===a&&!c.tw);if(x&&(!ty[b]||tk(t)>=2))ty[b]=x}}/* with momentum to spare, defend with the spare card and keep the real one */if(!ty.tackle){const sw=h.find(c=>c.tw==='swing'||c.tw==='brown'||c.tw==='coach');if(sw)ty.tackle=sw}/* Swingman defends as a Tackle */
  const w=[['R',.6+(HMAX-h.length)*.4+(tk(o)>0?.7:0)+(mk&&!canShot?.2:0)]]/* chase: free, and it knocks 1 momentum off */;
  if(ty.tackle&&!mk)w.push(['tackle',1.7+(hn<=2?1.3:0)+(S.hc>=2?.8:0)]);
  if(ty.smoth&&!mk)w.push(['smoth',1.2+(danger?1:0)+(canShot?1:0)]);
  if(ty.bump)w.push(['bump',mk?.3:.8]);
- if(ty.tackle&&mk){const q=S.pot?.[o]||{m:0,p:0},rate=(q.p+1)/(q.m+4);w.push(['tackle',(DIFF(t)==='hard'?2.6:1.8)*Math.max(0,rate-.15)*(canShot?.3:1)*(fw(o,b.c)===5&&b.r===1?.3:1)/* a 50 from the deep corridor is a certain goal */])}/* after a mark: tackle if they tend to play on, but a kick means 50 m */
+ if(ty.tackle&&mk){const q=S.pot?.[o]||{m:0,p:0},rate=(q.p+1)/(q.m+4);w.push(['tackle',(DIFF(t)==='hard'?2.6:1.8)*Math.max(0,rate-.15)*(canShot?.3:1)*(fw(o,b.c)===FC&&b.r===1?.3:1)/* a 50 from the deep corridor is a certain goal */])}/* after a mark: tackle if they tend to play on, but a kick means 50 m */
  if(ty.press&&!mk)w.push(['press',1+(danger?.6:0)+(canShot?.6:0)]);
  if(ty.stand&&mk)w.push(['stand',1.6+(canShot?1.2:0)]);
  if(ty.rush&&!mk&&canShot&&fw(t,b.c)<=1)w.push(['rush',2]);
@@ -1339,7 +1347,7 @@ function cpuDefend(t=1){const o=1-t,h=S.hands[t],hn=S.hands[o].length,mk=S.set,b
   w.forEach(x=>{if(fac[x[0]]!=null)x[1]*=hd?.6+2.2*fac[x[0]]:.8+1.2*fac[x[0]];if(x[0]==='R')x[1]*=hd?.7:.85})}/* Normal reads your habits lightly, Hard strongly */
  if(HAG(t))w.forEach(x=>{if(x[0]==='R')x[1]*=.4;else if(['tackle','bump','smoth','press'].includes(x[0]))x[1]*=1.4});let r=Math.random()*w.reduce((s,x)=>s+x[1],0);for(const[k,v]of w){r-=v;if(r<=0)return k==='R'?'R':ty[k]}return'R'}
 function cpuMarkPick(t=1){const M=S.mk,o=1-t,h=S.hands[t];if(!h.length)return'R';const kick=M.t===t,deep=fw(t,M.to.c)<=2;
- const big=fw(t,M.to.c)>=4||fw(t,M.to.c)<=1,scr=h.find(c=>c.k==='scream'),strong=h.filter(c=>isStr(c)&&c.k!=='scream').map(c=>({c,r:mkRank(t,c)})).sort((a,b)=>b.r-a.r||(a.c.k==='capt')-(b.c.k==='capt'));
+ const big=fw(t,M.to.c)>=FC-1||fw(t,M.to.c)<=1,scr=h.find(c=>c.k==='scream'),strong=h.filter(c=>isStr(c)&&c.k!=='scream').map(c=>({c,r:mkRank(t,c)})).sort((a,b)=>b.r-a.r||(a.c.k==='capt')-(b.c.k==='capt'));
  if(scr&&big&&Math.random()<.65)return scr;
  const hn=h.filter(c=>!isStr(c));if(!hn.length)return strong.length?strong[0].c:scr||'R';
  const sc=hn.map(c=>({c,r:mkRank(t,c)})).sort((a,b)=>b.r-a.r||(K[a.c.k].t==='atk')-(K[b.c.k].t==='atk'));let tp=sc[0];if(strong.length&&big&&strong[0].r>tp.r&&rk(tp.c,M.k)<=3&&Math.random()<.6)return strong[0].c;const raw=rk(tp.c,M.k);
@@ -1358,7 +1366,7 @@ function cpuGroundPick(t=1){const h0=S.hands[t];if(!h0.length)return'R';{const g
 /* card view: 'live' shows what a card does right now (hints, ranks); 'print' shows the physical card */
 let CV=(()=>{try{return localStorage.getItem('kc_view')||'live'}catch(_){return'live'}})();
 function setCV(v){CV=v;try{localStorage.setItem('kc_view',v)}catch(_){}render()}
-function miniMap(k){const z=targets(k,0,{c:1,r:1});if(!z.length)return'';let r='';for(let c=0;c<6;c++)for(let w=0;w<3;w++){const on=z.some(q=>q.c===c&&q.r===w);r+=`<rect x="${4+c*12}" y="${3+w*9}" width="12" height="9" fill="${on?'#f2c94c':'#2f8a52'}" stroke="#e9f3e9" stroke-width=".8"/>`}
+function miniMap(k){const z=targets(k,0,{c:1,r:1}).filter(q=>q.c<6);if(!z.length)return'';let r='';for(let c=0;c<6;c++)for(let w=0;w<3;w++){const on=z.some(q=>q.c===c&&q.r===w);r+=`<rect x="${4+c*12}" y="${3+w*9}" width="12" height="9" fill="${on?'#f2c94c':'#2f8a52'}" stroke="#e9f3e9" stroke-width=".8"/>`}
  return`<svg viewBox="0 0 80 33" class="mm" aria-hidden="true"><clipPath id="mmc"><ellipse cx="40" cy="16.5" rx="36" ry="13.5"/></clipPath><rect width="80" height="33" rx="3" fill="#1f7a43"/><g clip-path="url(#mmc)">${r}</g><ellipse cx="40" cy="16.5" rx="36" ry="13.5" fill="none" stroke="#fff" stroke-width="1.2"/><ellipse cx="22" cy="16.5" rx="3" ry="2" fill="#b23a1e" stroke="#fff" stroke-width=".6"/></svg>`}
 const TKI='<svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',tkPip=n=>`<i class="tk" title="Takes ${n} tick${n===1?'':'s'} of the clock (${n*TICK} seconds)">${TKI}${n>=1&&n<=3?'<b>'+'●'.repeat(n)+'</b>':'<b class="n">'+n+'</b>'}</i>`,tkB=c=>c==='R'?tkPip(TK.reload):K[c.k].t==='atk'||c.k==='capt'?tkPip(tks(c.k==='capt'?'capt':c.k,c)):'';
 const tgH=x=>x.g&&x.g.length?`<span class="tgs">${x.g.map(g=>`<em class="tg${/◆/.test(g)?' tt':''}">${/^\+◆+$/.test(g)?'Earns '+g.slice(1):g}</em>`).join('')}</span>`:'',tkL=x=>x.b?`<span class="tkl"><b>◆ Boost</b> ${x.b}.</span>`:x.i?`<span class="tkl alt"><b>◆ Instead</b> ${x.i}.</span>`:'',lc1=t=>t.charAt(0).toLowerCase()+t.slice(1);
@@ -1400,7 +1408,7 @@ let lastHandP='';function rHand(){const h=S.hands[0],P=S.phase,sel=S.sel,mine=P=
  let rel=cardHTML('R',-1,rc,rbd);if(P!=='ruck')out+=rel;
  ord.forEach(i=>{const c=h[i];let cls='',badge='';
   if(mine){if(!sel||sel.step==='action')cls=sel&&c===sel.card?'sel':'ok';else if(c===sel.card)cls='sel';if(!sel&&KICKS.includes(c.k)&&shotSpec(0,S.ball,S.set,0,c.k))badge=`<span class="bg w">Can shoot</span>`}
-  else if(P==='def'){const dkk=c.tw==='swing'||c.tw==='brown'||c.tw==='coach'?'tackle':c.k;if(FLIPDEF.includes(dkk)){cls='ok';badge=`<span class="bg ${S.set&&dkk==='tackle'?'risk':'w'}">${dkk==='rush'?(fw(0,S.ball.c)<=1?(S.set?'Not a set shot; knocks a kick through':DHINT.rush):fw(0,S.ball.c)<=3?'Knocks a kick into your D50 through':'Only in your defensive 50'):S.set&&dkk==='tackle'?(fw(1,S.ball.c)===5&&S.ball.r===1?'Gamble: 50 m = certain goal':'Gamble: 50 m if they kick'):S.set&&dkk==='bump'?'After a mark: only if they play on':S.set&&dkk!=='stand'?'No effect after a mark':!S.set&&dkk==='stand'?(tk(0)?'1 momentum: plays as Pressure':'Only after a mark'):DHINT[dkk]}</span>`}else if(TALT[c.k]&&tk(0)>0){cls='ok';badge=`<span class="bg w">1 momentum: plays as ${K[TALT[c.k]].n}</span>`}else if(K[c.k].t==='atk'){cls='ok';badge=`<span class="bg l0">${tokOn&&tk(0)?'Discard, draw 2':'Discard, draw 1'}</span>`}}
+  else if(P==='def'){const dkk=c.tw==='swing'||c.tw==='brown'||c.tw==='coach'?'tackle':c.k;if(FLIPDEF.includes(dkk)){cls='ok';badge=`<span class="bg ${S.set&&dkk==='tackle'?'risk':'w'}">${dkk==='rush'?(fw(0,S.ball.c)<=1?(S.set?'Not a set shot; knocks a kick through':DHINT.rush):fw(0,S.ball.c)<=3?'Knocks a kick into your D50 through':'Only in your defensive 50'):S.set&&dkk==='tackle'?(fw(1,S.ball.c)===FC&&S.ball.r===1?'Gamble: 50 m = certain goal':'Gamble: 50 m if they kick'):S.set&&dkk==='bump'?'After a mark: only if they play on':S.set&&dkk!=='stand'?'No effect after a mark':!S.set&&dkk==='stand'?(tk(0)?'1 momentum: plays as Pressure':'Only after a mark'):DHINT[dkk]}</span>`}else if(TALT[c.k]&&tk(0)>0){cls='ok';badge=`<span class="bg w">1 momentum: plays as ${K[TALT[c.k]].n}</span>`}else if(K[c.k].t==='atk'){cls='ok';badge=`<span class="bg l0">${tokOn&&tk(0)?'Discard, draw 2':'Discard, draw 1'}</span>`}}
   else if(P==='mark'){cls='ok';badge=rb(mkRank(0,c),c,S.mk.k)+(c.k==='scream'?'<span class="bg sp">Takes it outright</span>':c.k==='rush'&&S.mk.t===1&&fw(0,S.mk.to.c)<=1?'<span class="bg sp">Rush: 1 point</span>':c.k==='icm'&&S.mk.t===1&&fw(0,S.mk.to.c)<=(c.tw==='sticky'?3:c.tw==='fb'?2:1)+(tokOn&&tk(0)?1:0)?'<span class="bg sp">Wins it</span>':c.k==='spoil'&&S.mk.t===1?'<span class="bg sp">Spoil</span>':c.k==='shep'&&S.mk.t===0?'<span class="bg sp">Beats Spoil</span>':'')}
   else if(P==='ground'){cls='ok';badge=rb(gbRank(0,c),c,S.gb.k)+(c.k==='hard'?'<span class="bg sp">+2</span>':'')}
   else if(P==='ruck'){if(c.k==='hit'){cls='ok'+(S.useHit?' sel':'');badge=`<span class="bg w">${c.tw==='ruckm'?'Wins a tie; a loss spills':'Wins a tie'}</span>`}}
@@ -1427,7 +1435,7 @@ function rPrompt(){let h='',b='';const P=S.phase,sel=S.sel;const rof=SV.offer&&P
    if(c.k==='capt')acts.push(btn('act','Captain\'s call','refill to 5, nothing can counter it','hot',' data-k="capt"'));if(c.tw==='speech'&&tk(0)>0)acts.push(btn('act',`Coach's Speech: ${tk(0)} momentum`,'refill to 5, then draw 1 per momentum, up to 7 cards','hot',' data-k="capt" data-spk="1"'));if(c.tw==='bank'&&tk(0)>=2&&targets('quick',0,S.ball).length)acts.push(btn('act','Bank It: spend 2, draw 3','handball 1 zone, no Tackle, then draw 3','',' data-k="quick" data-alt="1"'));
    acts.push(btn('act',mk?'Handball (play on)':'Handball','any card, one zone any way (no diagonals)'+(mk?'. Playing on: gain 1 momentum, no protection':'')+tcost('hb',c),'',' data-k="hb"'));
    const sp=KICKS.includes(c.k)&&shotSpec(0,S.ball,mk,shotDn(c,mk),shotCk(c,mk),tokOn&&tk(0)>0?1:0);if(sp)acts.push(btn('act',sp.auto?'Chip Kick: goal':mk?'Set shot':'Snap at goal',sp.auto?`right in front, it can't miss${tcost('shot')}`:`${sp.n} card${sp.n>1?'s':''}, ${sp.long?'shape':REQN[sp.req]}: ${Math.round(sp.p*100)}%${tcost('shot')}`,'hot',' data-k="shot"'));
-   if(c.tw==='pk'&&fw(0,S.ball.c)>=4&&tk(0)>0){const s4=pkSpec(tk(0));acts.push(btn('act',`Pressure Kick: all ${tk(0)} momentum`,`${s4.n} card${s4.n>1?'s':''}, any match: ${Math.round(s4.p*100)}%`,'hot',' data-k="shot" data-pk="1"'))}
+   if(c.tw==='pk'&&fw(0,S.ball.c)>=FC-1&&tk(0)>0){const s4=pkSpec(tk(0));acts.push(btn('act',`Pressure Kick: all ${tk(0)} momentum`,`${s4.n} card${s4.n>1?'s':''}, any match: ${Math.round(s4.p*100)}%`,'hot',' data-k="shot" data-pk="1"'))}
    if(sp&&c.tw==='cash'){const s3=shotSpec(0,S.ball,mk,shotDn(c,mk)+1,shotCk(c,mk),1);if(tk(0)>=2)acts.push(btn('act','Cash In: 2 momentum',`${s3.n} cards, ${REQN[s3.req]}: ${Math.round(s3.p*100)}%`,'hot',' data-k="shot" data-cash="2"'));if(tk(0)>=4)acts.push(btn('act','Cash In: 4 momentum','a goal, unless it\'s smothered or rushed','hot',' data-k="shot" data-cash="4"'))}
    h=`<b>${cname(c)}</b> ${sym(c,22)} chosen. How do you play it?${tokB('Boost')}`;b=acts.join('')}
   else if(sel.step==='target')h=`<b>${ACTN[sel.kind]}:</b> tap a highlighted zone.${KICKS.includes(sel.kind)?` Your mark card must match the ${sym(sel.card,22)} ${symName(sel.card)}.`:''}${tokB('Boost')}`;
@@ -1473,13 +1481,13 @@ const TIPS={place:'put each player where their bonus counts: a Goal Kicker where
  brk:'A side 12+ points down moves two stars. Defensive setups (Press, Zone, Man on man) open after a few matches.'};
 /* heatmap shown on the oval at breaks and full time */
 const HMV={w:'Who wins it',p:'Where it\'s played',s:'Shots'};
-function hmSum(sc){const all=S.hm||[],qs=sc==='q'?[all[S.q-1]]:all,z=()=>[Array(18).fill(0),Array(18).fill(0)],o={p:z(),w:z(),s:z(),g:z()};
- qs.forEach(Q=>{if(Q)for(const k in o)for(const t of[0,1])for(let i=0;i<18;i++)o[k][t][i]+=Q[k][t][i]});return o}
+function hmSum(sc){const all=S.hm||[],qs=sc==='q'?[all[S.q-1]]:all,z=()=>[Array(NC*3).fill(0),Array(NC*3).fill(0)],o={p:z(),w:z(),s:z(),g:z()};
+ qs.forEach(Q=>{if(Q)for(const k in o)for(const t of[0,1])for(let i=0;i<NC*3;i++)o[k][t][i]+=Q[k][t][i]});return o}
 const hsc=()=>S.phase==='over'?'all':S.hs||'all';
 const hmOn=()=>(S.phase==='brk'||S.phase==='over')&&S.hv!=='off';
 function rHeat(){const g=$('#heat');if(!g)return;if(!hmOn()||!S.hm){g.innerHTML='';return}
  const v=S.hv||'w',H=hmSum(hsc()),A=H[v==='s'?'s':v][0],B=H[v==='s'?'s':v][1],tot=A.map((x,i)=>x+B[i]),mx=Math.max(1,...tot);let o='';
- for(let c=0;c<6;c++)for(let r=0;r<3;r++){const i=c*3+r;if(!tot[i])continue;const a=A[i],b=B[i],k=tot[i]/mx,[x,y]=ctr(c,r),ty=(y+(r===0?-40:56)).toFixed(0);let col,lab;
+ for(let c=0;c<NC;c++)for(let r=0;r<3;r++){const i=c*3+r;if(!tot[i])continue;const a=A[i],b=B[i],k=tot[i]/mx,[x,y]=ctr(c,r),ty=(y+(r===0?-40:56)).toFixed(0);let col,lab;
   if(v==='p'){col='#ffffff';lab=String(tot[i])}
   else if(v==='w'){col=a>b?'#ff8a1f':b>a?'#d64bff':'#c8c8c8';lab=`${a}–${b}`}
   else{const ga=H.g[0][i],gb=H.g[1][i];col=a>=b?'#ff8a1f':'#d64bff';lab=[a?`${ga}.${a-ga}`:'',b?`${gb}.${b-gb}`:''].filter(Boolean).join(' / ')}
@@ -1491,14 +1499,14 @@ function hmText(){if(!S.hm||!S.hm.length)return'';const H=hmSum(hsc()),zn=i=>zna
 function hmCtl(){const v=S.hv||'w',sc=S.hs||'all',ch=(a,k,l,on)=>`<button class="hmc${on?' hot':''}" data-act="${a}" data-k="${k}" aria-pressed="${on}">${l}</button>`;return`<div class="chips"><span class="mute">Heatmap</span>${['w','p','s','off'].map(k=>ch('hv',k,k==='off'?'Hide':HMV[k],v===k)).join('')}${S.q>1&&S.phase==='brk'&&v!=='off'?'<span class="sep"></span>'+['q','all'].map(k=>ch('hs',k,k==='q'?'This quarter':'Whole game',sc===k)).join(''):''}</div>${v!=='off'?`<p class="hmkey"><span class="hmx">${v==='w'?'Where each side won the ball (gathers, marks, frees, hitouts): you–CPU. Orange: you win more there. Purple: CPU does.':v==='p'?'Plays made in each zone, both sides. Brighter: busier.':'Scoring shots from each zone as goals.behinds: orange you, purple CPU.'}</span> ${hmText()}</p>`:''}`}
 function rField(){const P=S.phase,sel=S.sel;let zs=[];if(P==='play'&&S.poss===0&&sel&&sel.step==='target')zs=targets(sel.kind,0,S.ball,sel.card,tokOn&&tk(0)>0);
  const hl=P==='mark'?S.mk.to:P==='ground'?S.gb.z:null;const sp=P==='brk'&&!S.brk.pMoved&&!MP?movePlan(0,S.brk.pLeft||1):[];
- let h='';for(let c=0;c<6;c++)for(let r=0;r<3;r++){const z={c,r},st=starAt(z);let cls='';
+ let h='';for(let c=0;c<NC;c++)for(let r=0;r<3;r++){const z={c,r},st=starAt(z);let cls='';
   if(zs.some(q=>same(q,z)))cls='tgt';else if(hl&&same(hl,z))cls='hl';else if(P==='place'&&myPl()&&!S.form&&canGo(0,curRole(),z))cls='free';
   else if(P==='brk'&&!S.brk.pMoved){if(sel&&sel.star&&canGo(0,sel.star.k,z))cls='free';else if(!sel&&sp.some(m=>same(m.z,z)))cls='sugz';else if(ownAt(0,z))cls='mine'}
   h+=`<path class="cell ${cls}" data-c="${c}" data-r="${r}" d="${cellPath(c,r)}"><title>${zname(z)}${starsIn(z).map(x=>' · '+T[x.t].s+' '+(ROLES[x.k]?.n||'star')).join('')}</title></path>`}
  $('#zones').innerHTML=h;rHeat();
- let o='';if(S.poss!==null&&['play','def'].includes(P)){const t=S.poss;for(let c=0;c<6;c++)for(let r=0;r<3;r++){const z={c,r};const sp=shotSpec(t,z,S.set&&same(S.ball,z),0);if(!sp)continue;const[x,y]=ctr(c,r);o+=`<text class="odd" x="${x.toFixed(0)}" y="${(y+(r===0?-40:56)).toFixed(0)}" fill="${t?'#f2c9ff':'#ffd9b0'}">${Math.round(sp.p*100)}%</text>`}}
+ let o='';if(S.poss!==null&&['play','def'].includes(P)){const t=S.poss;for(let c=0;c<NC;c++)for(let r=0;r<3;r++){const z={c,r};const sp=shotSpec(t,z,S.set&&same(S.ball,z),0);if(!sp)continue;const[x,y]=ctr(c,r);o+=`<text class="odd" x="${x.toFixed(0)}" y="${(y+(r===0?-40:56)).toFixed(0)}" fill="${t?'#f2c9ff':'#ffd9b0'}">${Math.round(sp.p*100)}%</text>`}}
  $('#odds').innerHTML=o;
- $('#stars').innerHTML=S.stars.filter(s=>!(MP&&P==='place'&&s.t===1)).map(s=>{const[x,y]=ctr(s.c,s.r),cx=starsIn(s).length>1,on=!S.centre&&same(S.ball,s),sx=x+(s.c===0||s.c===5?-30:-58)+(cx&&s.t===1?54:0),sy=y-(s.r===0?-6:28),p5=[];for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?9:21;p5.push((sx+rr*Math.cos(a)).toFixed(1)+','+(sy+rr*Math.sin(a)).toFixed(1))}
+ $('#stars').innerHTML=S.stars.filter(s=>!(MP&&P==='place'&&s.t===1)).map(s=>{const[x,y]=ctr(s.c,s.r),cx=starsIn(s).length>1,on=!S.centre&&same(S.ball,s),sx=x+(s.c===0||s.c===FC?-30:-58)+(cx&&s.t===1?54:0),sy=y-(s.r===0?-6:28),p5=[];for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?9:21;p5.push((sx+rr*Math.cos(a)).toFixed(1)+','+(sy+rr*Math.sin(a)).toFixed(1))}
   return`<g class="star${s.down?' down':on||S.phase==='place'?'':' off'}"><title>${T[s.t].s} ${ROLES[s.k]?.n||'star'}${s.down?' (down until the break)':''}</title><circle cx="${sx}" cy="${sy}" r="${on?30:25}" fill="#0b1a10" stroke="${s.t?'var(--cpu)':'var(--you)'}" stroke-width="${on?6:4}"/><polygon points="${p5.join(' ')}" fill="${s.t?'var(--cpu)':'var(--you)'}"/><text x="${sx}" y="${sy+(on?44:39)}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" stroke="#0b1a10" stroke-width="4" paint-order="stroke">${ROLES[s.k]?.a||''}</text></g>`}).join('');
  ballPos();
  const loose=P==='ground'||P==='ruck';$('#halo').setAttribute('stroke',loose?'#ffffff':S.poss===0?'var(--you)':S.poss===1?'var(--cpu)':'#ffffff')}
@@ -1517,7 +1525,7 @@ function rLog(){$('#log').innerHTML=S.log.map(l=>`<li><span class="lt">Q${l.q} $
 function rScore(){const hb=t=>S.poss===t&&S.phase!=='over',tm=t=>`<div class="tm t${t}${hb(t)?' has':''}"><span class="nm">${S.tour?esc(t?S.tour.on:S.tour.yn):T[t].n}<i>${hb(t)?'has the ball':'&nbsp;'}</i><span class="mtr"><span class="pp${tk(t)?' on':''}" title="Momentum (up to 5): earned by playing on, Run &amp; Bounce, Give &amp; Go, breaking a Tackle or Bump, a palm-down ruck win, a Long Bomb or Torpedo into the 50, and some cards. Kept through turnovers; a Chase knocks one off. Spend one for +1 in a mark contest or ground ball.">${[0,1,2,3,4].map(i=>`<b class="${tk(t)>i?'on':''}"></b>`).join('')}<em>Momentum</em></span></span></span></span><span class="sc">${S.score[t][0]}.${S.score[t][1]} <span>(${pts(t)})</span></span></div>`;
  const l30=S.phase!=='over'&&S.clock>0&&S.clock<=30,f30=l30&&S.q30!==S.q;if(f30){S.q30=S.q;log('⏱ Last 30 seconds of the quarter!');if(!window.__quiet)SFX.play('warn')}
  $('#sb').innerHTML=tm(0)+`<div class="clk${l30?' l30':''}${f30?' hit':''}">${S.phase==='over'?'Full time':'Q'+S.q}<b>${clockStr()}</b>${l30?'<i>Last 30 s</i>':''}</div>`+tm(1)}
-function render(){if(titleOn&&MP&&MP.live&&MP.mode==='guest')hideTitle();if(MP&&MP.busy)return;document.body.classList.toggle('nohand',S.phase==='brk'||S.phase==='over');rScore();rStat();rField();rPrompt();rHand();rEx();rStats();rWorm();rLog();rEnd();fxScan();dockScroll();svQueue();mpPost()}
+function render(){if(S&&(S.nc||6)!==NC)setNC(S.nc||6);if(titleOn&&MP&&MP.live&&MP.mode==='guest')hideTitle();if(MP&&MP.busy)return;document.body.classList.toggle('nohand',S.phase==='brk'||S.phase==='over');rScore();rStat();rField();rPrompt();rHand();rEx();rStats();rWorm();rLog();rEnd();fxScan();dockScroll();svQueue();mpPost()}
 /* phone: when the choice changes, bring the prompt up under the pinned board */
 let dockKey='';function dockScroll(){if(!document.body.classList.contains('dock')||document.body.classList.contains('fit'))return;const k=[S.phase,S.poss,S.sel?.i,S.sel?.step,S.q].join('|');if(k===dockKey)return;dockKey=k;const pr=$('#prompt'),st=document.querySelector('.stk'),y=pr.getBoundingClientRect().top+scrollY-st.offsetHeight-6;if(Math.abs(scrollY-y)>8&&S.phase!=='over')scrollTo({top:Math.max(0,y),behavior:document.body.classList.contains('noanim')?'auto':'smooth'})}
 
@@ -1543,8 +1551,8 @@ function mpWho(){const P=S.phase,pk=S.pk;
  if(P==='ruck'||P==='mark'||P==='ground'||P==='brk')return pk?1-pk.t:0;
  return null}
 /* mirror a match state: sides swap, columns flip */
-function mirrorS(o){const F=z=>{if(z&&typeof z.c==='number')z.c=5-z.c;return z},sw=a=>{if(Array.isArray(a)&&a.length===2)a.reverse()},ft=t=>t==null?t:1-t,
-  fi=a=>{if(!Array.isArray(a)||a.length!==18)return a;const b=a.slice();for(let c=0;c<6;c++)for(let r=0;r<3;r++)b[(5-c)*3+r]=a[c*3+r];return b};
+function mirrorS(o){const F=z=>{if(z&&typeof z.c==='number')z.c=FC-z.c;return z},sw=a=>{if(Array.isArray(a)&&a.length===2)a.reverse()},ft=t=>t==null?t:1-t,
+  fi=a=>{if(!Array.isArray(a)||a.length!==NC*3)return a;const b=a.slice();for(let c=0;c<NC;c++)for(let r=0;r<3;r++)b[(FC-c)*3+r]=a[c*3+r];return b};
  ['hands','decks','disc','td','score','st','tend','dt','pot','fp','setup','mx','tok'].forEach(k=>sw(o[k]));
  o.poss=ft(o.poss);o.lastPoss=ft(o.lastPoss);o.exPoss=ft(o.exPoss);
  (o.stars||[]).forEach(s=>{s.t=1-s.t;F(s)});F(o.ball);F(o.bm);
@@ -1581,7 +1589,7 @@ function runAct(x){const P=S.phase,c=cat(x.ci),pk=S.pk;
  if(x.a==='move'&&P==='brk'&&!S.brk.pMoved){const st=S.stars[x.si],z=x.z;if(!st||st.t!==0||st.down||ownAt(0,z)||!canGo(0,st.k,z))return;
   log(`You move your ${ROLES[st.k]?.n||'star'} from ${zname(st)} to ${zname(z)}${ownAt(1,z)?', on a CPU '+(ROLES[ownAt(1,z).k]?.n||'star'):''}.`,0);st.c=z.c;st.r=z.r;S.sel=null;S.brk.pLeft=(S.brk.pLeft||1)-1;if(S.brk.pLeft<=0){S.brk.pMoved=true;if(!S.brk.cMoved&&!MP)cpuMove()}render();return}
  if(x.a==='start'&&P==='brk'){if(MP){if(!(pk&&pk.t===1)){S.pk={t:0,a:'brk'};S.sel=null;log(`${T[0].n} is ready for the ${QN[S.q]}.`,0);render();next();return}S.pk=null}else if(!S.brk.cMoved)cpuMove();
-  S.q++;S.clock=S.ql;S.zt=Array(18).fill(0);S.sel=null;S.ex=[];centre();log(`Centre bounce to start the ${QN[S.q-1]}.`,null);render();next()}}
+  S.q++;S.clock=S.ql;S.zt=Array(NC*3).fill(0);S.sel=null;S.ex=[];centre();log(`Centre bounce to start the ${QN[S.q-1]}.`,null);render();next()}}
 /* after each step: hand over (pass and play) */
 function mpCheck(){if(!MP||MP.busy)return;const w=mpWho();if(MP.mode==='pnp'&&w===1&&S.phase!=='over')mpPass()}
 function mpPass(){const n=T[1].n,o=$('#passov');o.innerHTML=`<div class="endbox passbox"><h2>Pass to ${esc(n)}</h2><p>${esc(T[0].n)}, hand it over. ${esc(n)}: when you have it, tap below. Your side shows in orange and kicks to the right on your turn.</p><button class="btn hot" id="passgo">I’m ${esc(n)}: show my hand</button></div>`;o.hidden=false;
@@ -1852,12 +1860,12 @@ function titleRender(){if(!$('#title'))return;const m=META(),u=unlocked(),n=play
 function showTitle(quiet){closeMenu();document.body.classList.remove('info');if(quiet)bootMatch=true;titleOn=true;titleRender();$('#title').hidden=false;document.body.classList.add('titled');$('#title').scrollTop=0;setTimeout(()=>$('#title .tcont .btn, #title .mode.pri')?.focus({preventScroll:true}),30)}
 function hideTitle(){if(!titleOn)return;titleOn=false;$('#title').hidden=true;$('#fsub').hidden=true;$('#friendbtn').setAttribute('aria-expanded','false');document.body.classList.remove('titled')}
 /* quick match: deck tiles and settings write into the hidden selects the rest of the game reads */
-function qmPrefs(save){try{if(save)localStorage.setItem('kc_qm',JSON.stringify({td:$('#td').value,tdc:$('#tdc').value,diff:$('#diff').value,ql:$('#ql').value}));else{const q=JSON.parse(localStorage.getItem('kc_qm')||'null');if(q)for(const k of['td','tdc','diff','ql'])if(q[k]&&[...$('#'+k).options].some(o=>o.value===q[k]&&!o.disabled))$('#'+k).value=q[k]}}catch(_){}}
+function qmPrefs(save){try{if(save)localStorage.setItem('kc_qm',JSON.stringify({td:$('#td').value,tdc:$('#tdc').value,diff:$('#diff').value,ql:$('#ql').value,ncol:$('#ncol').value}));else{const q=JSON.parse(localStorage.getItem('kc_qm')||'null');if(q)for(const k of['td','tdc','diff','ql','ncol'])if(q[k]&&[...$('#'+k).options].some(o=>o.value===q[k]&&!o.disabled))$('#'+k).value=q[k]}}catch(_){}}
 function qmRender(){const o=$('#qmov'),u=unlocked(),n=played(),ys=$('#td').value,os=$('#tdc').value,keys=Object.keys(TDK);
  const tile=(k,sel,side)=>{const lk=k!=='random'&&!u.includes(k),x=UNL.find(q=>q[0]===k),mu=side==='tdc'&&k!=='random'&&ys!=='random'&&!lk?muPct(ys,k):null;return`<button class="dt" data-qd="${side}" data-v="${k}" aria-pressed="${sel===k}" ${lk?'disabled':''} style="--tc:${TDC[k]||'#888'}"><b>${k==='random'?'Random':TDK[k].n}</b><span>${k==='random'?'Any unlocked deck':TDS[k]}</span>${lk?`<i>Locked · ${x[1]-n} more match${x[1]-n===1?'':'es'}</i>`:mu!=null?`<i>You win ${mu}% in tests</i>`:k!=='random'&&twn(k)?`<i>${esc(twn(k))}</i>`:''}</button>`};
  const seg=(id,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-qs="${id}" data-v="${v}" aria-pressed="${$('#'+id).value===v}">${l}</button>`).join('')}</div>`;
  const nx=UNL.find(q=>!u.includes(q[0])),vis=keys.filter(k=>u.includes(k)||(nx&&k===nx[0])),hid=keys.length-vis.length,more=hid?`<p class="qmmore">${hid} more deck${hid===1?'':'s'} unlock as you play.</p>`:'';
- o.innerHTML=`<div class="endbox qmbox" role="dialog" aria-modal="true" aria-labelledby="qmh"><h2 class="th2" id="qmh">Quick match</h2><h3 class="th">Your deck</h3><div class="dtiles">${vis.map(k=>tile(k,ys,'td')).join('')}</div>${more}<h3 class="th">Opponent</h3><div class="dtiles">${vis.concat(u.length>1?['random']:[]).map(k=>tile(k,os,'tdc')).join('')}</div><p class="qmmu">${ys!=='random'&&os!=='random'?esc(muText(ys,os))+' in CPU-v-CPU tests.':'Matchup odds show when both decks are picked.'}${setupsOn()?'':` Defensive setups open after ${SETUP_AT-n} more match${SETUP_AT-n===1?'':'es'}.`}</p><div class="segrow"><span>CPU</span>${seg('diff',[['easy','Easy'],['normal','Normal'],['hard','Hard']])}</div><div class="segrow"><span>Quarters</span>${seg('ql',[['240','4 min'],['480','8 min'],['960','16 min'],['1200','20 min']])}</div><div class="btns qmgo"><button class="btn hot" data-qm="go">Start match</button><button class="btn ghost" data-qm="close">Back</button><span class="qmsum">${esc(TDK[ys]?.n||'Random')} v ${esc(TDK[os]?.n||'Random')}</span></div></div>`;o.hidden=false}
+ o.innerHTML=`<div class="endbox qmbox" role="dialog" aria-modal="true" aria-labelledby="qmh"><h2 class="th2" id="qmh">Quick match</h2><h3 class="th">Your deck</h3><div class="dtiles">${vis.map(k=>tile(k,ys,'td')).join('')}</div>${more}<h3 class="th">Opponent</h3><div class="dtiles">${vis.concat(u.length>1?['random']:[]).map(k=>tile(k,os,'tdc')).join('')}</div><p class="qmmu">${ys!=='random'&&os!=='random'?esc(muText(ys,os))+' in CPU-v-CPU tests.':'Matchup odds show when both decks are picked.'}${setupsOn()?'':` Defensive setups open after ${SETUP_AT-n} more match${SETUP_AT-n===1?'':'es'}.`}</p><div class="segrow"><span>CPU</span>${seg('diff',[['easy','Easy'],['normal','Normal'],['hard','Hard']])}</div><div class="segrow"><span>Quarters</span>${seg('ql',[['240','4 min'],['480','8 min'],['960','16 min'],['1200','20 min']])}</div><div class="segrow"><span>Ground</span>${seg('ncol',[['6','6 columns'],['7','7 · centre column']])}</div><div class="btns qmgo"><button class="btn hot" data-qm="go">Start match</button><button class="btn ghost" data-qm="close">Back</button><span class="qmsum">${esc(TDK[ys]?.n||'Random')} v ${esc(TDK[os]?.n||'Random')}</span></div></div>`;o.hidden=false}
 function showQM(){closeMenu();qmRender();setTimeout(()=>$('#qmov [data-qm="go"]')?.focus({preventScroll:true}),30)}
 $('#qmov').addEventListener('click',e=>{const o=$('#qmov'),d=e.target.closest('[data-qd]'),g=e.target.closest('[data-qs]'),b=e.target.closest('[data-qm]');
  if(d&&!d.disabled){$('#'+d.dataset.qd).value=d.dataset.v;muMenu();qmPrefs(true);qmRender();return}
