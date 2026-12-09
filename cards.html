@@ -24,7 +24,7 @@ h1{font:600 clamp(30px,4vw,44px)/1.05 Oswald,sans-serif;margin:0 0 6px;letter-sp
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:center}
 .notes{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 .notes li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start}
-.notes b{display:block;font:600 18px/1.2 Oswald,sans-serif}
+.notes div>b{display:block;font:600 18px/1.2 Oswald,sans-serif}
 .notes span{color:var(--mute);font-size:15px}
 .notes .num{color:#1a1400}
 .num{width:30px;height:30px;border-radius:50%;background:var(--gold);color:#1a1400;font:700 15px/30px Oswald,sans-serif;text-align:center}
@@ -79,6 +79,16 @@ h2{font:600 24px/1.2 Oswald,sans-serif;margin:40px 0 0}
 .td li i{font-style:normal;color:var(--gold);font-weight:700}
 .tag{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#1a1400;font:700 13px/26px Oswald,sans-serif;text-align:center;box-shadow:0 0 0 3px var(--bg)}
 @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr);justify-items:center}.notes{max-width:560px}}
+/* finish, matching the game's cards */
+.art{height:calc(var(--w)*.35)}.art:not(:has(svg.grid)){height:calc(var(--w)*.25)}.card.wild .art{height:calc(var(--w)*.21)}.card.wild .art svg.grid{width:62%}.card.wild .secs{font-size:.76em;gap:.28em}
+.top{background-image:linear-gradient(180deg,#ffffff24,#ffffff00 55%,#00000018);border-bottom:1px solid #00000030}
+.top small{text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:.56em;opacity:.75}
+.top b{text-shadow:0 1px 0 #0000002e}
+.art{box-shadow:inset 0 2px 5px #0004}
+.sec.shot{box-shadow:inset 3px 0 0 #d9a400,inset 0 0 0 1px #b8900f55;background:linear-gradient(180deg,#fff5cc,#ffeaa6)}
+.sec.tok{background:linear-gradient(180deg,#352b11,#211b0a);box-shadow:inset 3px 0 0 #ffd23f,0 1px 2px #0003}
+.hb{background:none;border-top:1px dashed #15201a38;border-radius:0;padding:.2em .2em 0;margin-top:.25em}
+.idx{box-shadow:0 0 0 calc(var(--w)*.008) #00000030,0 2px 4px #0003}
 </style>
 </head>
 <body>
@@ -93,7 +103,7 @@ h2{font:600 24px/1.2 Oswald,sans-serif;margin:40px 0 0}
       <li><span class="num">1</span><div><b>Corner symbol</b><span>Colour and shape, top left and bottom right. It's what you play in mark contests, ground balls and shots, so you can check matches with cards fanned.</span></div></li>
       <li><span class="num">2</span><div><b>Type band and name</b><span>Green for attack, navy for defence, grey for utility, black for Reload. A gold frame marks a wild card.</span></div></li>
       <li><span class="num">3</span><div><b>Range map</b><span>The 6 × 3 oval with the ball and the zones this card can reach, attacking to the right. Defence and utility cards show a large symbol here instead.</span></div></li>
-      <li><span class="num">4</span><div><b>The card's own play</b><span>Labelled for when you use it (with the ball, defending, mark contest, ruck), with chips for its timing. Tags under the label sum up its key rules: <b>+◆</b> gains a token, <b>No Tackle</b> means a Tackle can't stop it, <b>Mark +1</b> changes your mark card, and so on.</span></div></li>
+      <li><span class="num">4</span><div><b>The card's own play</b><span>Labelled for when you use it (with the ball, defending, mark contest, ruck), with chips for its timing. Tags under the label sum up its key rules: <b>Earns ◆</b> gains a token, <b>No Tackle</b> means a Tackle can't stop it, <b>Mark +1</b> changes your mark card, and so on.</span></div></li>
       <li><span class="num">5</span><div><b>Shot at goal</b><span>A gold section on the six kick cards only, saying how this card changes the shot. No gold section means the card can't shoot.</span></div></li>
       <li><span class="num">6</span><div><b>Token line</b><span>What 1 token does with this card. <b>◆ Boost:</b> spend it to make the card's own play better. <b>◆ Instead:</b> spend it to use the card another way. A card has one or the other, never both; Captain, Tagger and Rushed Behind have neither.</span></div></li>
       <li><span class="num">7</span><div><b>Base deck count</b><span>How many are in the 41-card base deck. Your 19-card team deck adds more, including 3 team wilds (see Team decks below), for 60 cards in all.</span></div></li>
@@ -185,7 +195,7 @@ const TK={hb:1,quick:1,side:1,darg:1,run:1,burst:1,gng:1,c2c:1,kick:2,punt:2,swi
 function card(d,big){const sy=d.ty==='rel'?reloadSym:shape(d.s,d.c);const sym2=shape(d.s,d.c,'class="bigsym c"');
  const art=d.k==='ban'?grid(null,[[4,0],[5,0],[4,2],[5,2]]):d.ball?grid(d.ball,targets(d.k,d.ball)):(d.ty==='rel'?reloadSym.replace('<svg','<svg class="bigsym c"'):sym2);
  let S='';
- if(d.p)S+=sec('play','play',d.p.l+(TK[d.k]?pip(TK[d.k]):''),chips(d.p.ch,true),(d.tg?[`<span class="tgr">${d.tg.map(t=>`<i>${t}</i>`).join('')}</span>`]:[]).concat(d.p.x));
+ if(d.p)S+=sec('play','play',d.p.l+(TK[d.k]?pip(TK[d.k]):''),chips(d.p.ch,true),(d.tg?[`<span class="tgr">${d.tg.map(t=>`<i>${/^\+◆+$/.test(t)?'Earns '+t.slice(1):t}</i>`).join('')}</span>`]:[]).concat(d.p.x));
  if(d.p2)S+=sec('play','play',d.p2.l,'',d.p2.x);
  if(d.sh)S+=sec('shot','shot','Shot at goal'+pip(2),chips(d.shch||(d.p?['Or']:[]),'all'),d.sh);
  if(d.wl)S+=sec('wildc','wild','Wild symbol','',[`<strong>${d.wl}</strong> In contests and shots.`]);
