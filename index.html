@@ -218,7 +218,7 @@ summary{cursor:pointer;font:600 18px Oswald,sans-serif;min-height:44px;display:f
  .card .hd{padding:5px 7px}.hd small{font-size:11px}.hd b{font-size:15px}
  .card .sy{padding:4px 0 0}.card .sy svg{width:32px;height:32px}
  .card .bd{font-size:11.5px;line-height:1.25;padding:2px 7px 6px}.card .ul{font-size:9px}
- .card .cs{font-size:11px;margin:0 5px 5px}.card .chb{display:none}.card .tkl{font-size:10.5px;margin:0 5px 5px}
+ .card .cs{font-size:11px;margin:0 5px 5px}.card .chb{font-size:10px;margin:0 5px 5px}.card .tkl{font-size:10.5px;margin:0 5px 5px}
  .card .bg,.card .bg.w,.card .bg.sp{position:static;display:block;margin:0 5px 5px;text-align:center;font-size:11px;line-height:1.15}
  .card.sel{transform:translateY(-3px)}.card.ok:hover{transform:none}
  .play{gap:8px;margin-top:8px}.panel{padding:12px}
@@ -349,7 +349,7 @@ body.fit .card .bd{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-
 body.fit .card .cs{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:none}body.fit .card .tkl{flex:none}
 body.fit .card.pr{min-height:196px}body.fit .card.pr .ptx{-webkit-line-clamp:4;flex:none}body.fit .card.pr .part{flex:none}
 @media (max-width:700px){
- body.fit .card{min-height:132px}body.fit .card .bd{-webkit-line-clamp:4}body.fit .card .cs,body.fit .card .chb,body.fit .tmb{display:none}
+ body.fit .card{min-height:132px}body.fit .card .bd{-webkit-line-clamp:4}body.fit .card .cs,body.fit .tmb{display:none}
  body.fit .card.pr{min-height:132px}body.fit .card.pr .ptx{-webkit-line-clamp:3}
 }
 @media (max-height:560px) and (min-width:701px){
@@ -534,10 +534,12 @@ body.fit .card.pr .ptx{-webkit-mask-image:linear-gradient(#000 calc(100% - 13px)
 .card.pr2 .psh{background:#fdf1c4;box-shadow:inset 2px 0 0 #e0b23a;color:#3b2f0a}
 .card.pr2 .psh b{font:700 max(6.5px,5.6cqw)/1.2 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#8a6a10;flex:none}
 .card.pr2 .pbo{background:#2a2414;color:#f6ecd2}.card.pr2 .pbo b{color:var(--gold);flex:none;font-weight:700}
-.card.pr2 .pfb{flex:none;margin:1.5cqw 22cqw 0 4cqw;padding-top:1.2cqw;border-top:1px dashed #13201a40;font-size:max(6.5px,5.6cqw);color:#5b6b60;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.pr2 .pfb{position:absolute;left:4cqw;right:21cqw;bottom:5.5cqw;font:600 max(7px,6cqw)/1.2 Barlow,sans-serif;color:#3d4d43;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card.pr2 .pfb b{color:#5b6b60;margin-right:1cqw}
 .card.pr2>.pcs.br+*,.card.pr2 .pbo:last-of-type{margin-bottom:0}
 .card.pr2::after{content:'';display:block;flex:0 0 18cqw}
-@container (max-width:118px){.card.pr2 .pfb,.card.pr2 .psh{display:none}.card.pr2 .prr:nth-child(n+3){display:none}.card.pr2 .part{height:22cqw}}
+.card.pr2{flex:0 0 152px}body.fit .card.pr2{flex:0 0 158px}
+@media(max-width:700px){.card.pr2,body.fit .card.pr2{flex:0 0 calc((100% - 12px)/2.15)}}
+@container (max-width:118px){.card.pr2 .psh{display:none}.card.pr2 .prr:nth-child(n+3){display:none}.card.pr2 .part{height:22cqw}}
 @container (max-width:100px){.card.pr2 .pbo,.card.pr2>.tgs{display:none}.card.pr2 .prr:nth-child(n+2){display:none}}
 </style>
 </head>
@@ -1405,8 +1407,8 @@ function printHTML(c,i,cls,badge){const R=c==='R',td=S?.td?.[0]||'balanced';
  const d=R?{t:'rel',n:RLT[td].n,d:RLT[td].d}:c.tw?{...K[c.k],...TW[c.tw],sh:TW[c.tw].sh||K[c.k].sh}:K[c.k],tm=R?null:c.tm&&TDK[c.tm],x=R?null:cx(c);
  const cs=R?`<span class="pcs rl">${RSYM(18)}</span>`:`<span class="pcs">${sym(c,20)}</span>`,art=R?RSYM(40):(d.t==='atk'&&miniMap(c.k))||sym(c,46);
  const pick=/\bsel\b/.test(cls)?' sel':'',live=/\b(ok|sel)\b/.test(cls)?' ok':'';
- const body=R?prRows(d.d):prRows(x.m),tags=R?'':tgH(x),shot=!R&&d.sh&&!/^normal shot\.?$/i.test(d.sh)?`<span class="psh"><b>Shot</b>${d.sh.replace(/\.$/,'')}</span>`:'',boost=R?'':x.b?`<span class="pbo"><b>◆</b>${x.b}</span>`:x.i?`<span class="pbo alt"><b>◆ or</b>${x.i}</span>`:'',fb=!R&&x.f?`<span class="pfb">or ${lc1(x.f)}</span>`:'';
- return`<button class="card pr pr2 ${R?'rel':d.t}${live}${pick}${tm?' tmc':''}${!R&&c.gold?' gold':''}${!R&&c.tw&&TW[c.tw].tour?' tourc':''}${!R&&c.tw&&TW[c.tw].leg?' legc':''}${!R&&/s/.test(c.w||'')&&!c.tw?' silv':''}" data-i="${R?'R':i}"${tm?` style="--tc:${TDC[c.tm]}"`:''} aria-label="${d.n}">${cs}<span class="phd"><small><span>${R?'In hand':TY[d.t]}${tm?' · '+(tm.s||tm.n):''}</span>${tkB(c)}</small><b>${d.n}</b></span><span class="part">${art}</span>${tags}<span class="pbd">${body}${stkT(c)}</span>${shot}${boost}${stkB(c)}${cs.replace('pcs','pcs br')}</button>`}
+ const body=R?prRows(d.d):prRows(x.m),tags=R?'':tgH(x),shot=!R&&d.sh&&!/^normal shot\.?$/i.test(d.sh)?`<span class="psh"><b>Shot</b>${d.sh.replace(/\.$/,'')}</span>`:'',boost=R?'':x.b?`<span class="pbo"><b>◆</b>${x.b}</span>`:x.i?`<span class="pbo alt"><b>◆ or</b>${x.i}</span>`:'',fb=!R&&x.f?`<span class="pfb"><b>⇄</b> or ${lc1(x.f)}</span>`:'';
+ return`<button class="card pr pr2 ${R?'rel':d.t}${live}${pick}${tm?' tmc':''}${!R&&c.gold?' gold':''}${!R&&c.tw&&TW[c.tw].tour?' tourc':''}${!R&&c.tw&&TW[c.tw].leg?' legc':''}${!R&&/s/.test(c.w||'')&&!c.tw?' silv':''}" data-i="${R?'R':i}"${tm?` style="--tc:${TDC[c.tm]}"`:''} aria-label="${d.n}">${cs}<span class="phd"><small><span>${R?'In hand':TY[d.t]}${tm?' · '+(tm.s||tm.n):''}</span>${tkB(c)}</small><b>${d.n}</b></span><span class="part">${art}</span>${tags}<span class="pbd">${body}${stkT(c)}</span>${shot}${boost}${fb}${stkB(c)}${cs.replace('pcs','pcs br')}</button>`}
 const RICON={tap:'<path d="M5 19L18 6M9 6h9v9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',palm:'<path d="M12 3v12M6.5 10l5.5 5.5L17.5 10M4 20.5h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',third:'<circle cx="5" cy="15" r="3"/><circle cx="12" cy="8.5" r="3"/><circle cx="19" cy="15" r="3"/><path d="M3 21h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'};
 function roleCards(){const cur=curRole();return rolesLeft(0).map(k=>{const r=ROLES[k],n=RMAX-S.stars.filter(s=>s.t===0&&s.k===k).length;
  return`<button class="card srole ok${k===cur?' sel':''}" data-act="role" data-k="${k}" aria-pressed="${k===cur}"><span class="hd"><small>Star · ${n} left</small><b>${r.n}</b></span><span class="sy"><svg width="42" height="42" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8L14.6 8.6L21.8 9L16.2 13.6L18.1 20.8L12 16.8L5.9 20.8L7.8 13.6L2.2 9L9.4 8.6Z" fill="#ff8a1f" stroke="#5a2c00" stroke-width="1.2"/><text x="12" y="15.2" text-anchor="middle" font-size="6.5" font-weight="700" fill="#2a1400" font-family="Barlow,sans-serif">${r.a}</text></svg></span><span class="bd">${r.d}.</span></button>`}).join('')}
