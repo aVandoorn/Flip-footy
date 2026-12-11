@@ -510,6 +510,35 @@ body.fit .card.pr .ptx{-webkit-mask-image:linear-gradient(#000 calc(100% - 13px)
 @keyframes l30p{50%{opacity:.45}}
 @keyframes l30h{0%{transform:scale(1)}30%{transform:scale(1.18)}100%{transform:scale(1)}}
 .noanim .clk.l30 b,.noanim .clk.hit{animation:none}@media (prefers-reduced-motion:reduce){.clk.l30 b,.clk.hit{animation:none}}
+
+/* PRINTED CARDS v2: real 63:88 card, rows not paragraphs; sizes follow the card's width */
+.card.pr2,body.fit .card.pr2{aspect-ratio:63/88;align-self:flex-start;height:auto;min-height:0;max-height:none;container-type:inline-size;border-width:3.5px;border-radius:9px;gap:0}
+.card.pr2 .phd{position:relative;min-height:0;padding:3cqw 4cqw 3cqw 27cqw;border-radius:5px 5px 0 0}
+.card.pr2 .phd small{font-size:max(7.5px,6.6cqw);letter-spacing:.06em;text-transform:uppercase}
+.card.pr2 .phd b{font-size:max(11px,11.5cqw);line-height:1.02;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.pr2 .phd,.card.pr2 .part,.card.pr2 .psh,.card.pr2 .pbo{flex-shrink:0}
+.card.pr2 .phd small{display:flex;justify-content:space-between;gap:3px}.card.pr2 .phd small>span{overflow:hidden;text-overflow:ellipsis}.card.pr2 .phd small .tk{flex:none;opacity:1}
+.card.pr2 .pcs{width:22cqw;height:22cqw;top:2cqw;left:2cqw}.card.pr2 .pcs svg{width:15cqw;height:15cqw}
+.card.pr2 .pcs.br{top:auto;left:auto;bottom:2cqw;right:2cqw;width:17cqw;height:17cqw}.card.pr2 .pcs.br svg{width:11cqw;height:11cqw}
+.card.pr2 .part{flex:0 0 auto;margin:3cqw 3.5cqw 1.8cqw;padding:2.5cqw;min-height:0;height:27cqw;border-radius:4px;background-image:repeating-linear-gradient(90deg,#ffffff0a 0 8cqw,transparent 8cqw 16cqw)}
+.card.pr2 .part .mm{width:100%;height:100%;max-height:none}.card.pr2 .part>svg:not(.mm){width:20cqw;height:20cqw}
+.card.pr2 .pbd{flex:1 1 auto;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 6px),transparent);mask-image:linear-gradient(#000 calc(100% - 6px),transparent);display:flex;flex-direction:column;gap:1.6cqw;padding:0 4cqw 0;font-size:max(8px,7cqw);line-height:1.2;color:#1d2a22}
+.card.pr2>.tgs{flex:none;display:flex;flex-wrap:wrap;gap:1.2cqw;margin:0 3.5cqw 1.6cqw;max-height:10cqw;overflow:hidden}.card.pr2>.tgs .tg{font-size:max(6.5px,5.2cqw);padding:.4cqw 2cqw;margin:0}.card.pr2.def .part,.card.pr2.util .part,.card.pr2.rel .part{height:19cqw}.card.pr2.atk .part{height:23cqw}
+.prr{display:block}.prr>b{margin-right:1.6cqw}
+.prr>b{flex:none;font:700 max(6.5px,5.8cqw)/1.25 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#5b6b60;min-width:0}
+.prr>b::after{content:'';}
+.prr.p>span{font-weight:600}
+.prr+.prr{border-top:1px dotted #13201a2e;padding-top:1.4cqw}
+.card.pr2 .psh,.card.pr2 .pbo{flex:none;display:flex;gap:2cqw;align-items:baseline;margin:1.5cqw 3.5cqw 0;padding:1.6cqw 3cqw;border-radius:4px;font-size:max(7.5px,6.6cqw);line-height:1.2}
+.card.pr2 .psh,.card.pr2 .pbo{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:calc(2.4em + 3.2cqw)}.card.pr2 .psh b,.card.pr2 .pbo b{margin-right:1.6cqw}
+.card.pr2 .psh{background:#fdf1c4;box-shadow:inset 2px 0 0 #e0b23a;color:#3b2f0a}
+.card.pr2 .psh b{font:700 max(6.5px,5.6cqw)/1.2 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#8a6a10;flex:none}
+.card.pr2 .pbo{background:#2a2414;color:#f6ecd2}.card.pr2 .pbo b{color:var(--gold);flex:none;font-weight:700}
+.card.pr2 .pfb{flex:none;margin:1.5cqw 22cqw 0 4cqw;padding-top:1.2cqw;border-top:1px dashed #13201a40;font-size:max(6.5px,5.6cqw);color:#5b6b60;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.pr2>.pcs.br+*,.card.pr2 .pbo:last-of-type{margin-bottom:0}
+.card.pr2::after{content:'';display:block;flex:0 0 18cqw}
+@container (max-width:118px){.card.pr2 .pfb,.card.pr2 .psh{display:none}.card.pr2 .prr:nth-child(n+3){display:none}.card.pr2 .part{height:22cqw}}
+@container (max-width:100px){.card.pr2 .pbo,.card.pr2>.tgs{display:none}.card.pr2 .prr:nth-child(n+2){display:none}}
 </style>
 </head>
 <body class="fit">
@@ -1368,11 +1397,14 @@ function miniMap(k){const z=targets(k,0,{c:1,r:1}).filter(q=>q.c<6);if(!z.length
  return`<svg viewBox="0 0 80 33" class="mm" aria-hidden="true"><clipPath id="mmc"><ellipse cx="40" cy="16.5" rx="36" ry="13.5"/></clipPath><rect width="80" height="33" rx="3" fill="#1f7a43"/><g clip-path="url(#mmc)">${r}</g><ellipse cx="40" cy="16.5" rx="36" ry="13.5" fill="none" stroke="#fff" stroke-width="1.2"/><ellipse cx="22" cy="16.5" rx="3" ry="2" fill="#b23a1e" stroke="#fff" stroke-width=".6"/></svg>`}
 const TKI='<svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',tkPip=n=>`<i class="tk" title="Takes ${n} tick${n===1?'':'s'} of the clock (${n*TICK} seconds)">${TKI}${n>=1&&n<=3?'<b>'+'●'.repeat(n)+'</b>':'<b class="n">'+n+'</b>'}</i>`,tkB=c=>c==='R'?tkPip(TK.reload):K[c.k].t==='atk'||c.k==='capt'?tkPip(tks(c.k==='capt'?'capt':c.k,c)):'';
 const tgH=x=>x.g&&x.g.length?`<span class="tgs">${x.g.map(g=>`<em class="tg${/◆/.test(g)?' tt':''}">${/^\+◆+$/.test(g)?'Earns '+g.slice(1):g}</em>`).join('')}</span>`:'',tkL=x=>x.b?`<span class="tkl"><b>◆ Boost</b> ${x.b}.</span>`:x.i?`<span class="tkl alt"><b>◆ Instead</b> ${x.i}.</span>`:'',lc1=t=>t.charAt(0).toLowerCase()+t.slice(1);
+/* PRINTED VIEW: a real card (63 x 88 mm): short labelled rows, not a paragraph */
+const prRows=t=>String(t||'').trim().split(/(?<=\.)\s+(?=[A-Z0-9◆+−(])/).filter(Boolean).map(x=>{x=x.replace(/\.$/,'');const m=x.match(/^([^:<]{2,26}):\s*(.+)$/);return m?`<span class="prr"><b>${m[1]}</b><span>${m[2]}</span></span>`:`<span class="prr p"><span>${x}</span></span>`}).join('');
 function printHTML(c,i,cls,badge){const R=c==='R',td=S?.td?.[0]||'balanced';
- const d=R?{t:'rel',n:RLT[td].n,d:RLT[td].d}:c.tw?{...K[c.k],...TW[c.tw]}:K[c.k],tm=R?null:c.tm&&TDK[c.tm];
+ const d=R?{t:'rel',n:RLT[td].n,d:RLT[td].d}:c.tw?{...K[c.k],...TW[c.tw],sh:TW[c.tw].sh||K[c.k].sh}:K[c.k],tm=R?null:c.tm&&TDK[c.tm],x=R?null:cx(c);
  const cs=R?`<span class="pcs rl">${RSYM(18)}</span>`:`<span class="pcs">${sym(c,20)}</span>`,art=R?RSYM(40):(d.t==='atk'&&miniMap(c.k))||sym(c,46);
  const pick=/\bsel\b/.test(cls)?' sel':'',live=/\b(ok|sel)\b/.test(cls)?' ok':'';
- return`<button class="card pr ${R?'rel':d.t}${live}${pick}${tm?' tmc':''}${!R&&c.gold?' gold':''}${!R&&c.tw&&TW[c.tw].tour?' tourc':''}${!R&&c.tw&&TW[c.tw].leg?' legc':''}${!R&&/s/.test(c.w||'')&&!c.tw?' silv':''}" data-i="${R?'R':i}"${tm?` style="--tc:${TDC[c.tm]}"`:''} aria-label="${d.n}">${cs}<span class="phd"><small>${R?'In hand':TY[d.t]}${tm?' · '+(tm.s||tm.n):''}${tkB(c)}</small><b>${d.n}</b></span><span class="part">${art}</span><span class="ptx">${R?d.d:(x=>tgH(x)+x.m+(x.b?` <b class="ptk">◆+</b> ${x.b}.`:x.i?` <b class="ptk">◆ or</b> ${x.i}.`:''))(cx(c))}${stkT(c)}</span>${stkB(c)}${cs.replace('pcs','pcs br')}</button>`}
+ const body=R?prRows(d.d):prRows(x.m),tags=R?'':tgH(x),shot=!R&&d.sh&&!/^normal shot\.?$/i.test(d.sh)?`<span class="psh"><b>Shot</b>${d.sh.replace(/\.$/,'')}</span>`:'',boost=R?'':x.b?`<span class="pbo"><b>◆</b>${x.b}</span>`:x.i?`<span class="pbo alt"><b>◆ or</b>${x.i}</span>`:'',fb=!R&&x.f?`<span class="pfb">or ${lc1(x.f)}</span>`:'';
+ return`<button class="card pr pr2 ${R?'rel':d.t}${live}${pick}${tm?' tmc':''}${!R&&c.gold?' gold':''}${!R&&c.tw&&TW[c.tw].tour?' tourc':''}${!R&&c.tw&&TW[c.tw].leg?' legc':''}${!R&&/s/.test(c.w||'')&&!c.tw?' silv':''}" data-i="${R?'R':i}"${tm?` style="--tc:${TDC[c.tm]}"`:''} aria-label="${d.n}">${cs}<span class="phd"><small><span>${R?'In hand':TY[d.t]}${tm?' · '+(tm.s||tm.n):''}</span>${tkB(c)}</small><b>${d.n}</b></span><span class="part">${art}</span>${tags}<span class="pbd">${body}${stkT(c)}</span>${shot}${boost}${stkB(c)}${cs.replace('pcs','pcs br')}</button>`}
 const RICON={tap:'<path d="M5 19L18 6M9 6h9v9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',palm:'<path d="M12 3v12M6.5 10l5.5 5.5L17.5 10M4 20.5h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',third:'<circle cx="5" cy="15" r="3"/><circle cx="12" cy="8.5" r="3"/><circle cx="19" cy="15" r="3"/><path d="M3 21h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'};
 function roleCards(){const cur=curRole();return rolesLeft(0).map(k=>{const r=ROLES[k],n=RMAX-S.stars.filter(s=>s.t===0&&s.k===k).length;
  return`<button class="card srole ok${k===cur?' sel':''}" data-act="role" data-k="${k}" aria-pressed="${k===cur}"><span class="hd"><small>Star · ${n} left</small><b>${r.n}</b></span><span class="sy"><svg width="42" height="42" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8L14.6 8.6L21.8 9L16.2 13.6L18.1 20.8L12 16.8L5.9 20.8L7.8 13.6L2.2 9L9.4 8.6Z" fill="#ff8a1f" stroke="#5a2c00" stroke-width="1.2"/><text x="12" y="15.2" text-anchor="middle" font-size="6.5" font-weight="700" fill="#2a1400" font-family="Barlow,sans-serif">${r.a}</text></svg></span><span class="bd">${r.d}.</span></button>`}).join('')}
